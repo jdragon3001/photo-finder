@@ -41,6 +41,7 @@ async function load() {
   let got = 0;
   const onBytes = n => { got += n; postMessage({ type: 'loading', progress: Math.min(1, got / total) }); };
   const opts = { executionProviders: ['webgpu', 'wasm'], graphOptimizationLevel: 'all' };
+  if (!(await navigator.gpu?.requestAdapter())) postMessage({ type: 'slow' });
   detector = await ort.InferenceSession.create(await fetchModel(MODELS.detector, onBytes), opts);
   recognizer = await ort.InferenceSession.create(await fetchModel(MODELS.recognizer, onBytes), opts);
   postMessage({ type: 'ready' });

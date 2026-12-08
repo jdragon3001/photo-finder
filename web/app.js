@@ -11,6 +11,7 @@ let ready;
 const modelsReady = new Promise(r => (ready = r));
 worker.onmessage = ({ data }) => {
   if (data.type === 'loading') return showLoading(data.progress);
+  if (data.type === 'slow') return void ($('slowNote').hidden = false);
   if (data.type === 'ready') { showLoading(null); return ready(); }
   if (data.id === undefined) return showLoading(null, data.message);
   const p = pending.get(data.id);
@@ -54,6 +55,7 @@ async function useFolder(handle) {
   entries = new Map();
   await walk(handle);
   $('folder').textContent = `${handle.name} · ${entries.size} photos`;
+  rescore();
   render();
 }
 
@@ -71,6 +73,7 @@ $('folderInput').onchange = e => {  // browsers without folder access: read-only
     if (EXTS.test(f.name)) entries.set(keyOf(f.webkitRelativePath, f), { path: f.webkitRelativePath, file: async () => f });
   const root = e.target.files[0]?.webkitRelativePath.split('/')[0] || 'Folder';
   $('folder').textContent = `${root} · ${entries.size} photos`;
+  rescore();
   render();
 };
 
