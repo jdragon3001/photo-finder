@@ -153,6 +153,7 @@ async function removeRef(id) {
 }
 
 $('file').onchange = e => addRefs([...e.target.files]);
+if (!/mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform)) $('pasteKey').textContent = 'Ctrl+V';
 document.onpaste = e => {
   const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
   if (!files.length) return;
@@ -191,7 +192,7 @@ async function exportMatches() {
   const dir = await window.showDirectoryPicker({ id: 'export', mode: 'readwrite', ...(startIn && { startIn }) }).catch(() => null);
   if (!dir) return;
   await store.put('settings', 'export', dir);
-  toast('Copying…');
+  toast('Saving copies…');
   const added = await copyNew(shown.map(s => s.key), dir);
   const favKeys = settings.favorites.filter(k => entries.has(k));
   const favs = favKeys.length ? await copyNew(favKeys, await dir.getDirectoryHandle('Favorites', { create: true })) : 0;
