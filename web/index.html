@@ -294,9 +294,9 @@
   .tryit .drop { position: absolute; left: -49px; top: 50%; width: 200px; height: 200px; margin-top: -100px; border-radius: 50%;
                  background: radial-gradient(circle at 35% 35%, var(--gold), var(--rose)); opacity: 0; pointer-events: none; }
   .tryit h2 { margin: 0; clip-path: circle(0% at 180px 50%); }
-  .app-head.in .pill { animation: squeeze .45s cubic-bezier(.6,0,.8,.4) forwards; }
-  .app-head.in .drop { animation: hop 1.15s .35s linear forwards; }
-  .app-head.in .tryit h2 { animation: open .7s 1.25s cubic-bezier(.2,.8,.2,1) forwards; }
+  .app-head.go .pill { animation: squeeze .45s cubic-bezier(.6,0,.8,.4) forwards; }
+  .app-head.go .drop { animation: hop 1.15s .35s linear forwards; }
+  .app-head.go .tryit h2 { animation: open .7s 1.25s cubic-bezier(.2,.8,.2,1) forwards; }
   @keyframes squeeze { 60% { transform: scaleX(.45); opacity: 1; } 100% { transform: scale(.2); opacity: 0; } }
   @keyframes hop {
     0%   { opacity: 1; transform: translate(0, 0) scale(0.066); animation-timing-function: cubic-bezier(.3,.6,.6,1); }
@@ -441,6 +441,10 @@
 <script>
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // The Try it drop waits until Find yourself is well up the screen (Privacy at every step is past the middle by then), so people see it play.
+  const tryIt = new IntersectionObserver(([e]) => e.isIntersecting && (e.target.classList.add('go'), tryIt.disconnect()), { rootMargin: '0px 0px -40% 0px' });
+  tryIt.observe(document.getElementById('app'));
 
 </script>
 <script type="module" src="app.js"></script>
