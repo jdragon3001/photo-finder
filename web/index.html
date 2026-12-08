@@ -96,48 +96,46 @@
   .iso { position: relative; display: grid; grid-template-columns: repeat(3, 104px); gap: 14px;
          transform: rotateX(56deg) rotateZ(-45deg); transform-style: preserve-3d; }
   .ph { position: relative; width: 104px; height: 104px; border-radius: 10px; transform-style: preserve-3d;
-        background: var(--c, #fde68a); box-shadow: 0 1px 0 rgba(0,0,0,.06);
-        animation: rise 7s var(--d) infinite ease-in-out; }
-  .ph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .ph .box { position: absolute; border: 2px solid #fff; border-radius: 6px; opacity: 0;
+        background: var(--c, #fde68a); will-change: transform; animation: rise 7s var(--d) infinite ease-in-out; }
+  .ph svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+  .ph .box { position: absolute; border: 2px solid #fff; border-radius: 6px; opacity: 0; will-change: opacity;
              animation: spot 7s var(--d) infinite; }
-  .ph.me .box { border-color: var(--good); }
-  .ph.me { animation-name: lift; }
+  .ph.me { animation-name: lift; animation-timing-function: cubic-bezier(.3,.7,.3,1); }
+  .ph.me .box { border-color: var(--good); animation-name: spotme; }
+  /* the lifted look: a ring on the tile and a shadow on the floor, both only fade */
+  .ph.me::before { content: ""; position: absolute; inset: -3px; border-radius: 12px; border: 3px solid var(--good);
+                   opacity: 0; will-change: opacity; animation: ring 7s var(--d) infinite; }
+  .ph .shadow { position: absolute; inset: 6px; border-radius: 10px; background: rgba(0,0,0,.22); filter: blur(10px);
+                opacity: 0; transform: translateZ(-34px) translate(-10px, 10px); will-change: opacity; animation: ring 7s var(--d) infinite; }
   .ph .tag { position: absolute; right: 6px; bottom: 6px; font: 600 10px/1 -apple-system, system-ui, sans-serif;
              background: var(--good); color: #fff; padding: 4px 6px; border-radius: 99px; opacity: 0;
-             animation: tag 7s var(--d) infinite; }
-  .beam { position: absolute; inset: -20px; pointer-events: none; border-radius: 16px; overflow: hidden; transform: translateZ(2px); }
-  .beam::before { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; left: -90px;
-                  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
-                  mix-blend-mode: overlay; animation: sweep 7s infinite cubic-bezier(.5,0,.5,1); }
-  .beam::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; left: -60px; background: var(--gold);
-                 box-shadow: 0 0 18px 4px color-mix(in srgb, var(--gold) 60%, transparent); animation: sweep 7s infinite cubic-bezier(.5,0,.5,1); }
-  .floor { position: absolute; width: 420px; height: 420px; border-radius: 50%;
-           background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 18%, transparent), transparent);
-           transform: rotateX(56deg) translateZ(-30px); filter: blur(6px); }
-  .chip { position: absolute; font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 99px;
-          padding: 6px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); white-space: nowrap; animation: bob 4s infinite ease-in-out; }
-  .chip b { color: var(--good); }
-  .chip.a { top: 40px; right: 10px; } .chip.b { bottom: 40px; left: 0; animation-delay: -2s; }
+             will-change: opacity; animation: tag 7s var(--d) infinite; }
+  .beam { position: absolute; inset: -20px; pointer-events: none; transform: translateZ(1px); overflow: hidden; border-radius: 16px; }
+  .beam i { position: absolute; top: 0; bottom: 0; left: -80px; width: 80px; will-change: transform, opacity;
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 22%, transparent) 70%, var(--gold) 97%, transparent);
+            animation: sweep 7s infinite cubic-bezier(.45,0,.55,1); }
+  .floor { position: absolute; width: 440px; height: 440px; border-radius: 50%;
+           background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 16%, transparent), transparent);
+           transform: rotateX(56deg) translateZ(-30px); }
 
-  @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 4%, 38% { opacity: 1; } 45%, 100% { transform: translateX(480px); opacity: 0; } }
+  @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 4%, 38% { opacity: 1; } 45%, 100% { transform: translateX(470px); opacity: 0; } }
   @keyframes spot { 0%, 4% { opacity: 0; } 8% { opacity: 1; } 22%, 100% { opacity: 0; } }
   @keyframes rise { 0%, 4% { transform: translateZ(0); } 9% { transform: translateZ(6px); } 18%, 100% { transform: translateZ(0); } }
-  @keyframes lift { 0%, 4% { transform: translateZ(0); box-shadow: 0 0 0 rgba(0,0,0,0); }
-                    12%, 72% { transform: translateZ(34px); box-shadow: -18px 18px 24px rgba(0,0,0,.18), 0 0 0 3px var(--good); }
-                    86%, 100% { transform: translateZ(0); box-shadow: 0 0 0 rgba(0,0,0,0); } }
-  .ph.me .box { animation-name: spotme; }
+  @keyframes lift { 0%, 4% { transform: translateZ(0); } 14%, 72% { transform: translateZ(34px); } 88%, 100% { transform: translateZ(0); } }
+  @keyframes ring { 0%, 5% { opacity: 0; } 13%, 72% { opacity: 1; } 86%, 100% { opacity: 0; } }
   @keyframes spotme { 0%, 4% { opacity: 0; } 8%, 72% { opacity: 1; } 84%, 100% { opacity: 0; } }
   @keyframes tag { 0%, 10% { opacity: 0; } 14%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
-  @keyframes bob { 50% { transform: translateY(-6px); } }
 
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0 72px; }
-  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: transform .2s, border-color .2s; }
-  .step:hover { transform: translateY(-3px); border-color: var(--mute); }
-  .step .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 600; font-size: 13px;
-             background: var(--n); color: #1c1917; margin-bottom: 14px; }
-  .step h3, .trust h3 { margin: 0 0 6px; font-size: 16px; letter-spacing: -0.01em; }
-  .step p, .trust p { margin: 0; color: var(--mute); }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 28px 0 88px; }
+  .steps::before { content: ""; position: absolute; top: 24px; left: 24px; right: calc(33.3% - 24px); height: 1px;
+                   background: linear-gradient(90deg, var(--gold), var(--rose), var(--teal)); opacity: .5; }
+  .step .ic { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+              background: var(--card); border: 1px solid var(--line); color: var(--n); margin-bottom: 18px;
+              box-shadow: 0 0 0 6px var(--bg); transition: transform .25s; }
+  .step:hover .ic { transform: translateY(-3px) rotate(-4deg); }
+  .step h3, .trust h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.015em; }
+  .step p, .trust p { margin: 0; color: var(--mute); max-width: 340px; }
+  .step b { color: var(--ink); font-weight: 600; }
   .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 6px; }
   .big { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 650;
          text-transform: none; color: var(--ink); }
@@ -146,12 +144,14 @@
            border: 1px solid var(--line); border-radius: 20px; padding: 36px; margin-bottom: 72px; }
   .flow { display: grid; gap: 10px; font-size: 13px; }
   .flow div { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-  .flow .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: var(--line); }
+  .flow .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--line); color: var(--ink); }
   .flow .no { border-style: dashed; color: var(--mute); }
   .flow .no .ic { background: transparent; border: 1px dashed var(--line); }
   .tl { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
   .tl li { position: relative; padding-left: 22px; }
-  .tl li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+  .tl li::before { content: ""; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; background: var(--good);
+                  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
+                          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
   .app-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   footer { color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
   footer a, .trust a { color: inherit; }
@@ -161,7 +161,8 @@
   @media (max-width: 860px) {
     .hero, .trust { grid-template-columns: 1fr; }
     .stage { height: 380px; transform: scale(.82); }
-    .steps { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 28px; }
+    .steps::before { display: none; }
   }
   @media (max-width: 480px) { .stage { height: 320px; transform: scale(.68); margin: -30px 0; } }
   @media (prefers-reduced-motion: reduce) {
@@ -186,17 +187,15 @@
     </div>
     <div class="stage" aria-hidden="true">
       <div class="floor"></div>
-      <div class="iso"><div class="ph" style="--c:#fde68a;--d:0.35s"><svg viewBox="0 0 104 104"><circle cx="30" cy="40" r="10" fill="#8d5524"/><path d="M13.0 76.0 Q30 46.0 47.0 76.0Z" fill="#be123c"/><circle cx="66" cy="44" r="9" fill="#e0ac69"/><path d="M50.7 76.4 Q66 49.4 81.3 76.4Z" fill="#b45309"/></svg><span class="box" style="left:16px;top:26px;width:27px;height:28px"></span></div><div class="ph me" style="--c:#fecdd3;--d:1.3s"><svg viewBox="0 0 104 104"><circle cx="52" cy="42" r="12" fill="#c68642"/><path d="M31.6 85.2 Q52 49.2 72.4 85.2Z" fill="#1d4ed8"/></svg><span class="box" style="left:36px;top:25px;width:32px;height:34px"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#bae6fd;--d:2.25s"><svg viewBox="0 0 104 104"><circle cx="26" cy="46" r="8" fill="#a16e4b"/><path d="M12.4 74.8 Q26 50.8 39.6 74.8Z" fill="#0f766e"/><circle cx="52" cy="40" r="9" fill="#6b4226"/><path d="M36.7 72.4 Q52 45.4 67.3 72.4Z" fill="#7c3aed"/><circle cx="78" cy="46" r="8" fill="#e0ac69"/><path d="M64.4 74.8 Q78 50.8 91.6 74.8Z" fill="#9d174d"/></svg><span class="box" style="left:15px;top:35px;width:22px;height:22px"></span></div><div class="ph" style="--c:#ccfbf1;--d:0.43s"><svg viewBox="0 0 104 104"><circle cx="40" cy="44" r="11" fill="#e0ac69"/><path d="M21.3 83.6 Q40 50.6 58.7 83.6Z" fill="#7c3aed"/><circle cx="72" cy="48" r="8" fill="#8d5524"/><path d="M58.4 76.8 Q72 52.8 85.6 76.8Z" fill="#be123c"/></svg><span class="box" style="left:25px;top:29px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fed7aa;--d:1.38s"><svg viewBox="0 0 104 104"><circle cx="36" cy="42" r="10" fill="#6b4226"/><path d="M19.0 78.0 Q36 48.0 53.0 78.0Z" fill="#9d174d"/><circle cx="68" cy="40" r="10" fill="#c68642"/><path d="M51.0 76.0 Q68 46.0 85.0 76.0Z" fill="#1d4ed8"/></svg><span class="box" style="left:54px;top:26px;width:27px;height:28px"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#e9d5ff;--d:2.33s"><svg viewBox="0 0 104 104"><circle cx="52" cy="44" r="12" fill="#a16e4b"/><path d="M31.6 87.2 Q52 51.2 72.4 87.2Z" fill="#b45309"/></svg><span class="box" style="left:36px;top:27px;width:32px;height:34px"></span></div><div class="ph" style="--c:#fbcfe8;--d:0.51s"><svg viewBox="0 0 104 104"><circle cx="30" cy="44" r="9" fill="#c68642"/><path d="M14.700000000000001 76.4 Q30 49.4 45.3 76.4Z" fill="#0f766e"/><circle cx="56" cy="40" r="10" fill="#8d5524"/><path d="M39.0 76.0 Q56 46.0 73.0 76.0Z" fill="#7c3aed"/><circle cx="80" cy="46" r="7" fill="#e0ac69"/><path d="M68.1 71.2 Q80 50.2 91.9 71.2Z" fill="#be123c"/></svg><span class="box" style="left:18px;top:31px;width:24px;height:25px"></span></div><div class="ph" style="--c:#d9f99d;--d:1.46s"><svg viewBox="0 0 104 104"><circle cx="48" cy="42" r="11" fill="#e0ac69"/><path d="M29.3 81.6 Q48 48.6 66.7 81.6Z" fill="#1d4ed8"/></svg><span class="box" style="left:33px;top:27px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fef3c7;--d:2.41s"><svg viewBox="0 0 104 104"><circle cx="34" cy="40" r="10" fill="#c68642"/><path d="M17.0 76.0 Q34 46.0 51.0 76.0Z" fill="#1d4ed8"/><circle cx="70" cy="46" r="9" fill="#a16e4b"/><path d="M54.7 78.4 Q70 51.4 85.3 78.4Z" fill="#0f766e"/></svg><span class="box" style="left:20px;top:26px;width:27px;height:28px"></span><span class="tag">You · 96%</span></div><div class="beam"></div></div>
-      <span class="chip a">Scanning on your graphics chip</span>
-      <span class="chip b"><b>3</b> photos of you found</span>
+      <div class="iso"><div class="ph" style="--c:#fde68a;--d:0.35s"><svg viewBox="0 0 104 104"><circle cx="30" cy="40" r="10" fill="#8d5524"/><path d="M13.0 76.0 Q30 46.0 47.0 76.0Z" fill="#be123c"/><circle cx="66" cy="44" r="9" fill="#e0ac69"/><path d="M50.7 76.4 Q66 49.4 81.3 76.4Z" fill="#b45309"/></svg><span class="box" style="left:16px;top:26px;width:27px;height:28px"></span></div><div class="ph me" style="--c:#fecdd3;--d:1.3s"><svg viewBox="0 0 104 104"><circle cx="52" cy="42" r="12" fill="#c68642"/><path d="M31.6 85.2 Q52 49.2 72.4 85.2Z" fill="#1d4ed8"/></svg><span class="box" style="left:36px;top:25px;width:32px;height:34px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#bae6fd;--d:2.25s"><svg viewBox="0 0 104 104"><circle cx="26" cy="46" r="8" fill="#a16e4b"/><path d="M12.4 74.8 Q26 50.8 39.6 74.8Z" fill="#0f766e"/><circle cx="52" cy="40" r="9" fill="#6b4226"/><path d="M36.7 72.4 Q52 45.4 67.3 72.4Z" fill="#7c3aed"/><circle cx="78" cy="46" r="8" fill="#e0ac69"/><path d="M64.4 74.8 Q78 50.8 91.6 74.8Z" fill="#9d174d"/></svg><span class="box" style="left:15px;top:35px;width:22px;height:22px"></span></div><div class="ph" style="--c:#ccfbf1;--d:0.43s"><svg viewBox="0 0 104 104"><circle cx="40" cy="44" r="11" fill="#e0ac69"/><path d="M21.3 83.6 Q40 50.6 58.7 83.6Z" fill="#7c3aed"/><circle cx="72" cy="48" r="8" fill="#8d5524"/><path d="M58.4 76.8 Q72 52.8 85.6 76.8Z" fill="#be123c"/></svg><span class="box" style="left:25px;top:29px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fed7aa;--d:1.38s"><svg viewBox="0 0 104 104"><circle cx="36" cy="42" r="10" fill="#6b4226"/><path d="M19.0 78.0 Q36 48.0 53.0 78.0Z" fill="#9d174d"/><circle cx="68" cy="40" r="10" fill="#c68642"/><path d="M51.0 76.0 Q68 46.0 85.0 76.0Z" fill="#1d4ed8"/></svg><span class="box" style="left:54px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#e9d5ff;--d:2.33s"><svg viewBox="0 0 104 104"><circle cx="52" cy="44" r="12" fill="#a16e4b"/><path d="M31.6 87.2 Q52 51.2 72.4 87.2Z" fill="#b45309"/></svg><span class="box" style="left:36px;top:27px;width:32px;height:34px"></span></div><div class="ph" style="--c:#fbcfe8;--d:0.51s"><svg viewBox="0 0 104 104"><circle cx="30" cy="44" r="9" fill="#c68642"/><path d="M14.700000000000001 76.4 Q30 49.4 45.3 76.4Z" fill="#0f766e"/><circle cx="56" cy="40" r="10" fill="#8d5524"/><path d="M39.0 76.0 Q56 46.0 73.0 76.0Z" fill="#7c3aed"/><circle cx="80" cy="46" r="7" fill="#e0ac69"/><path d="M68.1 71.2 Q80 50.2 91.9 71.2Z" fill="#be123c"/></svg><span class="box" style="left:18px;top:31px;width:24px;height:25px"></span></div><div class="ph" style="--c:#d9f99d;--d:1.46s"><svg viewBox="0 0 104 104"><circle cx="48" cy="42" r="11" fill="#e0ac69"/><path d="M29.3 81.6 Q48 48.6 66.7 81.6Z" fill="#1d4ed8"/></svg><span class="box" style="left:33px;top:27px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fef3c7;--d:2.41s"><svg viewBox="0 0 104 104"><circle cx="34" cy="40" r="10" fill="#c68642"/><path d="M17.0 76.0 Q34 46.0 51.0 76.0Z" fill="#1d4ed8"/><circle cx="70" cy="46" r="9" fill="#a16e4b"/><path d="M54.7 78.4 Q70 51.4 85.3 78.4Z" fill="#0f766e"/></svg><span class="box" style="left:20px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="beam"><i></i></div></div>
     </div>
   </header>
 
   <p class="kicker reveal">How it works</p>
   <div class="steps">
-    <div class="step reveal" style="--n: var(--gold)"><div class="n">1</div><h3>Show it your face</h3><p>Drop in 5–10 photos of yourself, or paste snips. Different angles and lighting help most.</p></div>
-    <div class="step reveal" style="--n: var(--rose)"><div class="n">2</div><h3>Point it at a folder</h3><p>Every face in every photo becomes a <b>face fingerprint</b>: 512 numbers that come out nearly the same each time it sees the same person.</p></div>
-    <div class="step reveal" style="--n: var(--teal)"><div class="n">3</div><h3>Get your photos</h3><p>Fingerprints close to yours are matches. Slide between loose and strict, favorite the best ones, and save copies in any folder.</p></div>
+    <div class="step reveal" style="--n: var(--gold)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></div><h3>Show it your face</h3><p>Drop in 5–10 photos of yourself or paste quick snips. Mix up the angles and lighting.</p></div>
+    <div class="step reveal" style="--n: var(--rose)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></div><h3>Point it at a folder</h3><p>A neural network reads every face in every photo and distills it into a <b>face fingerprint</b>: a 512-dimension signature of what makes that face yours. Angle, lighting and expression barely move it.</p></div>
+    <div class="step reveal" style="--n: var(--teal)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg></div><h3>Watch yourself surface</h3><p>Fingerprints that land close to yours light up as matches, even in the back of a crowd. Tune loose to strict, favorite the keepers, save copies anywhere.</p></div>
   </div>
 
   <div class="trust reveal">
@@ -211,9 +210,9 @@
       </ul>
     </div>
     <div class="flow">
-      <div><span class="ic">🌐</span><span><b>Downloaded once:</b> this page and the face models (about 130 MB, then cached)</span></div>
-      <div><span class="ic">💻</span><span><b>On your computer:</b> reading photos, finding faces, matching, saving copies</span></div>
-      <div class="no"><span class="ic">✕</span><span><b>Sent anywhere:</b> nothing. Not your photos, not your face, not your results.</span></div>
+      <div><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span><span><b>Downloaded once:</b> this page and the face models (about 130 MB, then cached)</span></div>
+      <div><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg></span><span><b>On your computer:</b> reading photos, finding faces, matching, saving copies</span></div>
+      <div class="no"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg></span><span><b>Sent anywhere:</b> nothing. Not your photos, not your face, not your results.</span></div>
     </div>
   </div>
 
@@ -254,7 +253,7 @@
   <div class="empty" id="empty"></div>
   <footer>
     <span>Find me · free and open source · <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">GitHub</a></span>
-    <span>Face models: RetinaFace (MIT) and TFace IR-50 (Apache-2.0), hosted on <a href="https://huggingface.co/hubber3001/find-me-face-models" target="_blank" rel="noopener">Hugging Face</a></span>
+    <span>Face models: RetinaFace (MIT) and TFace IR-50 (Apache-2.0), hosted on <a href="https://huggingface.co/hubber3001/find-me-face-models" target="_blank" rel="noopener">Hugging Face</a> · Icons: <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC)</span>
   </footer>
 </main>
 
