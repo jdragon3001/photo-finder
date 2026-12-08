@@ -84,7 +84,7 @@
 
   /* ---------- landing ---------- */
   :root { --gold: #f59e0b; --rose: #fb7185; --teal: #14b8a6; --sky: #60a5fa; }
-  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; min-height: 560px; }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; min-height: max(560px, calc(100vh - 110px)); }
   .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--mute);
              border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; background: var(--card); }
   .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
@@ -198,13 +198,12 @@
   .snap .fb { position: absolute; border: 2px solid #fff; border-radius: 5px; opacity: 0; animation: fb 5s infinite; animation-delay: var(--t); }
   .snap .fb.you { border-color: var(--good); animation-name: fbyou; }
   .arrow { width: 28px; color: var(--mute); margin: 0 6px; }
-  .print { display: flex; align-items: center; gap: 2px; height: 70px; }
-  .print i { width: 3px; height: var(--h); border-radius: 2px; background: linear-gradient(var(--rose), var(--gold));
-             transform: scaleY(0); animation: bar 5s infinite cubic-bezier(.3,1.4,.5,1); animation-delay: var(--t); }
+  .print { width: 78px; height: 78px; }
+  .print path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 5s infinite cubic-bezier(.4,0,.2,1); animation-delay: var(--t); }
   @keyframes read { 0% { transform: translateX(0); opacity: 0; } 4% { opacity: 1; } 40% { transform: translateX(126px); opacity: 1; } 44%, 100% { transform: translateX(126px); opacity: 0; } }
   @keyframes fb { 0% { opacity: 0; } 4% { opacity: 1; } 30%, 100% { opacity: 0; } }
   @keyframes fbyou { 0% { opacity: 0; } 4%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
-  @keyframes bar { 0%, 2% { transform: scaleY(0); } 9%, 82% { transform: scaleY(1); } 92%, 100% { transform: scaleY(0); } }
+  @keyframes draw { 0%, 2% { stroke-dashoffset: 1; } 16%, 82% { stroke-dashoffset: 0; } 92%, 100% { stroke-dashoffset: 1; } }
 
   /* 3: everyone else fades, the photos with you come forward */
   .wall { display: grid; grid-template-columns: repeat(4, 46px); gap: 7px; }
@@ -243,6 +242,37 @@
   .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
   .reveal.in { opacity: 1; transform: none; }
 
+  /* ---------- how it works -> privacy ---------- */
+  .journey { margin: 40px 0 72px; }
+  .heads { position: relative; }
+  .h-priv { display: none; }
+  .lock { display: none; }
+  .deck { position: relative; }
+  .deck .trust { margin: 16px 0 0; }
+  .journey.pinned { height: 320vh; margin: 0; }
+  .pinned .pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .pinned .heads { height: 44px; }
+  .pinned .h-how, .pinned .h-priv { position: absolute; left: 0; bottom: 0; margin: 0; will-change: opacity, transform; }
+  .pinned .h-priv { display: block; opacity: 0; }
+  .pinned .steps { margin: 0; }
+  .pinned .step { will-change: transform; transform-origin: 50% 60%; }
+  .pinned .step:hover { box-shadow: none; }
+  .pinned .step:nth-child(2) { position: relative; z-index: 2; }
+  .pinned .lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
+                  position: absolute; z-index: 3; top: 0; left: 0; border-radius: 20px; opacity: 0; will-change: transform, opacity;
+                  background: radial-gradient(90% 70% at 50% 35%, color-mix(in srgb, var(--good) 16%, var(--card)), var(--card));
+                  border: 1px solid color-mix(in srgb, var(--good) 35%, var(--line)); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--good) 55%, transparent); }
+  .lock .badge { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff;
+                 box-shadow: 0 0 0 10px color-mix(in srgb, var(--good) 18%, transparent); }
+  .lock .shackle { transition: transform .3s cubic-bezier(.3,1.6,.5,1); transform: translateY(-5px); }
+  .lock.shut .shackle { transform: none; }
+  .lock b { font-size: 17px; letter-spacing: -0.015em; }
+  .lock span { color: var(--mute); font-size: 13px; max-width: 230px; }
+  .pinned .trust { position: absolute; top: 50%; right: 0; width: calc(66.6% - 6px); margin: 0; opacity: 0; pointer-events: none;
+                   grid-template-columns: 1fr; gap: 18px; padding: 28px 30px; will-change: transform, opacity; }
+  .pinned .trust.on { pointer-events: auto; }
+  .pinned .trust > div:first-child > .kicker { display: none; }
+
   @media (max-width: 860px) {
     .hero, .trust { grid-template-columns: 1fr; }
     .stage { height: 380px; transform: scale(.82); }
@@ -280,14 +310,20 @@
     </div>
   </header>
 
-  <p class="kicker reveal">How it works</p>
+  <section class="journey" id="journey">
+    <div class="pin">
+      <div class="heads">
+        <p class="kicker h-how">How it works</p>
+        <h2 class="big h-priv">Privacy at every step</h2>
+      </div>
+      <div class="deck">
   <div class="steps">
-    <div class="step reveal" style="--n: var(--gold)"><div class="vis" aria-hidden="true"><div class="corners"><svg viewBox="0 0 24 24" width="112" height="112" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></div><div class="me-big"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -78px - 20px);top:calc(50% + -40px - 20px);--t:0.2s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 76px - 20px);top:calc(50% + -46px - 20px);--t:0.5s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -70px - 20px);top:calc(50% + 48px - 20px);--t:0.8s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 80px - 20px);top:calc(50% + 42px - 20px);--t:1.1s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div></div><div class="txt"><span class="no">01</span><h3>Show it your face</h3><p>Drop in 5 to 10 photos of yourself or paste quick snips. Different angles and lighting help most.</p></div></div>
-    <div class="step reveal" style="--n: var(--rose); transition-delay: .08s"><div class="vis" aria-hidden="true"><div style="display:flex;align-items:center"><div class="snap"><svg viewBox="0 0 120 120" width="100%" height="100%" style="background:#fde68a"><circle cx="26" cy="44" r="11" fill="#8d5524"/><path d="M7.3 83.6 Q26 50.6 44.7 83.6Z" fill="#be123c"/><circle cx="60" cy="36" r="12" fill="#c68642"/><path d="M39.6 79.2 Q60 43.2 80.4 79.2Z" fill="#1d4ed8"/><circle cx="94" cy="46" r="10" fill="#e0ac69"/><path d="M77.0 82.0 Q94 52.0 111.0 82.0Z" fill="#0f766e"/></svg><span class="fb" style="left:11px;top:28px;width:31px;height:32px;--t:0.41s"></span><span class="fb you" style="left:43px;top:19px;width:34px;height:35px;--t:0.95s"></span><span class="fb" style="left:80px;top:32px;width:28px;height:29px;--t:1.49s"></span><span class="line"></span></div><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><div class="print"><i style="--h:34px;--t:1.00s"></i><i style="--h:23px;--t:1.03s"></i><i style="--h:39px;--t:1.06s"></i><i style="--h:55px;--t:1.09s"></i><i style="--h:17px;--t:1.12s"></i><i style="--h:18px;--t:1.15s"></i><i style="--h:66px;--t:1.18s"></i><i style="--h:48px;--t:1.21s"></i><i style="--h:20px;--t:1.24s"></i><i style="--h:37px;--t:1.27s"></i><i style="--h:51px;--t:1.30s"></i><i style="--h:17px;--t:1.33s"></i><i style="--h:46px;--t:1.36s"></i><i style="--h:27px;--t:1.39s"></i><i style="--h:16px;--t:1.42s"></i><i style="--h:19px;--t:1.45s"></i><i style="--h:41px;--t:1.48s"></i><i style="--h:40px;--t:1.51s"></i><i style="--h:18px;--t:1.54s"></i><i style="--h:29px;--t:1.57s"></i><i style="--h:19px;--t:1.60s"></i><i style="--h:49px;--t:1.63s"></i></div></div></div><div class="txt"><span class="no">02</span><h3>Point it at a folder</h3><p>A neural network reads every face in every photo and turns it into a <b>face fingerprint</b>, a signature of what makes that face yours.</p></div></div>
-    <div class="step reveal" style="--n: var(--teal); transition-delay: .16s"><div class="vis" aria-hidden="true"><div class="wall"><div class="w" style="--c:#fde68a"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fde68a"><circle cx="34" cy="42" r="13" fill="#8d5524"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#be123c"/><circle cx="70" cy="46" r="11" fill="#e0ac69"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#0f766e"/></svg></div><div class="w hit" style="--c:#fecdd3"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#bae6fd"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="34" cy="42" r="13" fill="#a16e4b"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#7c3aed"/><circle cx="70" cy="46" r="11" fill="#6b4226"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#b45309"/></svg></div><div class="w" style="--c:#ccfbf1"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div><div class="w hit" style="--c:#fed7aa"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#e9d5ff"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="34" cy="42" r="13" fill="#e0ac69"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#0f766e"/><circle cx="70" cy="46" r="11" fill="#a16e4b"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#7c3aed"/></svg></div><div class="w hit" style="--c:#fbcfe8"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fbcfe8"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#d9f99d"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#d9f99d"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div></div><div class="meter"><b></b></div></div><div class="txt"><span class="no">03</span><h3>Watch yourself surface</h3><p>Fingerprints that land close to yours light up, even in the back of a crowd. Slide from loose to strict and save the keepers.</p></div></div>
+    <div class="step" style="--n: var(--gold)"><div class="vis" aria-hidden="true"><div class="corners"><svg viewBox="0 0 24 24" width="112" height="112" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></div><div class="me-big"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -78px - 20px);top:calc(50% + -40px - 20px);--t:0.2s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 76px - 20px);top:calc(50% + -46px - 20px);--t:0.5s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -70px - 20px);top:calc(50% + 48px - 20px);--t:0.8s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 80px - 20px);top:calc(50% + 42px - 20px);--t:1.1s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div></div><div class="txt"><span class="no">01</span><h3>Show it your face</h3><p>Drop in 5 to 10 photos of yourself or paste quick snips. Different angles and lighting help most.</p></div></div>
+    <div class="step" style="--n: var(--rose)"><div class="vis" aria-hidden="true"><div style="display:flex;align-items:center"><div class="snap"><svg viewBox="0 0 120 120" width="100%" height="100%" style="background:#fde68a"><circle cx="26" cy="44" r="11" fill="#8d5524"/><path d="M7.3 83.6 Q26 50.6 44.7 83.6Z" fill="#be123c"/><circle cx="60" cy="36" r="12" fill="#c68642"/><path d="M39.6 79.2 Q60 43.2 80.4 79.2Z" fill="#1d4ed8"/><circle cx="94" cy="46" r="10" fill="#e0ac69"/><path d="M77.0 82.0 Q94 52.0 111.0 82.0Z" fill="#0f766e"/></svg><span class="fb" style="left:11px;top:28px;width:31px;height:32px;--t:0.41s"></span><span class="fb you" style="left:43px;top:19px;width:34px;height:35px;--t:0.95s"></span><span class="fb" style="left:80px;top:32px;width:28px;height:29px;--t:1.49s"></span><span class="line"></span></div><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><svg class="print" viewBox="0 0 24 24" fill="none" stroke="url(#fpg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="fpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path pathLength="1" d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" style="--t:1.00s"/><path pathLength="1" d="M14 13.12c0 2.38 0 6.38-1 8.88" style="--t:1.07s"/><path pathLength="1" d="M17.29 21.02c.12-.6.43-2.3.5-3.02" style="--t:1.14s"/><path pathLength="1" d="M2 12a10 10 0 0 1 18-6" style="--t:1.21s"/><path pathLength="1" d="M2 16h.01" style="--t:1.28s"/><path pathLength="1" d="M21.8 16c.2-2 .131-5.354 0-6" style="--t:1.35s"/><path pathLength="1" d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" style="--t:1.42s"/><path pathLength="1" d="M8.65 22c.21-.66.45-1.32.57-2" style="--t:1.49s"/><path pathLength="1" d="M9 6.8a6 6 0 0 1 9 5.2v2" style="--t:1.56s"/></svg></div></div><div class="txt"><span class="no">02</span><h3>Point it at a folder</h3><p>A neural network reads every face in every photo and turns it into a <b>face fingerprint</b>, a signature of what makes that face yours.</p></div></div>
+    <div class="step" style="--n: var(--teal)"><div class="vis" aria-hidden="true"><div class="wall"><div class="w" style="--c:#fde68a"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fde68a"><circle cx="34" cy="42" r="13" fill="#8d5524"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#be123c"/><circle cx="70" cy="46" r="11" fill="#e0ac69"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#0f766e"/></svg></div><div class="w hit" style="--c:#fecdd3"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#bae6fd"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="34" cy="42" r="13" fill="#a16e4b"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#7c3aed"/><circle cx="70" cy="46" r="11" fill="#6b4226"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#b45309"/></svg></div><div class="w" style="--c:#ccfbf1"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div><div class="w hit" style="--c:#fed7aa"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#e9d5ff"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="34" cy="42" r="13" fill="#e0ac69"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#0f766e"/><circle cx="70" cy="46" r="11" fill="#a16e4b"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#7c3aed"/></svg></div><div class="w hit" style="--c:#fbcfe8"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fbcfe8"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#d9f99d"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#d9f99d"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div></div><div class="meter"><b></b></div></div><div class="txt"><span class="no">03</span><h3>Watch yourself surface</h3><p>Fingerprints that land close to yours light up, even in the back of a crowd. Slide from loose to strict and save the keepers.</p></div></div>
   </div>
-
-  <div class="trust reveal">
+        <div class="lock" aria-hidden="true"><div class="badge"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><b>Sealed on your computer</b><span>All three steps run inside this browser tab.</span></div>
+  <div class="trust pbody">
     <div>
       <p class="kicker">Privacy</p>
       <h2 class="big">Your photos never leave your computer.</h2>
@@ -304,6 +340,9 @@
       <div class="no"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg></span><span><b>Sent anywhere:</b> nothing. Not your photos, not your face, not your results.</span></div>
     </div>
   </div>
+      </div>
+    </div>
+  </section>
 
   <div class="app-head reveal" id="app">
     <div><p class="kicker">Try it</p><h2 class="big" style="margin:0">Find yourself</h2></div>
@@ -361,6 +400,50 @@
 <script>
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // How it works -> privacy: as you scroll, the three cards slide into one stack, a lock clicks shut, and the privacy panel slides in.
+  (() => {
+    const J = document.getElementById('journey');
+    const cards = [...J.querySelectorAll('.step')], lock = J.querySelector('.lock'), body = J.querySelector('.trust');
+    const how = J.querySelector('.h-how'), priv = J.querySelector('.h-priv');
+    const wide = matchMedia('(min-width: 1000px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    const clamp = x => Math.min(1, Math.max(0, x)), seg = (p, a, b) => clamp((p - a) / (b - a));
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let W = 0, w = 0, gap = 0, cardH = 0, queued = false;
+
+    function measure() {
+      J.classList.toggle('pinned', wide.matches);
+      if (!wide.matches) { [...cards, lock, body, how, priv].forEach(el => { el.style.transform = el.style.opacity = el.style.width = el.style.height = ''; }); body.classList.remove('on'); return; }
+      cards.forEach(c => c.style.transform = '');
+      W = J.querySelector('.steps').offsetWidth; w = cards[0].offsetWidth; gap = cards[1].offsetLeft - w; cardH = cards[0].offsetHeight;
+      draw();
+    }
+    function draw() {
+      queued = false;
+      if (!J.classList.contains('pinned')) return;
+      const r = J.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
+      const m = ease(seg(p, .1, .38)), l = seg(p, .38, .5), s = ease(seg(p, .5, .74));
+      const center = W / 2, left = w / 2, dx = (left - center) * s;
+      cards.forEach((c, i) => {
+        const tx = (center - (w / 2 + i * (w + gap))) * m + dx;
+        const rot = [-5, 0, 5][i] * m, ty = [8, 0, 8][i] * m, sc = (i === 1 ? 1 : 1 - .05 * m) * (1 - .06 * s);
+        c.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`;
+      });
+      const le = ease(l);
+      lock.style.opacity = le;
+      lock.style.width = w + 'px'; lock.style.height = cardH + 'px';
+      lock.style.transform = `translate(${center - w / 2 + dx}px, 0) scale(${(1.08 - .08 * le) * (1 - .06 * s)})`;
+      lock.classList.toggle('shut', l > .9);
+      how.style.opacity = 1 - m; how.style.transform = `translateY(${-10 * m}px)`;
+      priv.style.opacity = m; priv.style.transform = `translateY(${10 * (1 - m)}px)`;
+      body.style.opacity = s; body.style.transform = `translate(${40 * (1 - s)}px, -50%)`;
+      body.classList.toggle('on', s > .5);
+    }
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', measure);
+    wide.addEventListener('change', measure);
+    measure();
+  })();
 </script>
 <script type="module" src="app.js"></script>
 </body>
