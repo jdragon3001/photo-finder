@@ -288,14 +288,15 @@
 
   /* Find yourself: the hero's scan line sweeps across once and the title appears behind it */
   .tryit { position: relative; display: inline-block; }
-  .tryit h2 { margin: 0; clip-path: inset(-10% 100% -10% 0); }
-  .tryit .scanline { position: absolute; top: -12%; bottom: -12%; left: -2px; width: 3px; border-radius: 2px; background: var(--gold); opacity: 0;
+  .tryit .win { display: block; overflow: hidden; padding: .12em .05em; margin: -.12em -.05em; transform: translateX(-100%); will-change: transform; }
+  .tryit h2 { margin: 0; transform: translateX(100%); will-change: transform; }
+  .tryit .scanline { will-change: transform, opacity; position: absolute; top: -12%; bottom: -12%; left: -2px; width: 3px; border-radius: 2px; background: var(--gold); opacity: 0;
                      box-shadow: 0 0 16px 4px color-mix(in srgb, var(--gold) 55%, transparent); }
-  .app-head.go .tryit h2 { animation: wipe .9s .15s cubic-bezier(.45,0,.55,1) forwards; }
+  .app-head.go .tryit .win, .app-head.go .tryit h2 { animation: unslide .9s .15s cubic-bezier(.45,0,.55,1) forwards; }
   .app-head.go .scanline { animation: sweepline .9s .15s cubic-bezier(.45,0,.55,1) forwards; }
-  @keyframes wipe { to { clip-path: inset(-10% -2% -10% 0); } }
+  @keyframes unslide { to { transform: none; } }
   @keyframes sweepline { 0% { opacity: 1; transform: translateX(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(var(--w, 200px)); } }
-  @media (prefers-reduced-motion: reduce) { .tryit .scanline { display: none; } .tryit h2 { clip-path: none; } }
+  @media (prefers-reduced-motion: reduce) { .tryit .scanline { display: none; } .tryit .win, .tryit h2 { transform: none; } }
 
   @media (max-width: 860px) {
     nav.top .eyebrow { display: none; }
@@ -373,7 +374,7 @@
   </section>
 
   <div class="app-head reveal" id="app" style="transform:none">
-    <div class="tryit"><h2 class="big">Find yourself</h2><span class="scanline"></span></div>
+    <div class="tryit"><div class="win"><h2 class="big">Find yourself</h2></div><span class="scanline"></span></div>
     <span class="note" style="margin:0">Works best in Chrome or Edge.</span>
   </div>
   <div class="banner" id="loading" hidden></div>
