@@ -2,7 +2,9 @@
 // Detector: RetinaFace-R34 (MIT). Recognizer: TFace IR-50 (Apache-2.0). Both run on the GPU via WebGPU.
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
 
-const MODELS = { detector: 'models/retinaface_r34.fp16.onnx', recognizer: 'models/tface_ir50.fp16.onnx' };
+// Public on Hugging Face, no sign-in. Pinned to one commit so a cached model always matches this code.
+const HF = 'https://huggingface.co/hubber3001/find-me-face-models/resolve/98931f7c46fdf29ef90abe22e627620cc1e30340/';
+const MODELS = { detector: HF + 'retinaface_r34.fp16.onnx', recognizer: HF + 'tface_ir50.fp16.onnx' };
 const CACHE = 'models-v1';
 const DET_SIDE = 1024;          // photos are shrunk to this for finding faces, as the desktop app did
 const CONF = 0.6, NMS_IOU = 0.4;
@@ -189,7 +191,7 @@ onmessage = async ({ data }) => {
   if (data.type === 'load') return load().catch(err => postMessage({ type: 'error', message: String(err?.message || err) }));
   const decoded = createImageBitmap(data.file);
   const job = gpu.then(async () => analyse(await decoded, data));
-  gpu = job.catch(() => {});
+  gpu = job.catch(() => { /* the queue only orders jobs; this photo's error is reported below */ });
   try {
     postMessage({ type: 'result', id: data.id, result: await job });
   } catch (err) {

@@ -4,3 +4,4 @@ __pycache__/
 faces.pkl
 settings.json
 me/
+.env
