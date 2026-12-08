@@ -96,7 +96,7 @@ async function scan() {
     for (let key; (key = queue.shift()) !== undefined;) {
       let result = [];
       try { result = await analyse(await entries.get(key).file()); }
-      catch (err) { console.warn('skipped', entries.get(key).path, err); }
+      catch (err) { console.warn('skipped', entries.get(key).path, err); /* one unreadable photo must not stop the scan: it counts as having no faces */ }
       faces.set(key, result);
       store.put('photos', key, result);
       done++;
