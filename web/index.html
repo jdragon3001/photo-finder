@@ -168,16 +168,59 @@
   @keyframes r8 { 0%, 27.10% { opacity: 0; } 32.10%, 64.86% { opacity: 1; } 69.86%, 100% { opacity: 0; } }
   @keyframes g8 { 0%, 30.67% { opacity: 0; } 33.53%, 63.43% { opacity: 1; } 66.29%, 100% { opacity: 0; } }
 
-  .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 28px 0 88px; }
-  .steps::before { content: ""; position: absolute; top: 24px; left: 24px; right: calc(33.3% - 24px); height: 1px;
-                   background: linear-gradient(90deg, var(--gold), var(--rose), var(--teal)); opacity: .5; }
-  .step .ic { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
-              background: var(--card); border: 1px solid var(--line); color: var(--n); margin-bottom: 18px;
-              box-shadow: 0 0 0 6px var(--bg); transition: transform .25s; }
-  .step:hover .ic { transform: translateY(-3px) rotate(-4deg); }
-  .step h3, .trust h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.015em; }
-  .step p, .trust p { margin: 0; color: var(--mute); max-width: 340px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0 88px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+          transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.18); }
+  .step .vis { position: relative; height: 190px; overflow: hidden; display: grid; place-items: center;
+               background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--n) 22%, var(--card)), var(--card) 75%); }
+  .step .txt { padding: 20px 22px 24px; }
+  .step .no { font-size: 12px; font-weight: 600; color: var(--n); letter-spacing: .04em; }
+  .step h3, .trust h3 { margin: 4px 0 6px; font-size: 17px; letter-spacing: -0.015em; }
+  .step p, .trust p { margin: 0; color: var(--mute); }
   .step b { color: var(--ink); font-weight: 600; }
+  .vis * { will-change: transform, opacity; }
+
+  /* 1: your photos pop in around you */
+  .me-big { position: relative; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: #fecdd3;
+            box-shadow: 0 0 0 4px var(--card), 0 10px 24px -8px rgba(0,0,0,.25); }
+  .corners { position: absolute; width: 112px; height: 112px; color: var(--gold); animation: breathe 3s infinite ease-in-out; }
+  .mini { position: absolute; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--card), 0 6px 14px -6px rgba(0,0,0,.3);
+          opacity: 0; transform: scale(.4); animation: pop 6s infinite cubic-bezier(.3,1.5,.5,1); animation-delay: var(--t); }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.4); } 6%, 80% { opacity: 1; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(.4); } }
+  @keyframes breathe { 50% { transform: scale(1.06); } }
+
+  /* 2: a photo is read, and your face becomes a fingerprint */
+  .snap { position: relative; width: 120px; height: 120px; border-radius: 12px; background: #fde68a; overflow: hidden; transform: rotate(-4deg);
+          box-shadow: 0 10px 24px -10px rgba(0,0,0,.3); }
+  .snap .line { position: absolute; top: 0; bottom: 0; left: -4px; width: 3px; background: var(--rose);
+                box-shadow: 0 0 12px 3px color-mix(in srgb, var(--rose) 60%, transparent); animation: read 5s infinite linear; }
+  .snap .fb { position: absolute; border: 2px solid #fff; border-radius: 5px; opacity: 0; animation: fb 5s infinite; animation-delay: var(--t); }
+  .snap .fb.you { border-color: var(--good); animation-name: fbyou; }
+  .arrow { width: 28px; color: var(--mute); margin: 0 6px; }
+  .print { display: flex; align-items: center; gap: 2px; height: 70px; }
+  .print i { width: 3px; height: var(--h); border-radius: 2px; background: linear-gradient(var(--rose), var(--gold));
+             transform: scaleY(0); animation: bar 5s infinite cubic-bezier(.3,1.4,.5,1); animation-delay: var(--t); }
+  @keyframes read { 0% { transform: translateX(0); opacity: 0; } 4% { opacity: 1; } 40% { transform: translateX(126px); opacity: 1; } 44%, 100% { transform: translateX(126px); opacity: 0; } }
+  @keyframes fb { 0% { opacity: 0; } 4% { opacity: 1; } 30%, 100% { opacity: 0; } }
+  @keyframes fbyou { 0% { opacity: 0; } 4%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes bar { 0%, 2% { transform: scaleY(0); } 9%, 82% { transform: scaleY(1); } 92%, 100% { transform: scaleY(0); } }
+
+  /* 3: everyone else fades, the photos with you come forward */
+  .wall { display: grid; grid-template-columns: repeat(4, 46px); gap: 7px; }
+  .wall .w { position: relative; width: 46px; height: 46px; border-radius: 8px; overflow: hidden; background: var(--c);
+             animation: dim 5s infinite ease-in-out; }
+  .wall .w.hit { animation-name: hit; overflow: visible; }
+  .wall .w.hit::after { content: ""; position: absolute; inset: -3px; border-radius: 10px; border: 2.5px solid var(--good); opacity: 0;
+                        animation: ringin 5s infinite ease-in-out; }
+  .wall .w svg { border-radius: 8px; }
+  .meter { position: absolute; bottom: 16px; left: 50%; width: 150px; height: 4px; margin-left: -75px; border-radius: 2px; background: var(--line); }
+  .meter b { position: absolute; top: -5px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--teal);
+             animation: knob 5s infinite ease-in-out; }
+  @keyframes dim { 0%, 20% { opacity: 1; } 34%, 80% { opacity: .28; } 92%, 100% { opacity: 1; } }
+  @keyframes hit { 0%, 20% { transform: none; } 34%, 80% { transform: translateY(-6px) scale(1.08); } 92%, 100% { transform: none; } }
+  @keyframes ringin { 0%, 22% { opacity: 0; } 34%, 80% { opacity: 1; } 90%, 100% { opacity: 0; } }
+  @keyframes knob { 0%, 12% { transform: translateX(0); } 34%, 80% { transform: translateX(76px); } 94%, 100% { transform: translateX(0); } }
   .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 6px; }
   .big { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 650;
          text-transform: none; color: var(--ink); }
@@ -203,8 +246,7 @@
   @media (max-width: 860px) {
     .hero, .trust { grid-template-columns: 1fr; }
     .stage { height: 380px; transform: scale(.82); }
-    .steps { grid-template-columns: 1fr; gap: 28px; }
-    .steps::before { display: none; }
+    .steps { grid-template-columns: 1fr; }
   }
   @media (max-width: 480px) { .stage { height: 320px; transform: scale(.68); margin: -30px 0; } }
   @media (prefers-reduced-motion: reduce) {
@@ -240,9 +282,9 @@
 
   <p class="kicker reveal">How it works</p>
   <div class="steps">
-    <div class="step reveal" style="--n: var(--gold)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg></div><h3>Show it your face</h3><p>Drop in 5–10 photos of yourself or paste quick snips. Mix up the angles and lighting.</p></div>
-    <div class="step reveal" style="--n: var(--rose)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></div><h3>Point it at a folder</h3><p>A neural network reads every face in every photo and distills it into a <b>face fingerprint</b>: a 512-dimension signature of what makes that face yours. Angle, lighting and expression barely move it.</p></div>
-    <div class="step reveal" style="--n: var(--teal)"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg></div><h3>Watch yourself surface</h3><p>Fingerprints that land close to yours light up as matches, even in the back of a crowd. Tune loose to strict, favorite the keepers, save copies anywhere.</p></div>
+    <div class="step reveal" style="--n: var(--gold)"><div class="vis" aria-hidden="true"><div class="corners"><svg viewBox="0 0 24 24" width="112" height="112" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></div><div class="me-big"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -78px - 20px);top:calc(50% + -40px - 20px);--t:0.2s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 76px - 20px);top:calc(50% + -46px - 20px);--t:0.5s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + -70px - 20px);top:calc(50% + 48px - 20px);--t:0.8s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="mini" style="left:calc(50% + 80px - 20px);top:calc(50% + 42px - 20px);--t:1.1s"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div></div><div class="txt"><span class="no">01</span><h3>Show it your face</h3><p>Drop in 5 to 10 photos of yourself or paste quick snips. Different angles and lighting help most.</p></div></div>
+    <div class="step reveal" style="--n: var(--rose); transition-delay: .08s"><div class="vis" aria-hidden="true"><div style="display:flex;align-items:center"><div class="snap"><svg viewBox="0 0 120 120" width="100%" height="100%" style="background:#fde68a"><circle cx="26" cy="44" r="11" fill="#8d5524"/><path d="M7.3 83.6 Q26 50.6 44.7 83.6Z" fill="#be123c"/><circle cx="60" cy="36" r="12" fill="#c68642"/><path d="M39.6 79.2 Q60 43.2 80.4 79.2Z" fill="#1d4ed8"/><circle cx="94" cy="46" r="10" fill="#e0ac69"/><path d="M77.0 82.0 Q94 52.0 111.0 82.0Z" fill="#0f766e"/></svg><span class="fb" style="left:11px;top:28px;width:31px;height:32px;--t:0.41s"></span><span class="fb you" style="left:43px;top:19px;width:34px;height:35px;--t:0.95s"></span><span class="fb" style="left:80px;top:32px;width:28px;height:29px;--t:1.49s"></span><span class="line"></span></div><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><div class="print"><i style="--h:34px;--t:1.00s"></i><i style="--h:23px;--t:1.03s"></i><i style="--h:39px;--t:1.06s"></i><i style="--h:55px;--t:1.09s"></i><i style="--h:17px;--t:1.12s"></i><i style="--h:18px;--t:1.15s"></i><i style="--h:66px;--t:1.18s"></i><i style="--h:48px;--t:1.21s"></i><i style="--h:20px;--t:1.24s"></i><i style="--h:37px;--t:1.27s"></i><i style="--h:51px;--t:1.30s"></i><i style="--h:17px;--t:1.33s"></i><i style="--h:46px;--t:1.36s"></i><i style="--h:27px;--t:1.39s"></i><i style="--h:16px;--t:1.42s"></i><i style="--h:19px;--t:1.45s"></i><i style="--h:41px;--t:1.48s"></i><i style="--h:40px;--t:1.51s"></i><i style="--h:18px;--t:1.54s"></i><i style="--h:29px;--t:1.57s"></i><i style="--h:19px;--t:1.60s"></i><i style="--h:49px;--t:1.63s"></i></div></div></div><div class="txt"><span class="no">02</span><h3>Point it at a folder</h3><p>A neural network reads every face in every photo and turns it into a <b>face fingerprint</b>, a signature of what makes that face yours.</p></div></div>
+    <div class="step reveal" style="--n: var(--teal); transition-delay: .16s"><div class="vis" aria-hidden="true"><div class="wall"><div class="w" style="--c:#fde68a"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fde68a"><circle cx="34" cy="42" r="13" fill="#8d5524"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#be123c"/><circle cx="70" cy="46" r="11" fill="#e0ac69"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#0f766e"/></svg></div><div class="w hit" style="--c:#fecdd3"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fecdd3"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#bae6fd"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#bae6fd"><circle cx="34" cy="42" r="13" fill="#a16e4b"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#7c3aed"/><circle cx="70" cy="46" r="11" fill="#6b4226"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#b45309"/></svg></div><div class="w" style="--c:#ccfbf1"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#ccfbf1"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div><div class="w hit" style="--c:#fed7aa"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fed7aa"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#e9d5ff"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#e9d5ff"><circle cx="34" cy="42" r="13" fill="#e0ac69"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#0f766e"/><circle cx="70" cy="46" r="11" fill="#a16e4b"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#7c3aed"/></svg></div><div class="w hit" style="--c:#fbcfe8"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#fbcfe8"><circle cx="50" cy="40" r="17" fill="#c68642"/><path d="M21.1 101.2 Q50 50.2 78.9 101.2Z" fill="#1d4ed8"/></svg></div><div class="w" style="--c:#d9f99d"><svg viewBox="0 0 100 100" width="100%" height="100%" style="background:#d9f99d"><circle cx="34" cy="42" r="13" fill="#6b4226"/><path d="M11.9 88.8 Q34 49.8 56.1 88.8Z" fill="#b45309"/><circle cx="70" cy="46" r="11" fill="#8d5524"/><path d="M51.3 85.6 Q70 52.6 88.7 85.6Z" fill="#be123c"/></svg></div></div><div class="meter"><b></b></div></div><div class="txt"><span class="no">03</span><h3>Watch yourself surface</h3><p>Fingerprints that land close to yours light up, even in the back of a crowd. Slide from loose to strict and save the keepers.</p></div></div>
   </div>
 
   <div class="trust reveal">
