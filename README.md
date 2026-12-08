@@ -41,4 +41,8 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
-There's also an older desktop version (`app.py`) that uses InsightFace in Python. Run it with `uv run app.py`. Note that InsightFace's models are for non-commercial research use only.
+There's also an older desktop version (`app.py`) that uses InsightFace in Python. Run it with `uv run app.py`. Note that InsightFace's models are for non-commercial research use only, so the MIT license below does not cover commercial use of that desktop path.
+
+## License
+
+The code is [MIT](LICENSE) licensed. The face models are separate works: RetinaFace (MIT) and TFace IR-50 (Apache 2.0), hosted on Hugging Face and not stored in this repository.
