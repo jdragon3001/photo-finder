@@ -1,0 +1,9 @@
+Models in this folder
+
+retinaface_r34.fp16.onnx: RetinaFace ResNet-34 face detector by Yakhyokhuja Valikhujaev
+(github.com/yakhyo/retinaface-pytorch), MIT License, see LICENSE-retinaface.txt.
+Modified: converted to float16.
+
+tface_ir50.fp16.onnx: IR-50 face recognition model from Tencent TFace
+(github.com/Tencent/TFace), Apache License 2.0, see LICENSE-tface.txt.
+Modified: converted from PyTorch to ONNX and to float16.
