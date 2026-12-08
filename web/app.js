@@ -97,10 +97,8 @@ async function scan() {
       faces.set(key, result);
       store.put('photos', key, result);
       done++;
-      if (done % 10 === 0 || done === todo.length) {
-        renderScan(done, todo.length, (performance.now() - started) / done);
-        if (done % 100 === 0) { rescore(); renderGrid(); }
-      }
+      renderScan(done, todo.length, (performance.now() - started) / done);
+      if (done % 100 === 0) { rescore(); renderGrid(); }
     }
   }
   await Promise.all([lane(), lane(), lane(), lane()]);
