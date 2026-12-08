@@ -92,39 +92,71 @@
   .cta a:hover { transform: translateY(-1px); border-color: var(--mute); }
   .cta a.go { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
+  .promise { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; margin: 22px 0 0; font-size: 13px; font-weight: 500; }
+  .promise li { display: flex; align-items: center; gap: 6px; }
+  .promise svg { color: var(--good); }
   .stage { position: relative; height: 460px; perspective: 1400px; display: grid; place-items: center; }
   .iso { position: relative; display: grid; grid-template-columns: repeat(3, 104px); gap: 14px;
          transform: rotateX(56deg) rotateZ(-45deg); transform-style: preserve-3d; }
   .ph { position: relative; width: 104px; height: 104px; border-radius: 10px; transform-style: preserve-3d;
-        background: var(--c, #fde68a); will-change: transform; animation: rise 7s var(--d) infinite ease-in-out; }
+        background: var(--c, #fde68a); will-change: transform; }
   .ph svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
-  .ph .box { position: absolute; border: 2px solid #fff; border-radius: 6px; opacity: 0; will-change: opacity;
-             animation: spot 7s var(--d) infinite; }
-  .ph.me { animation-name: lift; animation-timing-function: cubic-bezier(.3,.7,.3,1); }
-  .ph.me .box { border-color: var(--good); animation-name: spotme; }
+  .ph .box { position: absolute; border: 2px solid #fff; border-radius: 6px; opacity: 0; will-change: opacity; }
+  .ph.me .box { border-color: var(--good); }
   /* the lifted look: a ring on the tile and a shadow on the floor, both only fade */
   .ph.me::before { content: ""; position: absolute; inset: -3px; border-radius: 12px; border: 3px solid var(--good);
-                   opacity: 0; will-change: opacity; animation: ring 7s var(--d) infinite; }
+                   opacity: 0; will-change: opacity; }
   .ph .shadow { position: absolute; inset: 6px; border-radius: 10px; background: rgba(0,0,0,.22); filter: blur(10px);
-                opacity: 0; transform: translateZ(-34px) translate(-10px, 10px); will-change: opacity; animation: ring 7s var(--d) infinite; }
+                opacity: 0; transform: translateZ(-34px) translate(-10px, 10px); will-change: opacity; }
   .ph .tag { position: absolute; right: 6px; bottom: 6px; font: 600 10px/1 -apple-system, system-ui, sans-serif;
              background: var(--good); color: #fff; padding: 4px 6px; border-radius: 99px; opacity: 0;
-             will-change: opacity; animation: tag 7s var(--d) infinite; }
+             will-change: opacity; }
   .beam { position: absolute; inset: -20px; pointer-events: none; transform: translateZ(1px); overflow: hidden; border-radius: 16px; }
   .beam i { position: absolute; top: 0; bottom: 0; left: -80px; width: 80px; will-change: transform, opacity;
             background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 22%, transparent) 70%, var(--gold) 97%, transparent);
-            animation: sweep 7s infinite cubic-bezier(.45,0,.55,1); }
+            animation: sweep 7s infinite linear; }
   .floor { position: absolute; width: 440px; height: 440px; border-radius: 50%;
            background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 16%, transparent), transparent);
            transform: rotateX(56deg) translateZ(-30px); }
 
-  @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 4%, 38% { opacity: 1; } 45%, 100% { transform: translateX(470px); opacity: 0; } }
-  @keyframes spot { 0%, 4% { opacity: 0; } 8% { opacity: 1; } 22%, 100% { opacity: 0; } }
-  @keyframes rise { 0%, 4% { transform: translateZ(0); } 9% { transform: translateZ(6px); } 18%, 100% { transform: translateZ(0); } }
-  @keyframes lift { 0%, 4% { transform: translateZ(0); } 14%, 72% { transform: translateZ(34px); } 88%, 100% { transform: translateZ(0); } }
-  @keyframes ring { 0%, 5% { opacity: 0; } 13%, 72% { opacity: 1; } 86%, 100% { opacity: 0; } }
-  @keyframes spotme { 0%, 4% { opacity: 0; } 8%, 72% { opacity: 1; } 84%, 100% { opacity: 0; } }
-  @keyframes tag { 0%, 10% { opacity: 0; } 14%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 3%, 35.71% { opacity: 1; } 40.00%, 100% { transform: translateX(470px); opacity: 0; } }
+  .ph, .ph .box, .ph::before, .ph .shadow, .ph .tag { animation-duration: 7s; animation-iteration-count: infinite; animation-timing-function: linear; }
+  .t0 { animation-name: z0; } .t0 .box { animation-name: b0; }
+  @keyframes z0 { 0%, 5.58% { transform: translateZ(0); } 8.44% { transform: translateZ(6px); } 14.87%, 100% { transform: translateZ(0); } }
+  @keyframes b0 { 0%, 5.58% { opacity: 0; } 7.44% { opacity: 1; } 16.30%, 100% { opacity: 0; } }
+  .t1 { animation-name: z1; } .t1 .box { animation-name: b1; }
+  .t1::before, .t1 .shadow { animation-name: r1; } .t1 .tag { animation-name: g1; }
+  @keyframes z1 { 0%, 16.34% { transform: translateZ(0); animation-timing-function: cubic-bezier(.25,.8,.3,1); } 22.77%, 61.43% { transform: translateZ(34px); animation-timing-function: cubic-bezier(.6,0,.8,.4); } 67.14%, 100% { transform: translateZ(0); } }
+  @keyframes b1 { 0%, 15.63% { opacity: 0; } 17.48%, 61.43% { opacity: 1; } 65.00%, 100% { opacity: 0; } }
+  @keyframes r1 { 0%, 17.05% { opacity: 0; } 22.05%, 61.43% { opacity: 1; } 66.43%, 100% { opacity: 0; } }
+  @keyframes g1 { 0%, 20.63% { opacity: 0; } 23.48%, 60.00% { opacity: 1; } 62.86%, 100% { opacity: 0; } }
+  .t2 { animation-name: z2; } .t2 .box { animation-name: b2; }
+  @keyframes z2 { 0%, 25.67% { transform: translateZ(0); } 28.53% { transform: translateZ(6px); } 34.95%, 100% { transform: translateZ(0); } }
+  @keyframes b2 { 0%, 25.67% { opacity: 0; } 27.53% { opacity: 1; } 36.38%, 100% { opacity: 0; } }
+  .t3 { animation-name: z3; } .t3 .box { animation-name: b3; }
+  @keyframes z3 { 0%, 5.58% { transform: translateZ(0); } 8.44% { transform: translateZ(6px); } 14.87%, 100% { transform: translateZ(0); } }
+  @keyframes b3 { 0%, 5.58% { opacity: 0; } 7.44% { opacity: 1; } 16.30%, 100% { opacity: 0; } }
+  .t4 { animation-name: z4; } .t4 .box { animation-name: b4; }
+  .t4::before, .t4 .shadow { animation-name: r4; } .t4 .tag { animation-name: g4; }
+  @keyframes z4 { 0%, 16.34% { transform: translateZ(0); animation-timing-function: cubic-bezier(.25,.8,.3,1); } 22.77%, 63.14% { transform: translateZ(34px); animation-timing-function: cubic-bezier(.6,0,.8,.4); } 68.86%, 100% { transform: translateZ(0); } }
+  @keyframes b4 { 0%, 15.63% { opacity: 0; } 17.48%, 63.14% { opacity: 1; } 66.71%, 100% { opacity: 0; } }
+  @keyframes r4 { 0%, 17.05% { opacity: 0; } 22.05%, 63.14% { opacity: 1; } 68.14%, 100% { opacity: 0; } }
+  @keyframes g4 { 0%, 20.63% { opacity: 0; } 23.48%, 61.71% { opacity: 1; } 64.57%, 100% { opacity: 0; } }
+  .t5 { animation-name: z5; } .t5 .box { animation-name: b5; }
+  @keyframes z5 { 0%, 25.67% { transform: translateZ(0); } 28.53% { transform: translateZ(6px); } 34.95%, 100% { transform: translateZ(0); } }
+  @keyframes b5 { 0%, 25.67% { opacity: 0; } 27.53% { opacity: 1; } 36.38%, 100% { opacity: 0; } }
+  .t6 { animation-name: z6; } .t6 .box { animation-name: b6; }
+  @keyframes z6 { 0%, 5.58% { transform: translateZ(0); } 8.44% { transform: translateZ(6px); } 14.87%, 100% { transform: translateZ(0); } }
+  @keyframes b6 { 0%, 5.58% { opacity: 0; } 7.44% { opacity: 1; } 16.30%, 100% { opacity: 0; } }
+  .t7 { animation-name: z7; } .t7 .box { animation-name: b7; }
+  @keyframes z7 { 0%, 15.63% { transform: translateZ(0); } 18.48% { transform: translateZ(6px); } 24.91%, 100% { transform: translateZ(0); } }
+  @keyframes b7 { 0%, 15.63% { opacity: 0; } 17.48% { opacity: 1; } 26.34%, 100% { opacity: 0; } }
+  .t8 { animation-name: z8; } .t8 .box { animation-name: b8; }
+  .t8::before, .t8 .shadow { animation-name: r8; } .t8 .tag { animation-name: g8; }
+  @keyframes z8 { 0%, 26.38% { transform: translateZ(0); animation-timing-function: cubic-bezier(.25,.8,.3,1); } 32.81%, 64.86% { transform: translateZ(34px); animation-timing-function: cubic-bezier(.6,0,.8,.4); } 70.57%, 100% { transform: translateZ(0); } }
+  @keyframes b8 { 0%, 25.67% { opacity: 0; } 27.53%, 64.86% { opacity: 1; } 68.43%, 100% { opacity: 0; } }
+  @keyframes r8 { 0%, 27.10% { opacity: 0; } 32.10%, 64.86% { opacity: 1; } 69.86%, 100% { opacity: 0; } }
+  @keyframes g8 { 0%, 30.67% { opacity: 0; } 33.53%, 63.43% { opacity: 1; } 66.29%, 100% { opacity: 0; } }
 
   .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 28px 0 88px; }
   .steps::before { content: ""; position: absolute; top: 24px; left: 24px; right: calc(33.3% - 24px); height: 1px;
@@ -177,17 +209,18 @@
 
   <header class="hero">
     <div>
-      <span class="eyebrow"><i></i>Free · open source · runs on your computer</span>
+      <span class="eyebrow"><i></i>Free and open source</span>
       <h1>Find every photo<br><em>you're in.</em></h1>
       <p class="lede">Came back from a wedding with 5,000 photos? Show this page a few pictures of your face, point it at the folder, and it pulls out the ones with you in them. Even when you're in the background.</p>
       <div class="cta">
         <a class="go" href="#app">Start finding →</a>
         <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">View the code on GitHub</a>
       </div>
+      <ul class="promise"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No sign-up</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No data collected</li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Runs on your computer</li></ul>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="floor"></div>
-      <div class="iso"><div class="ph" style="--c:#fde68a;--d:0.35s"><svg viewBox="0 0 104 104"><circle cx="30" cy="40" r="10" fill="#8d5524"/><path d="M13.0 76.0 Q30 46.0 47.0 76.0Z" fill="#be123c"/><circle cx="66" cy="44" r="9" fill="#e0ac69"/><path d="M50.7 76.4 Q66 49.4 81.3 76.4Z" fill="#b45309"/></svg><span class="box" style="left:16px;top:26px;width:27px;height:28px"></span></div><div class="ph me" style="--c:#fecdd3;--d:1.3s"><svg viewBox="0 0 104 104"><circle cx="52" cy="42" r="12" fill="#c68642"/><path d="M31.6 85.2 Q52 49.2 72.4 85.2Z" fill="#1d4ed8"/></svg><span class="box" style="left:36px;top:25px;width:32px;height:34px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#bae6fd;--d:2.25s"><svg viewBox="0 0 104 104"><circle cx="26" cy="46" r="8" fill="#a16e4b"/><path d="M12.4 74.8 Q26 50.8 39.6 74.8Z" fill="#0f766e"/><circle cx="52" cy="40" r="9" fill="#6b4226"/><path d="M36.7 72.4 Q52 45.4 67.3 72.4Z" fill="#7c3aed"/><circle cx="78" cy="46" r="8" fill="#e0ac69"/><path d="M64.4 74.8 Q78 50.8 91.6 74.8Z" fill="#9d174d"/></svg><span class="box" style="left:15px;top:35px;width:22px;height:22px"></span></div><div class="ph" style="--c:#ccfbf1;--d:0.43s"><svg viewBox="0 0 104 104"><circle cx="40" cy="44" r="11" fill="#e0ac69"/><path d="M21.3 83.6 Q40 50.6 58.7 83.6Z" fill="#7c3aed"/><circle cx="72" cy="48" r="8" fill="#8d5524"/><path d="M58.4 76.8 Q72 52.8 85.6 76.8Z" fill="#be123c"/></svg><span class="box" style="left:25px;top:29px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fed7aa;--d:1.38s"><svg viewBox="0 0 104 104"><circle cx="36" cy="42" r="10" fill="#6b4226"/><path d="M19.0 78.0 Q36 48.0 53.0 78.0Z" fill="#9d174d"/><circle cx="68" cy="40" r="10" fill="#c68642"/><path d="M51.0 76.0 Q68 46.0 85.0 76.0Z" fill="#1d4ed8"/></svg><span class="box" style="left:54px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#e9d5ff;--d:2.33s"><svg viewBox="0 0 104 104"><circle cx="52" cy="44" r="12" fill="#a16e4b"/><path d="M31.6 87.2 Q52 51.2 72.4 87.2Z" fill="#b45309"/></svg><span class="box" style="left:36px;top:27px;width:32px;height:34px"></span></div><div class="ph" style="--c:#fbcfe8;--d:0.51s"><svg viewBox="0 0 104 104"><circle cx="30" cy="44" r="9" fill="#c68642"/><path d="M14.700000000000001 76.4 Q30 49.4 45.3 76.4Z" fill="#0f766e"/><circle cx="56" cy="40" r="10" fill="#8d5524"/><path d="M39.0 76.0 Q56 46.0 73.0 76.0Z" fill="#7c3aed"/><circle cx="80" cy="46" r="7" fill="#e0ac69"/><path d="M68.1 71.2 Q80 50.2 91.9 71.2Z" fill="#be123c"/></svg><span class="box" style="left:18px;top:31px;width:24px;height:25px"></span></div><div class="ph" style="--c:#d9f99d;--d:1.46s"><svg viewBox="0 0 104 104"><circle cx="48" cy="42" r="11" fill="#e0ac69"/><path d="M29.3 81.6 Q48 48.6 66.7 81.6Z" fill="#1d4ed8"/></svg><span class="box" style="left:33px;top:27px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fef3c7;--d:2.41s"><svg viewBox="0 0 104 104"><circle cx="34" cy="40" r="10" fill="#c68642"/><path d="M17.0 76.0 Q34 46.0 51.0 76.0Z" fill="#1d4ed8"/><circle cx="70" cy="46" r="9" fill="#a16e4b"/><path d="M54.7 78.4 Q70 51.4 85.3 78.4Z" fill="#0f766e"/></svg><span class="box" style="left:20px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="beam"><i></i></div></div>
+      <div class="iso"><div class="ph t0" style="--c:#fde68a"><svg viewBox="0 0 104 104"><circle cx="30" cy="40" r="10" fill="#8d5524"/><path d="M13.0 76.0 Q30 46.0 47.0 76.0Z" fill="#be123c"/><circle cx="66" cy="44" r="9" fill="#e0ac69"/><path d="M50.7 76.4 Q66 49.4 81.3 76.4Z" fill="#b45309"/></svg><span class="box" style="left:16px;top:26px;width:27px;height:28px"></span></div><div class="ph me t1" style="--c:#fecdd3"><svg viewBox="0 0 104 104"><circle cx="52" cy="42" r="12" fill="#c68642"/><path d="M31.6 85.2 Q52 49.2 72.4 85.2Z" fill="#1d4ed8"/></svg><span class="box" style="left:36px;top:25px;width:32px;height:34px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph t2" style="--c:#bae6fd"><svg viewBox="0 0 104 104"><circle cx="26" cy="46" r="8" fill="#a16e4b"/><path d="M12.4 74.8 Q26 50.8 39.6 74.8Z" fill="#0f766e"/><circle cx="52" cy="40" r="9" fill="#6b4226"/><path d="M36.7 72.4 Q52 45.4 67.3 72.4Z" fill="#7c3aed"/><circle cx="78" cy="46" r="8" fill="#e0ac69"/><path d="M64.4 74.8 Q78 50.8 91.6 74.8Z" fill="#9d174d"/></svg><span class="box" style="left:15px;top:35px;width:22px;height:22px"></span></div><div class="ph t3" style="--c:#ccfbf1"><svg viewBox="0 0 104 104"><circle cx="40" cy="44" r="11" fill="#e0ac69"/><path d="M21.3 83.6 Q40 50.6 58.7 83.6Z" fill="#7c3aed"/><circle cx="72" cy="48" r="8" fill="#8d5524"/><path d="M58.4 76.8 Q72 52.8 85.6 76.8Z" fill="#be123c"/></svg><span class="box" style="left:25px;top:29px;width:30px;height:31px"></span></div><div class="ph me t4" style="--c:#fed7aa"><svg viewBox="0 0 104 104"><circle cx="36" cy="42" r="10" fill="#6b4226"/><path d="M19.0 78.0 Q36 48.0 53.0 78.0Z" fill="#9d174d"/><circle cx="68" cy="40" r="10" fill="#c68642"/><path d="M51.0 76.0 Q68 46.0 85.0 76.0Z" fill="#1d4ed8"/></svg><span class="box" style="left:54px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="ph t5" style="--c:#e9d5ff"><svg viewBox="0 0 104 104"><circle cx="52" cy="44" r="12" fill="#a16e4b"/><path d="M31.6 87.2 Q52 51.2 72.4 87.2Z" fill="#b45309"/></svg><span class="box" style="left:36px;top:27px;width:32px;height:34px"></span></div><div class="ph t6" style="--c:#fbcfe8"><svg viewBox="0 0 104 104"><circle cx="30" cy="44" r="9" fill="#c68642"/><path d="M14.700000000000001 76.4 Q30 49.4 45.3 76.4Z" fill="#0f766e"/><circle cx="56" cy="40" r="10" fill="#8d5524"/><path d="M39.0 76.0 Q56 46.0 73.0 76.0Z" fill="#7c3aed"/><circle cx="80" cy="46" r="7" fill="#e0ac69"/><path d="M68.1 71.2 Q80 50.2 91.9 71.2Z" fill="#be123c"/></svg><span class="box" style="left:18px;top:31px;width:24px;height:25px"></span></div><div class="ph t7" style="--c:#d9f99d"><svg viewBox="0 0 104 104"><circle cx="48" cy="42" r="11" fill="#e0ac69"/><path d="M29.3 81.6 Q48 48.6 66.7 81.6Z" fill="#1d4ed8"/></svg><span class="box" style="left:33px;top:27px;width:30px;height:31px"></span></div><div class="ph me t8" style="--c:#fef3c7"><svg viewBox="0 0 104 104"><circle cx="34" cy="40" r="10" fill="#c68642"/><path d="M17.0 76.0 Q34 46.0 51.0 76.0Z" fill="#1d4ed8"/><circle cx="70" cy="46" r="9" fill="#a16e4b"/><path d="M54.7 78.4 Q70 51.4 85.3 78.4Z" fill="#0f766e"/></svg><span class="box" style="left:20px;top:26px;width:27px;height:28px"></span><span class="shadow"></span><span class="tag">You · 96%</span></div><div class="beam"><i></i></div></div>
     </div>
   </header>
 
@@ -204,7 +237,7 @@
       <h2 class="big">Your photos never leave your computer.</h2>
       <p>There's no server doing the work and no account. This page downloads two open-source face models once, then does everything inside this browser tab.</p>
       <ul class="tl">
-        <li>No uploads, no sign-in, no tracking.</li>
+        <li>No sign-up, no uploads, no data collected, no tracking.</li>
         <li>Results are saved only in this browser.</li>
         <li>Check it yourself: watch the Network tab while it scans, or <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">read the code</a>.</li>
       </ul>
