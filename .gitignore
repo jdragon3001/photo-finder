@@ -1,4 +1,7 @@
 .venv/
+__pycache__/
+.playwright-cli/
 faces.pkl
 settings.json
 me/
+.env

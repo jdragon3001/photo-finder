@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find me</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4;
+    --accent: #1c1917; --good: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --card: #1c1917; --ink: #fafaf9; --mute: #a8a29e; --line: #292524; --accent: #fafaf9; --good: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 32px; }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+       color: var(--mute); margin: 0 0 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card);
+           color: var(--ink); border-radius: 8px; padding: 7px 14px; }
+  button:hover { border-color: var(--mute); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .path { flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+          background: var(--card); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 12px; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .note { color: var(--mute); font-size: 13px; margin-top: 8px; }
+
+  .refs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ref { position: relative; width: 72px; height: 72px; }
+  .ref img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); }
+  .ref button { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; padding: 0;
+                border-radius: 50%; font-size: 12px; line-height: 1; opacity: 0; transition: opacity .15s; }
+  .ref:hover button { opacity: 1; }
+  .drop { width: 72px; height: 72px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid;
+          place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; transition: border-color .15s; }
+  .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }
+
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 14px 0;
+             border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .count { font-weight: 600; font-size: 16px; }
+  .slider { display: flex; align-items: center; gap: 10px; color: var(--mute); margin-left: auto; }
+  input[type=range] { width: 180px; accent-color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--line); cursor: zoom-in; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  .tile:hover img { transform: scale(1.03); }
+  .tile .score { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 2px 7px;
+                 border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); }
+  .fav { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: none;
+         border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 15px; line-height: 30px;
+         opacity: 0; transition: opacity .15s; backdrop-filter: blur(4px); }
+  .tile:hover .fav, .fav.on { opacity: 1; }
+  .fav.on { color: #f43f5e; }
+  .empty { color: var(--mute); text-align: center; padding: 80px 0; }
+
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10;
+              flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 6px; }
+  .lightbox .row { color: #d6d3d1; }
+  .lightbox button { background: transparent; color: #fafaf9; border-color: #44403c; }
+  .lightbox .nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 22px; border: none; }
+  .lightbox .prev { left: 16px; } .lightbox .next { right: 16px; }
+  .lightbox .close { position: absolute; top: 16px; right: 16px; border: none; font-size: 20px; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px;
+            margin-bottom: 24px; color: var(--mute); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent);
+           color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
+  .toast.show { opacity: 1; }
+</style>
+
+</head>
+<body>
+<main>
+  <h1>Find me</h1>
+  <p class="sub">Every photo you're in, found right in your browser. Your photos never leave your computer.</p>
+  <div class="banner" id="loading" hidden></div>
+  <div class="banner" id="slowNote" hidden>This browser can't use your graphics chip, so scanning will be very slow. Chrome or Edge on a recent computer is much faster.</div>
+  <div class="banner" id="browserNote" hidden>This browser can read a folder but can't save copies. Use Chrome or Edge to copy matches into a folder.</div>
+
+  <section>
+    <h2>1 · Photos to search</h2>
+    <div class="row">
+      <div class="path" id="folder">No folder chosen</div>
+      <button id="reconnectBtn" onclick="reconnect()" hidden>Reconnect</button>
+      <button onclick="chooseFolder()">Choose…</button>
+      <button class="primary" id="scanBtn" onclick="scan()">Scan</button>
+    </div>
+    <input type="file" id="folderInput" webkitdirectory hidden>
+    <div class="bar" id="bar" hidden><div></div></div>
+    <div class="note" id="scanNote"></div>
+  </section>
+
+  <section>
+    <h2>2 · Photos of you</h2>
+    <div class="refs" id="refs"></div>
+    <div class="note">Add 5–10 photos of your face: drop, click +, or paste a snip with ⌘V. In group photos the biggest face is used, so snip yourself out.</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </section>
+
+  <div class="toolbar row">
+    <span class="count" id="count"></span>
+    <label class="slider">Loose <input type="range" id="thr" min="0.1" max="0.6" step="0.01"> Strict</label>
+    <button id="exportBtn" onclick="exportMatches()">Copy to folder…</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"></div>
+</main>
+
+<div class="lightbox" id="lb" onclick="if (event.target === this) closeLb()">
+  <button class="close" onclick="closeLb()">✕</button>
+  <button class="nav prev" onclick="step(-1)">‹</button>
+  <img id="lbImg" alt="">
+  <button class="nav next" onclick="step(1)">›</button>
+  <div class="row">
+    <span id="lbScore"></span>
+    <button id="lbFav" onclick="toggleFavCurrent()"></button>
+    <button onclick="useAsRef()">This is me — add as reference</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
