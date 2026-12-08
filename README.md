@@ -1,18 +1,19 @@
-# Find me
+# Photo Finder
 
 Find every photo you're in.
 
-I came back from a wedding with 5,000 photos and only wanted the ones with me in them. So I built this. Give it a few pictures of your face, point it at a folder, and it pulls out every photo you show up in, even when you're way in the background.
+I came back from a wedding in India with 5,000 photos and wanted the ones with me in them to share with family, so I built this. Give it a few pictures of your face, point it at a folder, and it pulls out every photo you show up in, even when you're way in the background.
 
-**Try it:** [image-facial-recog-web.vercel.app](https://image-facial-recog-web.vercel.app)
+**Try it:** [photofinder.dev](https://photofinder.dev)
 
 ## How it works
 
-1. You add 5 to 10 photos of yourself (drop them in or paste a snip).
-2. It finds every face in every photo in your folder and turns each one into a face fingerprint: a list of numbers that comes out nearly the same every time it sees the same person.
-3. Faces whose fingerprint is close to yours count as matches. A slider lets you go looser or stricter.
+1. Add 5 to 10 photos of yourself (drop them in or paste a snip).
+2. Choose the folder of photos you want to search.
+3. It finds every face in every photo in that folder and turns each one into a face fingerprint: a list of numbers that comes out nearly the same every time it sees the same person.
+4. Faces whose fingerprint is close to yours count as matches. A slider lets you go looser or stricter to match with more confidence.
 
-You can favorite the good ones and save copies into any folder. Save to the same folder again later and it only adds the new ones. Favorites also go into a `Favorites` folder inside it.
+You can favorite the best ones and save copies into any folder. Favorites go into a `Favorites` folder inside it.
 
 ## Your photos stay on your computer
 
@@ -31,7 +32,7 @@ No framework, no build step. It's plain HTML and JavaScript in `web/`.
 
 Works best in Chrome or Edge. Safari and Firefox can scan but can't save copies into a folder.
 
-## Run it yourself
+## Clone & Run it Yourself
 
 ```
 cd web

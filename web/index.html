@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#fafaf9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Find me · find every photo you're in</title>
-<meta name="description" content="Find every photo you're in from a big folder of photos. Free, open source, and it all runs in your browser: your photos never leave your computer.">
+<title>Photo Finder · find every photo you're in</title>
+<meta name="description" content="Photo Finder: find every photo you're in from a big folder of photos. Free, open source, and it all runs in your browser: your photos never leave your computer.">
 <style>
   :root {
     --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4;
@@ -96,6 +96,12 @@
   .cta a:hover { transform: translateY(-1px); border-color: var(--mute); }
   .cta a.go { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 
+  nav.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  nav.top a { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+  .brand { font-weight: 650; font-size: 16px; letter-spacing: -0.02em; }
+  .brand img { border-radius: 7px; }
+  .gh { font-size: 13px; color: var(--mute) !important; transition: color .15s; }
+  .gh:hover { color: var(--ink) !important; }
   .promise { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; margin: 22px 0 0; font-size: 13px; font-weight: 500; }
   .promise li { display: flex; align-items: center; gap: 6px; }
   .promise svg { color: var(--good); }
@@ -211,6 +217,10 @@
 <body>
 <main>
 
+  <nav class="top">
+    <a class="brand" href="#"><img src="favicon.svg" alt="" width="26" height="26">Photo Finder</a>
+    <a class="gh" href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener" aria-label="Photo Finder on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
+  </nav>
   <header class="hero">
     <div>
       <span class="eyebrow"><i></i>Free and open source</span>
@@ -289,7 +299,7 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty"></div>
   <footer>
-    <span>Find me · free and open source · <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">GitHub</a></span>
+    <span>Photo Finder · free and open source · <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">GitHub</a></span>
     <span>Face models: RetinaFace (MIT) and TFace IR-50 (Apache-2.0), hosted on <a href="https://huggingface.co/hubber3001/find-me-face-models" target="_blank" rel="noopener">Hugging Face</a> · Icons: <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC)</span>
   </footer>
 </main>
