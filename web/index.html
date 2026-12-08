@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="scroll-behavior:smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Find me</title>
+<title>Find me · find every photo you're in</title>
+<meta name="description" content="Find every photo you're in from a big folder of photos. Free, open source, and it all runs in your browser: your photos never leave your computer.">
 <style>
   :root {
     --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4;
@@ -76,13 +77,150 @@
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent);
            color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
   .toast.show { opacity: 1; }
+
+  /* ---------- landing ---------- */
+  :root { --gold: #f59e0b; --rose: #fb7185; --teal: #14b8a6; --sky: #60a5fa; }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; min-height: 560px; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--mute);
+             border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; background: var(--card); }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+  .hero h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.02; letter-spacing: -0.04em; margin: 20px 0 16px; font-weight: 650; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--gold), var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: 17px; color: var(--mute); max-width: 480px; margin: 0 0 28px; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cta a { text-decoration: none; font-weight: 500; border-radius: 10px; padding: 11px 18px; border: 1px solid var(--line); color: var(--ink); background: var(--card); transition: transform .15s, border-color .15s; }
+  .cta a:hover { transform: translateY(-1px); border-color: var(--mute); }
+  .cta a.go { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  .stage { position: relative; height: 460px; perspective: 1400px; display: grid; place-items: center; }
+  .iso { position: relative; display: grid; grid-template-columns: repeat(3, 104px); gap: 14px;
+         transform: rotateX(56deg) rotateZ(-45deg); transform-style: preserve-3d; }
+  .ph { position: relative; width: 104px; height: 104px; border-radius: 10px; transform-style: preserve-3d;
+        background: var(--c, #fde68a); box-shadow: 0 1px 0 rgba(0,0,0,.06);
+        animation: rise 7s var(--d) infinite ease-in-out; }
+  .ph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ph .box { position: absolute; border: 2px solid #fff; border-radius: 6px; opacity: 0;
+             animation: spot 7s var(--d) infinite; }
+  .ph.me .box { border-color: var(--good); }
+  .ph.me { animation-name: lift; }
+  .ph .tag { position: absolute; right: 6px; bottom: 6px; font: 600 10px/1 -apple-system, system-ui, sans-serif;
+             background: var(--good); color: #fff; padding: 4px 6px; border-radius: 99px; opacity: 0;
+             animation: tag 7s var(--d) infinite; }
+  .beam { position: absolute; inset: -20px; pointer-events: none; border-radius: 16px; overflow: hidden; transform: translateZ(2px); }
+  .beam::before { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; left: -90px;
+                  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
+                  mix-blend-mode: overlay; animation: sweep 7s infinite cubic-bezier(.5,0,.5,1); }
+  .beam::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; left: -60px; background: var(--gold);
+                 box-shadow: 0 0 18px 4px color-mix(in srgb, var(--gold) 60%, transparent); animation: sweep 7s infinite cubic-bezier(.5,0,.5,1); }
+  .floor { position: absolute; width: 420px; height: 420px; border-radius: 50%;
+           background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 18%, transparent), transparent);
+           transform: rotateX(56deg) translateZ(-30px); filter: blur(6px); }
+  .chip { position: absolute; font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 99px;
+          padding: 6px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); white-space: nowrap; animation: bob 4s infinite ease-in-out; }
+  .chip b { color: var(--good); }
+  .chip.a { top: 40px; right: 10px; } .chip.b { bottom: 40px; left: 0; animation-delay: -2s; }
+
+  @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 4%, 38% { opacity: 1; } 45%, 100% { transform: translateX(480px); opacity: 0; } }
+  @keyframes spot { 0%, 4% { opacity: 0; } 8% { opacity: 1; } 22%, 100% { opacity: 0; } }
+  @keyframes rise { 0%, 4% { transform: translateZ(0); } 9% { transform: translateZ(6px); } 18%, 100% { transform: translateZ(0); } }
+  @keyframes lift { 0%, 4% { transform: translateZ(0); box-shadow: 0 0 0 rgba(0,0,0,0); }
+                    12%, 72% { transform: translateZ(34px); box-shadow: -18px 18px 24px rgba(0,0,0,.18), 0 0 0 3px var(--good); }
+                    86%, 100% { transform: translateZ(0); box-shadow: 0 0 0 rgba(0,0,0,0); } }
+  .ph.me .box { animation-name: spotme; }
+  @keyframes spotme { 0%, 4% { opacity: 0; } 8%, 72% { opacity: 1; } 84%, 100% { opacity: 0; } }
+  @keyframes tag { 0%, 10% { opacity: 0; } 14%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0 72px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: transform .2s, border-color .2s; }
+  .step:hover { transform: translateY(-3px); border-color: var(--mute); }
+  .step .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 600; font-size: 13px;
+             background: var(--n); color: #1c1917; margin-bottom: 14px; }
+  .step h3, .trust h3 { margin: 0 0 6px; font-size: 16px; letter-spacing: -0.01em; }
+  .step p, .trust p { margin: 0; color: var(--mute); }
+  .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 0 0 6px; }
+  .big { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 650;
+         text-transform: none; color: var(--ink); }
+
+  .trust { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: center; background: var(--card);
+           border: 1px solid var(--line); border-radius: 20px; padding: 36px; margin-bottom: 72px; }
+  .flow { display: grid; gap: 10px; font-size: 13px; }
+  .flow div { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .flow .ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: var(--line); }
+  .flow .no { border-style: dashed; color: var(--mute); }
+  .flow .no .ic { background: transparent; border: 1px dashed var(--line); }
+  .tl { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+  .tl li { position: relative; padding-left: 22px; }
+  .tl li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+  .app-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  footer { color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+  footer a, .trust a { color: inherit; }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .hero, .trust { grid-template-columns: 1fr; }
+    .stage { height: 380px; transform: scale(.82); }
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) { .stage { height: 320px; transform: scale(.68); margin: -30px 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
 </style>
 
 </head>
 <body>
 <main>
-  <h1>Find me</h1>
-  <p class="sub">Every photo you're in, found right in your browser. Your photos never leave your computer.</p>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><i></i>Free · open source · runs on your computer</span>
+      <h1>Find every photo<br><em>you're in.</em></h1>
+      <p class="lede">Came back from a wedding with 5,000 photos? Show this page a few pictures of your face, point it at the folder, and it pulls out the ones with you in them. Even when you're in the background.</p>
+      <div class="cta">
+        <a class="go" href="#app">Start finding →</a>
+        <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">View the code on GitHub</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="floor"></div>
+      <div class="iso"><div class="ph" style="--c:#fde68a;--d:0.35s"><svg viewBox="0 0 104 104"><circle cx="30" cy="40" r="10" fill="#8d5524"/><path d="M13.0 76.0 Q30 46.0 47.0 76.0Z" fill="#be123c"/><circle cx="66" cy="44" r="9" fill="#e0ac69"/><path d="M50.7 76.4 Q66 49.4 81.3 76.4Z" fill="#b45309"/></svg><span class="box" style="left:16px;top:26px;width:27px;height:28px"></span></div><div class="ph me" style="--c:#fecdd3;--d:1.3s"><svg viewBox="0 0 104 104"><circle cx="52" cy="42" r="12" fill="#c68642"/><path d="M31.6 85.2 Q52 49.2 72.4 85.2Z" fill="#1d4ed8"/></svg><span class="box" style="left:36px;top:25px;width:32px;height:34px"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#bae6fd;--d:2.25s"><svg viewBox="0 0 104 104"><circle cx="26" cy="46" r="8" fill="#a16e4b"/><path d="M12.4 74.8 Q26 50.8 39.6 74.8Z" fill="#0f766e"/><circle cx="52" cy="40" r="9" fill="#6b4226"/><path d="M36.7 72.4 Q52 45.4 67.3 72.4Z" fill="#7c3aed"/><circle cx="78" cy="46" r="8" fill="#e0ac69"/><path d="M64.4 74.8 Q78 50.8 91.6 74.8Z" fill="#9d174d"/></svg><span class="box" style="left:15px;top:35px;width:22px;height:22px"></span></div><div class="ph" style="--c:#ccfbf1;--d:0.43s"><svg viewBox="0 0 104 104"><circle cx="40" cy="44" r="11" fill="#e0ac69"/><path d="M21.3 83.6 Q40 50.6 58.7 83.6Z" fill="#7c3aed"/><circle cx="72" cy="48" r="8" fill="#8d5524"/><path d="M58.4 76.8 Q72 52.8 85.6 76.8Z" fill="#be123c"/></svg><span class="box" style="left:25px;top:29px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fed7aa;--d:1.38s"><svg viewBox="0 0 104 104"><circle cx="36" cy="42" r="10" fill="#6b4226"/><path d="M19.0 78.0 Q36 48.0 53.0 78.0Z" fill="#9d174d"/><circle cx="68" cy="40" r="10" fill="#c68642"/><path d="M51.0 76.0 Q68 46.0 85.0 76.0Z" fill="#1d4ed8"/></svg><span class="box" style="left:54px;top:26px;width:27px;height:28px"></span><span class="tag">You · 96%</span></div><div class="ph" style="--c:#e9d5ff;--d:2.33s"><svg viewBox="0 0 104 104"><circle cx="52" cy="44" r="12" fill="#a16e4b"/><path d="M31.6 87.2 Q52 51.2 72.4 87.2Z" fill="#b45309"/></svg><span class="box" style="left:36px;top:27px;width:32px;height:34px"></span></div><div class="ph" style="--c:#fbcfe8;--d:0.51s"><svg viewBox="0 0 104 104"><circle cx="30" cy="44" r="9" fill="#c68642"/><path d="M14.700000000000001 76.4 Q30 49.4 45.3 76.4Z" fill="#0f766e"/><circle cx="56" cy="40" r="10" fill="#8d5524"/><path d="M39.0 76.0 Q56 46.0 73.0 76.0Z" fill="#7c3aed"/><circle cx="80" cy="46" r="7" fill="#e0ac69"/><path d="M68.1 71.2 Q80 50.2 91.9 71.2Z" fill="#be123c"/></svg><span class="box" style="left:18px;top:31px;width:24px;height:25px"></span></div><div class="ph" style="--c:#d9f99d;--d:1.46s"><svg viewBox="0 0 104 104"><circle cx="48" cy="42" r="11" fill="#e0ac69"/><path d="M29.3 81.6 Q48 48.6 66.7 81.6Z" fill="#1d4ed8"/></svg><span class="box" style="left:33px;top:27px;width:30px;height:31px"></span></div><div class="ph me" style="--c:#fef3c7;--d:2.41s"><svg viewBox="0 0 104 104"><circle cx="34" cy="40" r="10" fill="#c68642"/><path d="M17.0 76.0 Q34 46.0 51.0 76.0Z" fill="#1d4ed8"/><circle cx="70" cy="46" r="9" fill="#a16e4b"/><path d="M54.7 78.4 Q70 51.4 85.3 78.4Z" fill="#0f766e"/></svg><span class="box" style="left:20px;top:26px;width:27px;height:28px"></span><span class="tag">You · 96%</span></div><div class="beam"></div></div>
+      <span class="chip a">Scanning on your graphics chip</span>
+      <span class="chip b"><b>3</b> photos of you found</span>
+    </div>
+  </header>
+
+  <p class="kicker reveal">How it works</p>
+  <div class="steps">
+    <div class="step reveal" style="--n: var(--gold)"><div class="n">1</div><h3>Show it your face</h3><p>Drop in 5–10 photos of yourself, or paste snips. Different angles and lighting help most.</p></div>
+    <div class="step reveal" style="--n: var(--rose)"><div class="n">2</div><h3>Point it at a folder</h3><p>Every face in every photo becomes a <b>face fingerprint</b>: 512 numbers that come out nearly the same each time it sees the same person.</p></div>
+    <div class="step reveal" style="--n: var(--teal)"><div class="n">3</div><h3>Get your photos</h3><p>Fingerprints close to yours are matches. Slide between loose and strict, favorite the best ones, and save copies in any folder.</p></div>
+  </div>
+
+  <div class="trust reveal">
+    <div>
+      <p class="kicker">Privacy</p>
+      <h2 class="big">Your photos never leave your computer.</h2>
+      <p>There's no server doing the work and no account. This page downloads two open-source face models once, then does everything inside this browser tab.</p>
+      <ul class="tl">
+        <li>No uploads, no sign-in, no tracking.</li>
+        <li>Results are saved only in this browser.</li>
+        <li>Check it yourself: watch the Network tab while it scans, or <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">read the code</a>.</li>
+      </ul>
+    </div>
+    <div class="flow">
+      <div><span class="ic">🌐</span><span><b>Downloaded once:</b> this page and the face models (about 130 MB, then cached)</span></div>
+      <div><span class="ic">💻</span><span><b>On your computer:</b> reading photos, finding faces, matching, saving copies</span></div>
+      <div class="no"><span class="ic">✕</span><span><b>Sent anywhere:</b> nothing. Not your photos, not your face, not your results.</span></div>
+    </div>
+  </div>
+
+  <div class="app-head reveal" id="app">
+    <div><p class="kicker">Try it</p><h2 class="big" style="margin:0">Find yourself</h2></div>
+    <span class="note" style="margin:0">Works best in Chrome or Edge.</span>
+  </div>
   <div class="banner" id="loading" hidden></div>
   <div class="banner" id="slowNote" hidden>This browser can't use your graphics chip, so scanning will be very slow. Chrome or Edge on a recent computer is much faster.</div>
   <div class="banner" id="browserNote" hidden>This browser can read a folder but can't save copies. Use Chrome or Edge to save copies in a folder.</div>
@@ -114,6 +252,10 @@
   </div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty"></div>
+  <footer>
+    <span>Find me · free and open source · <a href="https://github.com/jdragon3001/image-facial-recog" target="_blank" rel="noopener">GitHub</a></span>
+    <span>Face models: RetinaFace (MIT) and TFace IR-50 (Apache-2.0), hosted on <a href="https://huggingface.co/hubber3001/find-me-face-models" target="_blank" rel="noopener">Hugging Face</a></span>
+  </footer>
 </main>
 
 <div class="lightbox" id="lb" onclick="if (event.target === this) closeLb()">
@@ -128,6 +270,10 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
