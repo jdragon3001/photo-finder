@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find me</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4;
+    --accent: #1c1917; --good: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --card: #1c1917; --ink: #fafaf9; --mute: #a8a29e; --line: #292524; --accent: #fafaf9; --good: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 32px; }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+       color: var(--mute); margin: 0 0 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card);
+           color: var(--ink); border-radius: 8px; padding: 7px 14px; }
+  button:hover { border-color: var(--mute); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .path { flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+          background: var(--card); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 12px; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .note { color: var(--mute); font-size: 13px; margin-top: 8px; }
+
+  .refs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ref { position: relative; width: 72px; height: 72px; }
+  .ref img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); }
+  .ref button { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; padding: 0;
+                border-radius: 50%; font-size: 12px; line-height: 1; opacity: 0; transition: opacity .15s; }
+  .ref:hover button { opacity: 1; }
+  .drop { width: 72px; height: 72px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid;
+          place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; transition: border-color .15s; }
+  .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }
+
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 14px 0;
+             border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .count { font-weight: 600; font-size: 16px; }
+  .slider { display: flex; align-items: center; gap: 10px; color: var(--mute); margin-left: auto; }
+  input[type=range] { width: 180px; accent-color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--line); cursor: zoom-in; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  .tile:hover img { transform: scale(1.03); }
+  .tile .score { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 2px 7px;
+                 border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); }
+  .fav { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: none;
+         border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; font-size: 15px; line-height: 30px;
+         opacity: 0; transition: opacity .15s; backdrop-filter: blur(4px); }
+  .tile:hover .fav, .fav.on { opacity: 1; }
+  .fav.on { color: #f43f5e; }
+  .empty { color: var(--mute); text-align: center; padding: 80px 0; }
+
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10;
+              flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 6px; }
+  .lightbox .row { color: #d6d3d1; }
+  .lightbox button { background: transparent; color: #fafaf9; border-color: #44403c; }
+  .lightbox .nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 22px; border: none; }
+  .lightbox .prev { left: 16px; } .lightbox .next { right: 16px; }
+  .lightbox .close { position: absolute; top: 16px; right: 16px; border: none; font-size: 20px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent);
+           color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Find me</h1>
+  <p class="sub">Every photo you're in, found on this Mac. Nothing leaves your computer.</p>
+
+  <section>
+    <h2>1 · Photos to search</h2>
+    <div class="row">
+      <div class="path" id="folder"></div>
+      <button onclick="chooseFolder()">Choose…</button>
+      <button class="primary" id="scanBtn" onclick="startScan()">Scan</button>
+    </div>
+    <div class="bar" id="bar" hidden><div></div></div>
+    <div class="note" id="scanNote"></div>
+  </section>
+
+  <section>
+    <h2>2 · Photos of you</h2>
+    <div class="refs" id="refs"></div>
+    <div class="note">Add 5–10 photos of your face: drop, click +, or paste a snip with ⌘V. In group photos the biggest face is used, so snip yourself out.</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </section>
+
+  <div class="toolbar row">
+    <span class="count" id="count"></span>
+    <label class="slider">Loose <input type="range" id="thr" min="0.2" max="0.7" step="0.01"> Strict</label>
+    <button id="exportBtn" onclick="exportMatches()">Copy to folder…</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"></div>
+</main>
+
+<div class="lightbox" id="lb" onclick="if (event.target === this) closeLb()">
+  <button class="close" onclick="closeLb()">✕</button>
+  <button class="nav prev" onclick="step(-1)">‹</button>
+  <img id="lbImg" alt="">
+  <button class="nav next" onclick="step(1)">›</button>
+  <div class="row">
+    <span id="lbScore"></span>
+    <button id="lbFav" onclick="toggleFav(current)"></button>
+    <button onclick="useAsRef()">This is me — add as reference</button>
+    <button onclick="reveal()">Show in Finder</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const img = (path, size) => `/img?size=${size}&path=${encodeURIComponent(path)}`;
+let state = { photos: [], refs: [] }, shown = [], current = -1;
+
+async function api(path, opts = {}) {
+  return (await fetch(path, { method: 'POST', ...opts })).json();
+}
+function toast(msg) {
+  $('toast').textContent = msg; $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 2200);
+}
+
+async function refresh() {
+  state = await (await fetch('/api/state')).json();
+  $('folder').textContent = state.folder;
+  $('thr').value = state.threshold;
+  renderRefs(); renderGrid(); renderScan(state);
+}
+
+function renderRefs() {
+  $('refs').innerHTML = state.refs.map(p => `
+    <div class="ref"><img src="${img(p, 200)}" alt="">
+      <button title="Remove" onclick="removeRef('${encodeURIComponent(p.split('/').pop())}')">✕</button></div>`).join('')
+    + `<div class="drop" id="drop" title="Add photos of you">+</div>`;
+  const drop = $('drop');
+  drop.onclick = () => $('file').click();
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); upload(e.dataTransfer.files); };
+}
+
+function renderGrid() {
+  const t = +$('thr').value;
+  shown = state.photos.filter(p => p.score >= t);
+  $('count').textContent = state.refs.length ? `${shown.length} photo${shown.length === 1 ? '' : 's'} of you` : '';
+  $('exportBtn').disabled = !shown.length;
+  $('empty').textContent = !state.refs.length ? 'Add photos of you above to see your matches.'
+    : !state.photos.length ? 'Scan your folder to see your matches.'
+    : !shown.length ? 'No matches at this setting. Slide toward Loose.' : '';
+  $('grid').innerHTML = shown.map((p, i) => `
+    <div class="tile" onclick="openLb(${i})">
+      <img loading="lazy" src="${img(p.path, 480)}" alt="">
+      <span class="score">${Math.round(p.score * 100)}%</span>
+      <button class="fav ${isFav(p) ? 'on' : ''}" title="Favorite (F)"
+              onclick="event.stopPropagation(); toggleFav(${i})">${isFav(p) ? '♥' : '♡'}</button></div>`).join('');
+}
+
+function renderScan(s) {
+  $('scanBtn').disabled = s.scanning;
+  $('bar').hidden = !s.scanning;
+  $('bar').firstElementChild.style.width = s.total ? `${100 * s.done / s.total}%` : '0';
+  $('scanNote').textContent = s.scanning ? `Scanning ${s.done} of ${s.total} photos…`
+    : state.photos.length ? 'Scanned. Scan again any time to pick up new photos.' : '';
+}
+
+async function pollScan() {
+  const s = await (await fetch('/api/status')).json();
+  renderScan(s);
+  if (s.scanning) setTimeout(pollScan, 1000); else refresh();
+}
+
+async function chooseFolder() { await api('/api/folder'); refresh(); }
+async function startScan() { await api('/api/scan'); pollScan(); }
+
+async function upload(files) {
+  for (const f of files) {
+    const r = await api(`/api/ref?name=${encodeURIComponent(f.name)}`, { body: f });
+    if (!r.ok) toast(`No face found in ${f.name}`);
+  }
+  refresh();
+}
+$('file').onchange = e => upload(e.target.files);
+document.onpaste = e => {
+  const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  e.preventDefault();
+  upload(files.map((f, i) => new File([f], `pasted-${Date.now()}-${i}.${f.type.split('/')[1]}`, { type: f.type })));
+};
+async function removeRef(name) { await api(`/api/ref/remove?name=${name}`); refresh(); }
+
+let saveTimer;
+$('thr').oninput = () => {
+  renderGrid();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => api(`/api/threshold?value=${$('thr').value}`), 300);
+};
+
+const isFav = p => state.favorites.includes(p.path);
+async function toggleFav(i) {
+  const p = shown[i];
+  const r = await api(`/api/favorite?path=${encodeURIComponent(p.path)}`);
+  state.favorites = r.favorite ? [...state.favorites, p.path] : state.favorites.filter(x => x !== p.path);
+  const btn = $('grid').children[i].querySelector('.fav');
+  btn.classList.toggle('on', r.favorite); btn.textContent = r.favorite ? '♥' : '♡';
+  if (current === i) $('lbFav').textContent = r.favorite ? '♥ Favorited' : '♡ Favorite';
+}
+
+async function exportMatches() {
+  const r = await api('/api/export');
+  if (r.cancelled) return;
+  const favs = state.favorites.length ? `, ${r.favorites} to Favorites` : '';
+  toast(`Added ${r.added} new photo${r.added === 1 ? '' : 's'}${favs}`);
+}
+
+function openLb(i) {
+  current = i;
+  const p = shown[i];
+  $('lbImg').src = img(p.path, 1800);
+  $('lbScore').textContent = `${Math.round(p.score * 100)}% match · ${p.path.split('/').pop()}`;
+  $('lbFav').textContent = isFav(p) ? '♥ Favorited' : '♡ Favorite';
+  $('lb').classList.add('open');
+}
+function closeLb() { $('lb').classList.remove('open'); current = -1; }
+function step(d) { if (current >= 0) openLb((current + d + shown.length) % shown.length); }
+async function useAsRef() {
+  await api(`/api/ref/from?path=${encodeURIComponent(shown[current].path)}`);
+  toast('Added as a reference'); closeLb(); refresh();
+}
+function reveal() { api(`/api/reveal?path=${encodeURIComponent(shown[current].path)}`); }
+document.onkeydown = e => {
+  if (current < 0) return;
+  if (e.key === 'Escape') closeLb();
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'f') toggleFav(current);
+};
+
+refresh().then(() => fetch('/api/status').then(r => r.json()).then(s => s.scanning && pollScan()));
+</script>
+</body>
+</html>
