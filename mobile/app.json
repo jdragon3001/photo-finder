@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Photo Finder",
+    "slug": "photo-finder",
+    "scheme": "photofinder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#fafaf9",
+    "ios": {
+      "bundleIdentifier": "dev.photofinder.app",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "dev.photofinder.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#ea580c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#fafaf9",
+          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#0c0a09" }
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Photo Finder looks through your photos on this phone to find the ones you're in. Nothing leaves your phone.",
+          "savePhotosPermission": "Photo Finder adds the photos you're in to an album.",
+          "granularPermissions": ["photo"]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Photo Finder uses a few photos of your face to know who to look for. Nothing leaves your phone.",
+          "cameraPermission": "Take a selfie so Photo Finder knows who to look for. Nothing leaves your phone.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": { "deploymentTarget": "16.4" },
+          "android": { "minSdkVersion": 29 }
+        }
+      ]
+    ]
+  }
+}
