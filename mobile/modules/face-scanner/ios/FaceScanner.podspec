@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
   # ONNX Runtime 1.32.0 for iOS, from Microsoft's NuGet package (scripts/fetch-models.sh).
   s.vendored_frameworks = 'vendor/onnxruntime.xcframework'
-  s.frameworks = 'CoreML', 'Foundation'
+  s.frameworks = 'CoreML', 'Foundation', 'BackgroundTasks'
   s.libraries = 'c++', 'z', 'sqlite3'
 
   s.pod_target_xcconfig = {

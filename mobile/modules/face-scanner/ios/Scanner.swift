@@ -27,7 +27,7 @@ final class Scanner {
     let defaults = UserDefaults.standard
     let allowed = !defaults.bool(forKey: "ort_cpu_only")
     func checked(_ path: String, _ name: String, shape: [NSNumber], output: String, scale: Float) throws -> OrtRunner {
-      let key = "coreml-agrees-\(name)-\(version)"
+      let key = "coreml-ane-agrees-\(name)-\(version)"
       guard allowed, defaults.object(forKey: key) as? Bool ?? true else { return try runner(path, false) }
       let fast = try runner(path, true)
       if !fast.usesCoreML || defaults.object(forKey: key) != nil { return fast }

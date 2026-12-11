@@ -27,7 +27,7 @@ static NSError *Fail(const std::exception &e) {
     if (useCoreML) try {
       std::unordered_map<std::string, std::string> coreml{
           {"ModelFormat", "MLProgram"},
-          {"MLComputeUnits", "ALL"},
+          {"MLComputeUnits", "CPUAndNeuralEngine"},  // the GPU is off limits in the background
           {"RequireStaticInputShapes", "1"},
           {"ModelCacheDirectory", cacheDir.UTF8String},
       };

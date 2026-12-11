@@ -1,8 +1,9 @@
 // One found photo at a time, full screen: swipe between them, favorite, share, or mark "that's me".
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+// The gesture library's list, so swiping between photos works alongside each photo's zoom gestures on Android.
+import { FlatList, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tap, done } from '../haptics';

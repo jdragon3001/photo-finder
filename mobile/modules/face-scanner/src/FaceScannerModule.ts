@@ -11,11 +11,15 @@ export type NativeAnalysis = {
   height: number;
 };
 
-declare class FaceScannerModule extends NativeModule<{}> {
+declare class FaceScannerModule extends NativeModule<{ onBackgroundStop: () => void }> {
   load(): Promise<{ accelerator: string }>;
   analyze(uri: string, reference: boolean): Promise<NativeAnalysis>;
   /** Opens the share sheet. iOS takes file:// URLs, Android content:// URIs. */
   share(uris: string[]): Promise<boolean>;
+  /** Keeps scanning after the app is left. False when the phone won't. */
+  beginBackground(total: number, title: string, subtitle: string): Promise<boolean>;
+  updateBackground(done: number, total: number, subtitle: string): Promise<void>;
+  endBackground(finished: boolean): Promise<void>;
 }
 
 export default requireNativeModule<FaceScannerModule>('FaceScanner');

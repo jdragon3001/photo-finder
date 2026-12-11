@@ -3,6 +3,7 @@ import UIKit
 
 public class FaceScannerModule: Module {
   private var scanner: Scanner?
+  private let background = BackgroundScan()
   private let loadLock = NSLock()
 
   private func loaded() throws -> Scanner {
@@ -20,6 +21,24 @@ public class FaceScannerModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("FaceScanner")
+    Events("onBackgroundStop")
+
+    OnCreate {
+      self.background.onStop = { [weak self] in self?.sendEvent("onBackgroundStop", [:]) }
+    }
+
+    // Asks the phone to keep scanning after the person leaves the app. False when it won't.
+    AsyncFunction("beginBackground") { (total: Int, title: String, subtitle: String) -> Bool in
+      self.background.begin(total: total, title: title, subtitle: subtitle)
+    }.runOnQueue(.main)
+
+    AsyncFunction("updateBackground") { (done: Int, total: Int, subtitle: String) in
+      self.background.progress(done: done, total: total, subtitle: subtitle)
+    }
+
+    AsyncFunction("endBackground") { (success: Bool) in
+      self.background.end(success: success)
+    }
 
     AsyncFunction("load") { () -> [String: Any] in
       ["accelerator": try self.loaded().accelerator]

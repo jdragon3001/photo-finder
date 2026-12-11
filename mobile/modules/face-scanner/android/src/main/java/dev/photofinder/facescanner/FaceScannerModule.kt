@@ -19,6 +19,25 @@ class FaceScannerModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("FaceScanner")
+    Events("onBackgroundStop")
+
+    OnCreate {
+      ScanService.onStop = { sendEvent("onBackgroundStop", mapOf<String, Any>()) }
+    }
+
+    // Asks the phone to keep scanning after the person leaves the app. False when it won't.
+    AsyncFunction("beginBackground") { total: Int, title: String, subtitle: String ->
+      val ctx = appContext.reactContext ?: return@AsyncFunction false
+      ScanService.start(ctx, title, subtitle, 0, total)
+    }
+
+    AsyncFunction("updateBackground") { done: Int, total: Int, subtitle: String ->
+      appContext.reactContext?.let { ScanService.update(it, subtitle, done, total) }
+    }
+
+    AsyncFunction("endBackground") { _: Boolean ->
+      appContext.reactContext?.let { ScanService.stop(it) }
+    }
 
     AsyncFunction("load") {
       mapOf("accelerator" to loaded().accelerator)

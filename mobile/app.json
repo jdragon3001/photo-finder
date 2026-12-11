@@ -11,7 +11,14 @@
     "ios": {
       "bundleIdentifier": "dev.photofinder.app",
       "supportsTablet": true,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "BGTaskSchedulerPermittedIdentifiers": [
+          "dev.photofinder.app.scan.*"
+        ]
+      }
     },
     "android": {
       "package": "dev.photofinder.app",
@@ -22,7 +29,11 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO"]
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "plugins": [
       "expo-sqlite",
@@ -33,7 +44,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 96,
           "backgroundColor": "#fafaf9",
-          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#0c0a09" }
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0c0a09"
+          }
         }
       ],
       [
@@ -41,7 +55,9 @@
         {
           "photosPermission": "Photo Finder looks through your photos on this phone to find the ones you're in. Nothing leaves your phone.",
           "savePhotosPermission": "Photo Finder adds the photos you're in to an album.",
-          "granularPermissions": ["photo"]
+          "granularPermissions": [
+            "photo"
+          ]
         }
       ],
       [
@@ -55,8 +71,12 @@
       [
         "expo-build-properties",
         {
-          "ios": { "deploymentTarget": "16.4" },
-          "android": { "minSdkVersion": 29 }
+          "ios": {
+            "deploymentTarget": "16.4"
+          },
+          "android": {
+            "minSdkVersion": 29
+          }
         }
       ]
     ]

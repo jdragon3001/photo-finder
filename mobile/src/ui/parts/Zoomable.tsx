@@ -50,6 +50,7 @@ export function Zoomable({ uri, width, height, active, onZoomChange, onSingleTap
   });
   const doubleTap = useTapGesture({
     numberOfTaps: 2,
+    maxDistance: 12,
     onActivate: e => {
       'worklet';
       if (scale.value > 1.05) { scale.set(1.01); settle(); return; }
@@ -61,7 +62,8 @@ export function Zoomable({ uri, width, height, active, onZoomChange, onSingleTap
       if (!zoomed.value) { zoomed.set(true); runOnJS(onZoomChange)(true); }
     },
   });
-  const singleTap = useTapGesture({ onActivate: () => { 'worklet'; runOnJS(onSingleTap)(); } });
+  // A finger that travels is a swipe to the next photo, not a tap: on Android a tap would swallow it.
+  const singleTap = useTapGesture({ maxDistance: 12, onActivate: () => { 'worklet'; runOnJS(onSingleTap)(); } });
   const gesture = useSimultaneousGestures(pinch, pan, useExclusiveGestures(doubleTap, singleTap));
 
   const style = useAnimatedStyle(() => ({

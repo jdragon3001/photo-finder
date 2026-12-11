@@ -5,6 +5,7 @@ import { File, Directory, Paths } from 'expo-file-system';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as store from '../storage/db';
 import { analyze, loadModels } from '../faces/scanner';
+import { BACKGROUND_FROM, inBackgroundMode, keepScanning, letGo, reportProgress } from './background';
 import { DEFAULT_THRESHOLD, DIM, faceAt, pickReferenceFace, similarity, type Box } from '../faces/fingerprints';
 import { addReference, scoreAll, type Scores } from '../faces/matching';
 import { askAccess, checkAccess, listPhotos, type Access, type LibraryPhoto } from '../library/cameraRoll';
@@ -20,6 +21,8 @@ export type ScanState = {
   failed: number;
   /** The photo on the scanner right now, shown with its faces as they are found. */
   current: { id: string; boxes: Box[]; you: number; aspect: number } | null;
+  /** The phone keeps this scan going after the app is left. */
+  background: boolean;
 };
 
 type State = {
@@ -40,7 +43,7 @@ type State = {
 let state: State = {
   loaded: false, onboarded: false, access: 'undetermined', library: [], scannedCount: 0, refs: [],
   favorites: new Set(), threshold: DEFAULT_THRESHOLD, scores: new Map(), scoresVersion: 0,
-  scan: { running: false, done: 0, total: 0, startedAt: 0, msPerPhoto: 0, failed: 0, current: null }, toast: null,
+  scan: { running: false, done: 0, total: 0, startedAt: 0, msPerPhoto: 0, failed: 0, current: null, background: false }, toast: null,
 };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => { state = { ...state, ...patch }; listeners.forEach(l => l()); };
@@ -125,7 +128,7 @@ export async function refreshLibrary() {
     rescore();
   }
   set({ library, scannedCount: scanned.size });
-  void scan();
+  if (!paused) void scan();
 }
 
 // ---------- scanning ----------
@@ -142,6 +145,7 @@ function youIn(faces: Float32Array): number {
 }
 
 let stopRequested = false;
+let paused = false;  // the person tapped Pause: coming back to the app must not quietly resume
 const failedThisSession = new Set<string>();
 const LANES = 2;  // one photo decodes while another is on the models
 
@@ -154,11 +158,16 @@ let scanRun: Promise<void> | null = null;
 /** Scans every photo not yet scanned. Calling it while a scan runs resumes that scan if it was asked to stop. */
 export function scan(): Promise<void> {
   stopRequested = false;
-  if (scanRun) return scanRun;
+  paused = false;
+  if (scanRun) {
+    if (!inBackgroundMode()) void holdInBackground();  // resumed after a Stop: keep it going when the app is left
+    return scanRun;
+  }
   if (!todo().length) return Promise.resolve();
   scanRun = runScan().finally(() => {
     scanRun = null;
-    if (!stopRequested && todo().length) void scan();  // photos taken while scanning
+    if (!stopRequested && todo().length) void scan();  // photos taken while scanning; background mode carries over
+    else letGo(!stopRequested);
   });
   return scanRun;
 }
@@ -174,7 +183,8 @@ async function runScan() {
   }
   const queue = todo();
   const total = queue.length;
-  set({ scan: { running: true, done: 0, total, startedAt: Date.now(), msPerPhoto: 0, failed: 0, current: null } });
+  set({ scan: { running: true, done: 0, total, startedAt: Date.now(), msPerPhoto: 0, failed: 0, current: null, background: false } });
+  await holdInBackground();
   // Staying awake only speeds the scan up; it resumes when the phone wakes anyway.
   activateKeepAwakeAsync('scan').catch(() => undefined);
   let pending: store.ScannedPhoto[] = [];
@@ -207,6 +217,7 @@ async function runScan() {
       }
       done++;
       sinceRender++;
+      reportProgress(done, total);
       if (pending.length >= 25) await flush();
       set({ scan: { ...state.scan, done, failed, msPerPhoto: (Date.now() - state.scan.startedAt) / done }, scannedCount: scanned.size,
         ...(sinceRender >= 10 && { scoresVersion: state.scoresVersion + 1 }) });
@@ -226,9 +237,29 @@ export function stopScan() {
   stopRequested = true;
 }
 
-// Phones stop apps in the background: pause there, carry on when the app comes back.
+export function pauseScan() {
+  paused = true;
+  stopScan();
+}
+
+async function holdInBackground() {
+  const { total, done } = state.scan;
+  if (inBackgroundMode()) {
+    reportProgress(done, total);
+    set({ scan: { ...state.scan, background: true } });
+    return;
+  }
+  const background = total - done >= BACKGROUND_FROM && await keepScanning(total, () => {
+    stopScan();
+    set({ scan: { ...state.scan, background: false } });
+  });
+  if (background) reportProgress(state.scan.done, total);
+  set({ scan: { ...state.scan, background } });
+}
+
+// Without background mode the phone stops the app soon after it's left: pause there, carry on when it comes back.
 AppState.addEventListener('change', s => {
-  if (s === 'background') stopScan();
+  if (s === 'background' && !inBackgroundMode()) stopScan();
   if (s === 'active' && state.loaded && (state.access === 'all' || state.access === 'limited')) void refreshLibrary();
 });
 
@@ -315,6 +346,7 @@ export function setThreshold(threshold: number) {
 
 export async function startOver() {
   stopScan();
+  paused = false;
   await scanRun;  // let the scan finish its current photos so nothing is written after the erase
   clearTimeout(thrTimer);
   for (const r of state.refs) if (r.uri.startsWith('file:')) { const f = new File(r.uri); if (f.exists) f.delete(); }

@@ -1,2 +1,13 @@
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <application>
+    <!-- Keeps a scan going after the person leaves the app; it stops when they swipe the app away. -->
+    <service
+      android:name="dev.photofinder.facescanner.ScanService"
+      android:exported="false"
+      android:stopWithTask="true"
+      android:foregroundServiceType="dataSync" />
+  </application>
 </manifest>

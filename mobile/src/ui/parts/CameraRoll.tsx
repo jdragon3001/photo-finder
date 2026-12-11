@@ -7,7 +7,7 @@ import Animated, {
 import { Image } from 'expo-image';
 import { ScanFace } from 'lucide-react-native';
 import { pickMorePhotos } from '../../library/cameraRoll';
-import { refreshLibrary, requestAccess, scan, stopScan, todo, useFinder, type ScanState } from '../../finder/store';
+import { refreshLibrary, requestAccess, scan, pauseScan, todo, useFinder, type ScanState } from '../../finder/store';
 import { Button } from './Button';
 import { radius, type as tp, useTheme } from '../theme';
 
@@ -52,7 +52,7 @@ export function CameraRoll() {
         )}
         {(scanState.running || left > 0 || (access === 'limited' && Platform.OS === 'ios')) && <View style={s.actions}>
           {scanState.running
-            ? <Button label="Pause" onPress={stopScan} style={{ flex: 1 }} />
+            ? <Button label="Pause" onPress={pauseScan} style={{ flex: 1 }} />
             : left > 0 && <Button testID="scan" kind="primary" label="Scan" onPress={scan} style={{ flex: 1 }} />}
           {access === 'limited' && Platform.OS === 'ios' && (
             <Button label="Choose more" onPress={async () => { await pickMorePhotos(); await refreshLibrary(); }} style={{ flex: 1 }} />
@@ -87,7 +87,11 @@ function Scanning({ scan: sc }: { scan: ScanState }) {
       <Text style={[tp.small, { color: t.mute, marginTop: 8 }]} testID="scan-progress">
         Scanning {n(sc.done)} of {n(sc.total)}{mins ? ` · about ${mins < 60 ? `${mins} min` : `${Math.round(mins / 6) / 10} h`} left` : ''}
       </Text>
-      <Text style={[tp.small, { color: t.mute }]}>Keep Photo Finder open while it scans. It picks up where it left off.</Text>
+      <Text style={[tp.small, { color: t.mute }]} testID="scan-hint">
+        {!sc.background ? 'Keep Photo Finder open while it scans. It picks up where it left off.'
+          : Platform.OS === 'ios' ? 'You can leave the app. It keeps scanning and shows its progress on your Lock Screen.'
+          : 'You can leave the app. It keeps scanning and shows its progress in a notification.'}
+      </Text>
     </View>
   );
 }
