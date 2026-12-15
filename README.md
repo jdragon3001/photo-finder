@@ -6,6 +6,8 @@ I came back from a wedding in India with 5,000 photos and wanted the ones with m
 
 **Try it:** [photofinder.dev](https://photofinder.dev)
 
+**On your phone:** [download the Android APK](https://github.com/jdragon3001/photo-finder/releases/latest/download/photo-finder.apk), or build the Android and iPhone apps yourself from [`mobile/`](mobile/README.md).
+
 ## How it works
 
 1. Add 5 to 10 photos of yourself (drop them in or paste a snip).
@@ -40,6 +42,8 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000.
+
+For the phone apps, see [mobile/README.md](mobile/README.md).
 
 There's also an older desktop version (`app.py`) that uses InsightFace in Python. Run it with `uv run app.py`. Note that InsightFace's models are for non-commercial research use only, so the MIT license below does not cover commercial use of that desktop path.
 
