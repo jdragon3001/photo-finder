@@ -1,5 +1,5 @@
 [project]
-name = "image-facial-recog"
+name = "photo-finder"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
