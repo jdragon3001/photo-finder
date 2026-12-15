@@ -89,7 +89,8 @@
              border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; background: var(--card); }
   .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
   .hero h1 { font-size: clamp(44px, 6.2vw, 78px); line-height: 1.02; letter-spacing: -0.04em; margin: 20px 0 16px; font-weight: 650; }
-  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--gold), var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero h1 em { font-style: normal; color: #ea580c; }
+  @media (prefers-color-scheme: dark) { .hero h1 em { color: #fb923c; } }
   .lede { font-size: 19px; color: var(--mute); max-width: 540px; margin: 0 0 28px; }
   .cta { display: flex; gap: 10px; flex-wrap: wrap; }
   .cta a { text-decoration: none; font-weight: 500; border-radius: 10px; padding: 11px 18px; border: 1px solid var(--line); color: var(--ink); background: var(--card); transition: transform .15s, border-color .15s; }
