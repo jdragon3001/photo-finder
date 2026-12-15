@@ -20,7 +20,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
-  main { max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; }
+  /* clip, not hidden: the hero's 3D grid pokes past the screen edge on phones, and hidden would break the sticky toolbar */
+  main { max-width: 1200px; margin: 0 auto; padding: 40px 32px 80px; overflow-x: clip; }
   h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
   .sub { color: var(--mute); margin: 0 0 32px; }
   section { margin-bottom: 32px; }
@@ -44,6 +45,11 @@
   .ref button { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; padding: 0;
                 border-radius: 50%; font-size: 12px; line-height: 1; opacity: 0; transition: opacity .15s; }
   .ref:hover button { opacity: 1; }
+  @media (hover: none) { .ref button { opacity: 1; } }
+  .ref.adding img { opacity: .45; }
+  .ref.adding::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; border: 2.5px solid var(--line);
+                       border-top-color: var(--ink); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .drop { width: 72px; height: 72px; border-radius: 50%; border: 1.5px dashed var(--line); display: grid;
           place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; transition: border-color .15s; }
   .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }

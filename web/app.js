@@ -130,19 +130,23 @@ function rescore() {
 }
 
 // ---------- references ----------
+const adding = new Map();  // reference id -> photo shown dimmed while its face is read
 async function addRefs(files, fromMatch = false) {
+  const queued = files.map(file => [`${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file]);
+  for (const [id, file] of queued) adding.set(id, file);
+  renderRefs();
   await modelsReady;
-  for (const file of files) {
+  for (const [id, file] of queued) {
     const known = fromMatch ? [...refs.values()].map(r => r.emb) : [];
     const emb = await analyse(file, { reference: true, known }).catch(() => null);
-    if (!emb) { toast(`No face found in ${file.name}`); continue; }
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    adding.delete(id);
+    if (!emb) { toast(`No face found in ${file.name}`); renderRefs(); continue; }
     const ref = { name: file.name, blob: file, emb };
     refs.set(id, ref);
     await store.put('refs', id, ref);
+    rescore();
+    render();
   }
-  rescore();
-  render();
 }
 
 async function removeRef(id) {
@@ -152,7 +156,7 @@ async function removeRef(id) {
   render();
 }
 
-$('file').onchange = e => addRefs([...e.target.files]);
+$('file').onchange = e => { addRefs([...e.target.files]); e.target.value = ''; };
 if (!/mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform)) $('pasteKey').textContent = 'Ctrl+V';
 document.onpaste = e => {
   const files = [...e.clipboardData.files].filter(f => f.type.startsWith('image/'));
@@ -232,6 +236,14 @@ function renderRefs() {
     div.innerHTML = `<img alt=""><button title="Remove">✕</button>`;
     div.querySelector('img').src = URL.createObjectURL(r.blob);
     div.querySelector('button').onclick = () => removeRef(id);
+    $('refs').append(div);
+  }
+  for (const file of adding.values()) {
+    const div = document.createElement('div');
+    div.className = 'ref adding';
+    div.title = 'Reading your face…';
+    div.innerHTML = `<img alt="">`;
+    div.querySelector('img').src = URL.createObjectURL(file);
     $('refs').append(div);
   }
   const drop = document.createElement('div');
