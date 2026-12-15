@@ -260,8 +260,18 @@ async function holdInBackground() {
 // Without background mode the phone stops the app soon after it's left: pause there, carry on when it comes back.
 AppState.addEventListener('change', s => {
   if (s === 'background' && !inBackgroundMode()) stopScan();
-  if (s === 'active' && state.loaded && (state.access === 'all' || state.access === 'limited')) void refreshLibrary();
+  if (s === 'active' && state.loaded) recheckAccess().catch((e: unknown) => {
+    // The screen keeps what it showed, and the next return to the app tries again.
+    console.warn('Could not refresh the camera roll', e);
+  });
 });
+
+/** Access can change in Settings while the app is away, and Android doesn't restart the app when it's turned on. */
+async function recheckAccess() {
+  const access = await checkAccess();
+  if (access !== state.access) set({ access });
+  if (access === 'all' || access === 'limited') await refreshLibrary();
+}
 
 // ---------- references ----------
 
