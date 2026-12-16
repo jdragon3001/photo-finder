@@ -54,14 +54,18 @@ def yes(r, cols):
 
 
 def verdict(key, kind):
-    cols = ["exterior", "one_building", "photograph"] if kind == "exterior" else ["interior", "photograph"]
+    b = key.split("|", 1)[1]
+    is_fine = b.startswith("C:") or b in fine
+    # fine classes (orders, temples): colonnades and ruins are the subject, so the one-building test is not applied to them
+    cols = (["exterior", "photograph"] if is_fine else ["exterior", "one_building", "photograph"]) if kind == "exterior" else ["interior", "photograph"]
     a1 = answers["1"].get(key)
     if a1 is None:
         return None  # not yet checked
     ok = yes(a1, cols)
     if ok and answers["2"]:
         a2 = answers["2"].get(key)
-        ok = yes(a2, cols) if a2 is not None else ok
+        # pass 2 is a strict second look: an explicit "no" vetoes; "unsure" does not (strict mode needs "yes")
+        ok = (yes(a2, cols) if os.environ.get("P2_RULE", "veto") == "strict" else all(a2[c] != "no" for c in cols)) if a2 is not None else ok
     return ok
 
 

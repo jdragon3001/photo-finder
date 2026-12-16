@@ -27,3 +27,4 @@ eval/clean/pass*/sheets/
 eval/data/raw/*.tsv.bak
 web/buildings/models/
 eval/clean/audit/*.jpg
+eval/clean/audit*/*.jpg

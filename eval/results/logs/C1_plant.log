@@ -1,0 +1,6 @@
+LEAK Art Deco trial 0 shape A: example photo 00c018211cb7c8|Q727749 is in the pool
+LEAK Art Deco trial 0 shape A: pool photo 00c018211cb7c8|Q727749 is from example building Q727749
+LEAK Art Deco trial 0 shape A: pool photo 00c018211cb7c8|Q727749 has perceptual hash distance 0 to example 00c018211cb7c8|Q727749
+LEAK Art Deco trial 0 shape A: pool photo 00c018211cb7c8|Q727749 has embedding cosine 1.000 to example 00c018211cb7c8|Q727749
+4 problems found
+exit=1

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Style Finder · find buildings in the same style</title>
+<meta name="description" content="Give a few example photos of a building style and find other buildings in that style in a folder of photos. It all runs in your browser: your photos never leave your computer.">
+<style>
+  :root { --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4; --accent: #1c1917; --good: #15803d; --bad: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --card: #1c1917; --ink: #fafaf9; --mute: #a8a29e; --line: #292524; --accent: #fafaf9; --good: #4ade80; --bad: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; }
+  nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  nav a { color: var(--mute); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 28px; max-width: 700px; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 0 0 12px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 7px 14px; }
+  button:hover { border-color: var(--mute); }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  input[type=text] { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .note { color: var(--mute); font-size: 13px; margin-top: 8px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 12px; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; color: var(--mute); }
+  .refs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ref { position: relative; width: 96px; height: 72px; }
+  .ref img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .ref button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; }
+  .drop { width: 96px; height: 72px; border-radius: 8px; border: 1.5px dashed var(--line); display: grid; place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; }
+  .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .count { font-weight: 600; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--line); cursor: zoom-in; border: 2px solid transparent; }
+  .tile.yes { border-color: var(--good); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .rank { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; }
+  .tile .mark { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .tile:hover .mark, .tile.yes .mark { opacity: 1; }
+  .mark button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 30px; }
+  .mark button.on { background: var(--good); }
+  .empty { color: var(--mute); text-align: center; padding: 60px 0; }
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10; align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 6px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
+  .toast.show { opacity: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../">&larr; Photo Finder (faces)</a><a href="https://github.com/jdragon3001/photo-finder">Open source</a></nav>
+  <h1>Building Style Finder</h1>
+  <p class="sub">Add a few photos of a building style, from one building at several angles or from several buildings. Choose a folder and see other buildings in the same style, best first. Everything runs in this browser and nothing is uploaded.</p>
+  <div class="banner" id="loading" data-testid="model-status">Loading the model…<div class="bar"><div id="loadBar"></div></div></div>
+  <div class="banner" id="slowNote" hidden>This browser has no GPU access for web pages, so scanning will be slower. Chrome or Edge on a desktop is fastest.</div>
+
+  <section id="s-examples">
+    <h2>1 · Example photos</h2>
+    <div class="refs" id="refs" data-testid="examples">
+      <label class="drop" id="drop" title="Add example photos">+<input type="file" id="refInput" accept="image/*" multiple hidden data-testid="example-input"></label>
+    </div>
+    <p class="note">Several angles of one building work well, or one photo each of a few buildings in the style. Marking results yes or no later sharpens the search.</p>
+    <div class="row" style="margin-top:12px">
+      <select id="profileSelect" data-testid="profile-select"><option value="">Saved fingerprints…</option></select>
+      <button id="deleteProfile" data-testid="profile-delete" disabled>Delete</button>
+      <input type="text" id="profileName" placeholder="Name this fingerprint" data-testid="profile-name">
+      <button id="saveProfile" data-testid="profile-save" disabled>Save fingerprint</button>
+    </div>
+  </section>
+
+  <section id="s-folder">
+    <h2>2 · Folder of photos</h2>
+    <div class="row">
+      <button class="primary" id="chooseFolder" data-testid="choose-folder">Choose folder</button>
+      <input type="file" id="folderInput" webkitdirectory multiple hidden data-testid="folder-input">
+      <select id="scanSelect" data-testid="scan-select"><option value="">Scanned folders…</option></select>
+      <span class="note" id="scanInfo" data-testid="scan-info" style="margin:0"></span>
+    </div>
+    <div class="bar" id="scanBarWrap" hidden><div id="scanBar"></div></div>
+    <p class="note" id="scanNote"></p>
+  </section>
+
+  <section id="s-results">
+    <div class="toolbar row">
+      <span class="count" id="count" data-testid="count">No results yet</span>
+      <span class="note" id="markInfo" style="margin:0"></span>
+    </div>
+    <div class="grid" id="grid" data-testid="grid"></div>
+    <p class="empty" id="empty">Add example photos and pick a scanned folder to see matches.</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button id="more" data-testid="load-more" hidden>Load more</button></div>
+  </section>
+</main>
+<div class="lightbox" id="lightbox"><img id="lightImg" alt=""></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
