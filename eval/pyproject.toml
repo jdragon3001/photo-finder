@@ -1,0 +1,29 @@
+[project]
+name = "building-style-eval"
+version = "0.1.0"
+description = "Evaluation harness for the building style finder"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "torch",
+  "torchvision",
+  "open_clip_torch",
+  "transformers",
+  "timm",
+  "pillow",
+  "numpy",
+  "scipy",
+  "scikit-learn",
+  "requests",
+  "imagehash",
+  "onnx",
+  "onnxruntime",
+  "onnxconverter-common",
+  "onnxscript",
+  "safetensors",
+  "huggingface_hub",
+  "sentencepiece",
+  "protobuf",
+  "tqdm",
+]
+[tool.uv]
+package = false

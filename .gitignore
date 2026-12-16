@@ -9,3 +9,21 @@ faces.pkl
 settings.json
 me/
 web/models/*.onnx
+
+# building style finder eval: large data never committed
+eval/data/thumbs/
+eval/data/coco/
+eval/data/folders/
+eval/data/raw/
+eval/cache/
+eval/.venv/
+eval/node_modules/
+eval/models/
+eval/results/film/*.webm
+eval/results/film/*.mp4
+eval/test-results/
+web/buildings/models/
+eval/clean/pass*/sheets/
+eval/data/raw/*.tsv.bak
+web/buildings/models/
+eval/clean/audit/*.jpg
