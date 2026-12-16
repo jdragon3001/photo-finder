@@ -1,0 +1,4 @@
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 3 of 3**: Ancient Greek temples, Ancient Roman temples, Doric temples
+mean strict P@20 over 3 styles x 3 shapes: 0.5789; per-shape: {'A': 0.511, 'B': 0.6037, 'C': 0.622}
+FAIL
+exit=1

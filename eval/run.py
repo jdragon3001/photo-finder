@@ -19,6 +19,7 @@ from common import *
 
 BAR = 0.90
 SHAPES = "ABC"
+K = 20
 _M = None
 _E = {}
 
@@ -47,6 +48,10 @@ def scores_for(method, Q, X):
     """Q: (n_examples, d) example embeddings, X: (n_pool, d). Higher is better."""
     if method == "proto":
         return X @ normalize(Q.mean(0))
+    if method == "protoqe":  # prototype, then add the top-10 photos of that first ranking to the query (pseudo-relevance feedback)
+        q = normalize(Q.mean(0))
+        top = np.argsort(-(X @ q), kind="stable")[:10]
+        return X @ normalize(Q.sum(0) + X[top].sum(0))
     S = X @ Q.T  # (pool, examples)
     if method == "max":
         return S.max(1)
