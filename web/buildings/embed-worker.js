@@ -46,26 +46,60 @@ async function load() {
   postMessage({ type: 'ready', provider: gpu ? 'webgpu' : 'wasm' });
 }
 
+// PIL-style bicubic resize of one axis (Keys kernel a=-0.5, support scaled when shrinking), the same arithmetic as eval/embed.py.
+function axisWeights(inSize, outSize) {
+  const scale = inSize / outSize, fs = Math.max(scale, 1), support = 2 * fs, ss = 1 / fs;
+  const cubic = x => { x = Math.abs(x); return x < 1 ? ((1.5 * x - 2.5) * x) * x + 1 : x < 2 ? ((((x - 5) * x + 8) * x) - 4) * -0.5 : 0; };
+  const out = [];
+  for (let x = 0; x < outSize; x++) {
+    const center = (x + 0.5) * scale;
+    const lo = Math.max(0, Math.trunc(center - support + 0.5)), hi = Math.min(inSize, Math.trunc(center + support + 0.5));
+    const w = new Float64Array(hi - lo); let sum = 0;
+    for (let j = 0; j < w.length; j++) { w[j] = cubic((j + lo - center + 0.5) * ss); sum += w[j]; }
+    for (let j = 0; j < w.length; j++) w[j] /= sum || 1;
+    out.push({ lo, w });
+  }
+  return out;
+}
+function resizeRGBA(src, sw, sh, dw, dh) {  // RGBA bytes -> RGB bytes (horizontal pass, rounded to 8 bits, then vertical pass, like PIL)
+  const wx = axisWeights(sw, dw), wy = axisWeights(sh, dh);
+  const mid = new Uint8ClampedArray(dw * sh * 3);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < dw; x++) {
+    const { lo, w } = wx[x]; let r = 0, g = 0, b = 0;
+    for (let j = 0; j < w.length; j++) { const p = (y * sw + lo + j) * 4; r += src[p] * w[j]; g += src[p + 1] * w[j]; b += src[p + 2] * w[j]; }
+    const o = (y * dw + x) * 3; mid[o] = r + 0.5; mid[o + 1] = g + 0.5; mid[o + 2] = b + 0.5;
+  }
+  const out = new Uint8ClampedArray(dw * dh * 3);
+  for (let y = 0; y < dh; y++) { const { lo, w } = wy[y];
+    for (let x = 0; x < dw; x++) { let r = 0, g = 0, b = 0;
+      for (let j = 0; j < w.length; j++) { const p = ((lo + j) * dw + x) * 3; r += mid[p] * w[j]; g += mid[p + 1] * w[j]; b += mid[p + 2] * w[j]; }
+      const o = (y * dw + x) * 3; out[o] = r + 0.5; out[o + 1] = g + 0.5; out[o + 2] = b + 0.5; } }
+  return out;
+}
+
 // Decode, shrink and crop one photo. Returns the CHW float tensor data and a small JPEG for the results grid.
 async function prepare(file, wantThumb) {
-  let bmp = await createImageBitmap(file);
-  const scale = SHORT / Math.min(bmp.width, bmp.height);
-  const nw = Math.max(SHORT, Math.round(bmp.width * scale)), nh = Math.max(SHORT, Math.round(bmp.height * scale));
-  const small = await createImageBitmap(bmp, { resizeWidth: nw, resizeHeight: nh, resizeQuality: 'high' });
-  bmp.close();
-  const c = new OffscreenCanvas(SIDE, SIDE), g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(small, -Math.floor((nw - SIDE) / 2), -Math.floor((nh - SIDE) / 2));
-  const px = g.getImageData(0, 0, SIDE, SIDE).data;
+  const bmp = await createImageBitmap(file, { colorSpaceConversion: 'none' });
+  const sw = bmp.width, sh = bmp.height;
+  const full = new OffscreenCanvas(sw, sh), fg = full.getContext('2d', { willReadFrequently: true });
+  fg.drawImage(bmp, 0, 0);
+  const scale = SHORT / Math.min(sw, sh);
+  const nw = Math.max(SHORT, Math.round(sw * scale)), nh = Math.max(SHORT, Math.round(sh * scale));
+  const rgb = resizeRGBA(fg.getImageData(0, 0, sw, sh).data, sw, sh, nw, nh);
+  const l = Math.floor((nw - SIDE) / 2), t = Math.floor((nh - SIDE) / 2);
   const data = new Float32Array(3 * SIDE * SIDE), plane = SIDE * SIDE;
-  for (let i = 0; i < plane; i++) for (let ch = 0; ch < 3; ch++) data[ch * plane + i] = (px[i * 4 + ch] / 255 - MEAN[ch]) / STD[ch];
+  for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) {
+    const p = ((t + y) * nw + l + x) * 3, i = y * SIDE + x;
+    for (let ch = 0; ch < 3; ch++) data[ch * plane + i] = (rgb[p + ch] / 255 - MEAN[ch]) / STD[ch];
+  }
   let thumb = null;
   if (wantThumb) {
-    const k = THUMB / Math.min(nw, nh);
-    const t = new OffscreenCanvas(Math.round(nw * k), Math.round(nh * k));
-    t.getContext('2d').drawImage(small, 0, 0, t.width, t.height);
-    thumb = await t.convertToBlob({ type: 'image/jpeg', quality: 0.8 });
+    const k = THUMB / Math.min(sw, sh);
+    const tc = new OffscreenCanvas(Math.round(sw * k), Math.round(sh * k));
+    tc.getContext('2d').drawImage(bmp, 0, 0, tc.width, tc.height);
+    thumb = await tc.convertToBlob({ type: 'image/jpeg', quality: 0.8 });
   }
-  small.close();
+  bmp.close();
   return { data, thumb };
 }
 

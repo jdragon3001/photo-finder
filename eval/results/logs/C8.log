@@ -1,0 +1,3 @@
+provider webgpu; photos in folder 1000; embedded 1000; scan time inside page 24.2 s; wall clock including reading the folder 24.5 s
+PASS: 1,000 photos in 24.5 s (bar 60 s)
+exit=0

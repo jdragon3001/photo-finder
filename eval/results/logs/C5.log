@@ -1,0 +1,18 @@
+model dinov2-s, method proto, execution provider webgpu
+embedding parity on 50 photos: min cosine 0.99535, mean 0.99942 (bar 0.995)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Target page, context or browser has been closed
+    at /Users/jacc/Desktop/Personal/Projects/photo-finder/eval/parity.mjs:45:16 {
+  log: []
+}
+
+Node.js v26.13.0
+rror'
+}
+
+Node.js v26.13.0
+exit=1
+exit=1
