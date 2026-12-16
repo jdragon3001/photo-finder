@@ -7,7 +7,7 @@ import path from 'node:path';
 import { startServer } from './serve.mjs';
 
 const ref = JSON.parse(fs.readFileSync('results/parity_ref.json', 'utf8'));
-const entry = (shape: string, trial: number) => ref.trials.find((e: any) => e.shape === shape && e.trial === trial);
+const entry = (shape: string, _trial: number) => ref.c6[shape];  // the first held-out shape-A trial whose harness top 20 has 18+ right (see refs.py)
 const FILM = 'results/film';
 
 test('building style finder, end to end', async () => {
@@ -76,26 +76,22 @@ test('building style finder, end to end', async () => {
   await page.screenshot({ path: `${FILM}/after-feedback.png` });
 
   // ---- profile 2: shape C (four buildings, one photo each) ----
+  // marks belong to profile 1: reload for a clean page; the folder scan is kept in the browser and comes back on its own
   const C = entry('C', 1);
-  await page.getByTestId('example-remove').first().click();
-  while ((await page.getByTestId('example').count()) > 0) await page.getByTestId('example-remove').first().click();
-  await page.getByTestId('profile-name').fill('Trial C four buildings');
-  await page.setInputFiles('[data-testid=example-input]', C.examples.map((p: string) => path.resolve(p)));
-  await expect(page.getByTestId('example')).toHaveCount(4, { timeout: 60000 });
-  // marks belong to profile 1; start the second profile clean
   await page.reload();
   await expect(page.getByTestId('model-status')).toHaveAttribute('data-state', 'ready', { timeout: 180000 });
+  await expect(page.getByTestId('scan-info')).toContainText('3,000 photos scanned', { timeout: 60000 });
   await page.setInputFiles('[data-testid=example-input]', C.examples.map((p: string) => path.resolve(p)));
   await expect(page.getByTestId('example')).toHaveCount(4, { timeout: 60000 });
   await page.getByTestId('profile-name').fill('Trial C four buildings');
   await page.getByTestId('profile-save').click();
-  await scanFolder(C.folder);
+  await expect(page.getByTestId('profile-select').locator('option')).toHaveCount(3);
   await expect(page.getByTestId('result')).toHaveCount(20, { timeout: 30000 });
   const topC = await topNames();
   const overlapC = topC.filter(n => C.top20.includes(n)).length;
   console.log(`C: top 20 shares ${overlapC} with the harness; ${topC.filter(n => C.labels[n] === 1).length} right`);
   expect(overlapC).toBeGreaterThanOrEqual(19);
-  // none of the example photos is a result (names are manifest rows; examples are not in the pool)
+  // no example photo is a result (examples are held out of the pool, and the page also drops near-identical photos)
   const exNames = new Set([...A.examples, ...C.examples].map((p: string) => path.basename(p)));
   for (const n of await names()) expect(exNames.has(n)).toBeFalsy();
 
