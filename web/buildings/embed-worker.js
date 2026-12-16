@@ -1,13 +1,13 @@
-// Web Worker: turns photos into style fingerprints with DINOv2-small (Apache-2.0) on onnxruntime-web (WebGPU, WASM fallback).
+// Web Worker: turns photos into style fingerprints with DINOv2-base (Apache-2.0) on onnxruntime-web (WebGPU, WASM fallback).
 // The same preprocessing as eval/embed.py: shorter side to 256 (bicubic), centre crop 224, ImageNet mean and std.
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
 
 // During development the model is served from this folder. After the owner uploads it to Hugging Face this becomes a
 // URL pinned to one commit, like the face models in ../faces.js.
-const MODEL_URL = new URL('models/dinov2-s.fp16.onnx', self.location.href).href;
-const MODEL_BYTES = 44_349_339;  // for the progress bar
+const MODEL_URL = new URL('models/dinov2-b.fp16.onnx', self.location.href).href;
+const MODEL_BYTES = 173_333_073;  // for the progress bar
 const CACHE = 'building-models-v1';
-const SIDE = 224, SHORT = 256, DIM = 384, BATCH = 8, THUMB = 192;
+const SIDE = 224, SHORT = 256, DIM = 768, BATCH = 8, THUMB = 192;
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 
 let session;

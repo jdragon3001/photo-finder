@@ -1,18 +1,18 @@
-model dinov2-s, method proto, execution provider webgpu
-embedding parity on 50 photos: min cosine 0.99535, mean 0.99942 (bar 0.995)
-node:internal/modules/run_main:111
-    triggerUncaughtException(
-    ^
-
-page.waitForFunction: Target page, context or browser has been closed
-    at /Users/jacc/Desktop/Personal/Projects/photo-finder/eval/parity.mjs:45:16 {
-  log: []
-}
-
-Node.js v26.13.0
-rror'
-}
-
-Node.js v26.13.0
-exit=1
+model dinov2-b, method protodiff, execution provider webgpu
+embedding parity on 50 photos: min cosine 0.99780, mean 0.99879 (bar 0.995)
+Art Nouveau trial 0 shape A: top 20 shares 20/20 with the harness; 8/20 right by the labels
+Art Nouveau trial 0 shape B: top 20 shares 19/20 with the harness; 13/20 right by the labels
+Art Nouveau trial 0 shape C: top 20 shares 18/20 with the harness; 5/20 right by the labels
+FAIL: top-20 parity
+Art Nouveau trial 1 shape A: top 20 shares 18/20 with the harness; 5/20 right by the labels
+FAIL: top-20 parity
+Art Nouveau trial 1 shape B: top 20 shares 18/20 with the harness; 4/20 right by the labels
+FAIL: top-20 parity
+Art Nouveau trial 1 shape C: top 20 shares 19/20 with the harness; 16/20 right by the labels
+Art Nouveau trial 2 shape A: top 20 shares 18/20 with the harness; 5/20 right by the labels
+FAIL: top-20 parity
+Art Nouveau trial 2 shape B: top 20 shares 18/20 with the harness; 5/20 right by the labels
+FAIL: top-20 parity
+Art Nouveau trial 2 shape C: top 20 shares 20/20 with the harness; 4/20 right by the labels
+FAIL
 exit=1

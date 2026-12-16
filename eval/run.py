@@ -44,7 +44,7 @@ def normalize(v):
     return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 
 
-def diffuse(X, s0, top=500, k=3, alpha=0.9, iters=10):
+def diffuse(X, s0, top=500, k=20, power=8, alpha=0.9, iters=10):
     cand = np.argsort(-s0, kind="stable")[:top]
     Xc = X[cand]
     S = Xc @ Xc.T
@@ -52,7 +52,7 @@ def diffuse(X, s0, top=500, k=3, alpha=0.9, iters=10):
     nn = np.argsort(-S, 1)[:, :k]
     A = np.zeros_like(S)
     rows = np.arange(len(cand))[:, None]
-    A[rows, nn] = np.maximum(S[rows, nn], 0)
+    A[rows, nn] = np.maximum(S[rows, nn], 0) ** power
     A = (A + A.T) / 2
     d = A.sum(1) + 1e-9
     A = A / np.sqrt(d[:, None] * d[None, :])
@@ -98,8 +98,7 @@ def feedback_scores(method, Q, X, marked_idx, marked_right, beta):
     q = normalize(P.mean(0))
     if len(no):
         q = normalize(q - beta * normalize(no.mean(0)))
-    s = X @ q
-    return diffuse(X, s) if method == "protodiff" else s
+    return X @ q
 
 
 def evaluate(split, model, method, feedback=False, beta=0.5, files=None):

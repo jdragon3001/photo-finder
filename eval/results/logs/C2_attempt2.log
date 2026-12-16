@@ -1,4 +1,4 @@
 **Styles under 0.90 top-20 precision (strict) in at least one shape: 10 of 10**: Art Nouveau, Georgian, Gothic, Greek Revival, International Style, Italianate, Neoclassical, Renaissance, Romanesque, Second Empire
-mean strict P@20 over 10 styles x 3 shapes: 0.4773; per-shape: {'A': 0.4278, 'B': 0.4751, 'C': 0.5291}
+mean strict P@20 over 10 styles x 3 shapes: 0.4850; per-shape: {'A': 0.4372, 'B': 0.4859, 'C': 0.532}
 FAIL
 exit=1

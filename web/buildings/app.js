@@ -3,8 +3,8 @@ import * as store from './store.js';
 const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
 const canPickFolders = 'showDirectoryPicker' in window;
-const METHOD = 'proto', BETA = 0.5, PAGE = 20, CHUNK = 64;   // the tested ranking: see eval/run.py
-const DIM = 384;
+const BETA = 0.5, PAGE = 20, CHUNK = 64;   // the tested ranking: see eval/run.py
+const DIM = 768;
 
 // ---------- the embedding worker ----------
 const worker = new Worker('embed-worker.js', { type: 'module' });
@@ -70,27 +70,49 @@ function queryVector() {
   return q;
 }
 
+// Graph smoothing of the best photos' scores (diffusion re-ranking): photos that look like other high scorers move up.
+// Mirrors diffuse() in eval/run.py: top 500, 20 nearest neighbours weighted by similarity^8, alpha 0.9, 10 iterations.
+function diffuse(rows, s0, TOP = 500, K = 20, POWER = 8, ALPHA = 0.9, ITERS = 10) {
+  const cand = s0.map((_, i) => i).sort((a, b) => s0[b] - s0[a]).slice(0, TOP), m = cand.length;
+  const S = new Float32Array(m * m);
+  for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) { const v = dot(rows[cand[a]], rows[cand[b]]); S[a * m + b] = v; S[b * m + a] = v; }
+  const A = new Float32Array(m * m);
+  for (let a = 0; a < m; a++) {
+    const ids = [...Array(m).keys()].filter(b => b !== a).sort((x, y) => S[a * m + y] - S[a * m + x]).slice(0, K);
+    for (const b of ids) A[a * m + b] = Math.max(S[a * m + b], 0) ** POWER;
+  }
+  for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) { const v = (A[a * m + b] + A[b * m + a]) / 2; A[a * m + b] = v; A[b * m + a] = v; }
+  const d = new Float32Array(m);
+  for (let a = 0; a < m; a++) { let t = 1e-9; for (let b = 0; b < m; b++) t += A[a * m + b]; d[a] = t; }
+  for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) A[a * m + b] /= Math.sqrt(d[a] * d[b]);
+  const top = s0[cand[0]];
+  let y = cand.map(i => Math.exp((s0[i] - top) * 10)); const ys = y.reduce((p, c) => p + c, 0); y = y.map(v => v / ys);
+  let f = y.slice();
+  for (let it = 0; it < ITERS; it++) f = f.map((_, a) => { let t = 0; for (let b = 0; b < m; b++) t += A[a * m + b] * f[b]; return ALPHA * t + (1 - ALPHA) * y[a]; });
+  const out = new Float32Array(s0.length).fill(-1e9);
+  cand.forEach((i, a) => { out[i] = f[a] + 1e-3 * s0[i]; });
+  return out;
+}
+
 function rank() {
   order = [];
   if (!scan || !examples.length) return;
   const q = queryVector();
-  const n = scan.keys.length, scores = new Float32Array(n);
-  const exNames = new Set(examples.map(e => e.name));
-  for (let i = 0; i < n; i++) {
-    const row = scan.embs.subarray(i * DIM, (i + 1) * DIM);
-    scores[i] = dot(row, q);
-  }
   const exEmbs = examples.map(e => e.emb);
-  const idx = [];
-  for (let i = 0; i < n; i++) {
+  const idx = [], rows = [];
+  for (let i = 0; i < scan.keys.length; i++) {
     const key = scan.keys[i];
     if (marks.no.has(key)) continue;                                  // marked "no": leaves the results
     const row = scan.embs.subarray(i * DIM, (i + 1) * DIM);
     if (exEmbs.some(e => dot(e, row) >= 0.995)) continue;              // an example photo itself is never a result
-    idx.push(i);
+    idx.push(i); rows.push(row);
   }
-  idx.sort((a, b) => scores[b] - scores[a]);
-  order = idx;
+  let s = Float32Array.from(rows, r => dot(r, q));
+  if (!marks.yes.size && !marks.no.size) {                            // first ranking: prototype + diffusion; after marking: Rocchio only (what eval/run.py measured)
+    const d = diffuse(rows, s);
+    s = Float32Array.from(s, (v, j) => d[j] > -1e8 ? d[j] + 10 : v);   // diffused candidates first, the rest by plain score
+  }
+  order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
 }
 
 // ---------- rendering ----------

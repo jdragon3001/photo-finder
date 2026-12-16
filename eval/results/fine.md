@@ -6,12 +6,12 @@ Too thin to score (listed, not scored): Ionic temples (8 pool buildings, 39 pool
 
 | style | shape | strict P@20 | 95% interval | lenient P@20 | 95% interval | AP | trials |
 |---|---|---|---|---|---|---|---|
-| Ancient Greek temples | A | 0.665 **below bar** | 0.610-0.718 | 0.665 | 0.610-0.718 | 0.526 | 50 |
-| Ancient Greek temples | B | 0.719 **below bar** | 0.669-0.764 | 0.719 | 0.669-0.764 | 0.562 | 50 |
-| Ancient Greek temples | C | 0.769 **below bar** | 0.739-0.799 | 0.769 | 0.739-0.799 | 0.602 | 50 |
-| Ancient Roman temples | A | 0.463 **below bar** | 0.369-0.556 | 0.463 | 0.369-0.556 | 0.323 | 50 |
-| Ancient Roman temples | B | 0.504 **below bar** | 0.433-0.579 | 0.504 | 0.433-0.579 | 0.355 | 50 |
-| Ancient Roman temples | C | 0.468 **below bar** | 0.391-0.550 | 0.468 | 0.391-0.550 | 0.354 | 50 |
-| Doric temples | A | 0.498 **below bar** | 0.426-0.568 | 0.498 | 0.426-0.568 | 0.334 | 50 |
-| Doric temples | B | 0.701 **below bar** | 0.665-0.736 | 0.701 | 0.665-0.736 | 0.494 | 50 |
-| Doric temples | C | 0.690 **below bar** | 0.653-0.725 | 0.690 | 0.653-0.725 | 0.510 | 50 |
+| Ancient Greek temples | A | 0.706 **below bar** | 0.647-0.760 | 0.706 | 0.647-0.760 | 0.531 | 50 |
+| Ancient Greek temples | B | 0.763 **below bar** | 0.727-0.794 | 0.763 | 0.727-0.794 | 0.559 | 50 |
+| Ancient Greek temples | C | 0.794 **below bar** | 0.779-0.808 | 0.794 | 0.779-0.808 | 0.587 | 50 |
+| Ancient Roman temples | A | 0.336 **below bar** | 0.254-0.418 | 0.336 | 0.254-0.418 | 0.286 | 50 |
+| Ancient Roman temples | B | 0.302 **below bar** | 0.237-0.375 | 0.302 | 0.237-0.375 | 0.306 | 50 |
+| Ancient Roman temples | C | 0.216 **below bar** | 0.159-0.277 | 0.216 | 0.159-0.277 | 0.294 | 50 |
+| Doric temples | A | 0.472 **below bar** | 0.404-0.538 | 0.472 | 0.404-0.538 | 0.342 | 50 |
+| Doric temples | B | 0.640 **below bar** | 0.608-0.670 | 0.640 | 0.608-0.670 | 0.481 | 50 |
+| Doric temples | C | 0.620 **below bar** | 0.589-0.649 | 0.620 | 0.589-0.649 | 0.501 | 50 |
