@@ -4,8 +4,8 @@ import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/o
 
 // During development the model is served from this folder. After the owner uploads it to Hugging Face this becomes a
 // URL pinned to one commit, like the face models in ../faces.js.
-const MODEL_URL = new URL('models/dinov2-b.fp16.onnx', self.location.href).href;
-const MODEL_BYTES = 173_333_073;  // for the progress bar
+const MODEL_URL = new URL('models/dinov2-b.w16.onnx', self.location.href).href;
+const MODEL_BYTES = 173_354_293;  // for the progress bar
 const CACHE = 'building-models-v1';
 const SIDE = 224, SHORT = 256, DIM = 768, BATCH = 8, THUMB = 192;
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
