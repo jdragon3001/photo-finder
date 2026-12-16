@@ -1,38 +1,38 @@
-Model dinov2-s, method protoqe, beta 0.5
+Model dinov2-b, method protodiff, beta 0.5
 
 # Feedback (C4): precision of ranks 21-40 before vs after the user marks the top 20
 
 | style | shape | before | after | change |
 |---|---|---|---|---|
-| Art Nouveau | A | 0.095 | 0.288 | +0.193 |
-| Art Nouveau | B | 0.075 | 0.262 | +0.187 |
-| Art Nouveau | C | 0.080 | 0.268 | +0.188 |
-| Georgian | A | 0.252 | 0.411 | +0.159 |
-| Georgian | B | 0.282 | 0.439 | +0.157 |
-| Georgian | C | 0.277 | 0.499 | +0.222 |
-| Gothic | A | 0.322 | 0.479 | +0.157 |
-| Gothic | B | 0.361 | 0.533 | +0.172 |
-| Gothic | C | 0.415 | 0.592 | +0.177 |
-| Greek Revival | A | 0.326 | 0.347 | +0.021 |
-| Greek Revival | B | 0.354 | 0.395 | +0.041 |
-| Greek Revival | C | 0.431 | 0.471 | +0.040 |
-| International Style | A | 0.413 | 0.532 | +0.119 |
-| International Style | B | 0.429 | 0.570 | +0.141 |
-| International Style | C | 0.488 | 0.576 | +0.088 |
-| Italianate | A | 0.146 | 0.310 | +0.164 |
-| Italianate | B | 0.195 | 0.292 | +0.097 |
-| Italianate | C | 0.122 | 0.252 | +0.130 |
-| Neoclassical | A | 0.089 | 0.172 | +0.083 |
-| Neoclassical | B | 0.130 | 0.254 | +0.124 |
-| Neoclassical | C | 0.130 | 0.252 | +0.122 |
-| Renaissance | A | 0.240 | 0.321 | +0.081 |
-| Renaissance | B | 0.369 | 0.492 | +0.123 |
-| Renaissance | C | 0.400 | 0.456 | +0.056 |
-| Romanesque | A | 0.313 | 0.484 | +0.171 |
-| Romanesque | B | 0.339 | 0.485 | +0.146 |
-| Romanesque | C | 0.448 | 0.579 | +0.131 |
-| Second Empire | A | 0.329 | 0.630 | +0.301 |
-| Second Empire | B | 0.363 | 0.762 | +0.399 |
-| Second Empire | C | 0.483 | 0.789 | +0.306 |
+| Art Nouveau | A | 0.178 | 0.331 | +0.153 |
+| Art Nouveau | B | 0.214 | 0.301 | +0.087 |
+| Art Nouveau | C | 0.267 | 0.362 | +0.095 |
+| Georgian | A | 0.318 | 0.288 | -0.030 |
+| Georgian | B | 0.367 | 0.363 | -0.004 |
+| Georgian | C | 0.378 | 0.398 | +0.020 |
+| Gothic | A | 0.297 | 0.419 | +0.122 |
+| Gothic | B | 0.453 | 0.491 | +0.038 |
+| Gothic | C | 0.482 | 0.530 | +0.048 |
+| Greek Revival | A | 0.369 | 0.390 | +0.021 |
+| Greek Revival | B | 0.386 | 0.433 | +0.047 |
+| Greek Revival | C | 0.445 | 0.449 | +0.004 |
+| International Style | A | 0.336 | 0.496 | +0.160 |
+| International Style | B | 0.453 | 0.525 | +0.072 |
+| International Style | C | 0.453 | 0.551 | +0.098 |
+| Italianate | A | 0.199 | 0.331 | +0.132 |
+| Italianate | B | 0.286 | 0.238 | -0.048 |
+| Italianate | C | 0.203 | 0.231 | +0.028 |
+| Neoclassical | A | 0.143 | 0.215 | +0.072 |
+| Neoclassical | B | 0.136 | 0.250 | +0.114 |
+| Neoclassical | C | 0.170 | 0.317 | +0.147 |
+| Renaissance | A | 0.276 | 0.279 | +0.003 |
+| Renaissance | B | 0.475 | 0.449 | -0.026 |
+| Renaissance | C | 0.502 | 0.465 | -0.037 |
+| Romanesque | A | 0.391 | 0.382 | -0.009 |
+| Romanesque | B | 0.381 | 0.463 | +0.082 |
+| Romanesque | C | 0.523 | 0.551 | +0.028 |
+| Second Empire | A | 0.469 | 0.726 | +0.257 |
+| Second Empire | B | 0.623 | 0.781 | +0.158 |
+| Second Empire | C | 0.722 | 0.847 | +0.125 |
 
-Average before 0.290, after 0.440; largest single drop +0.000.
+Average before 0.363, after 0.428; largest single drop -0.048.

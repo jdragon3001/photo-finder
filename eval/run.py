@@ -44,10 +44,34 @@ def normalize(v):
     return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 
 
+def diffuse(X, s0, top=500, k=3, alpha=0.9, iters=10):
+    cand = np.argsort(-s0, kind="stable")[:top]
+    Xc = X[cand]
+    S = Xc @ Xc.T
+    np.fill_diagonal(S, -1)
+    nn = np.argsort(-S, 1)[:, :k]
+    A = np.zeros_like(S)
+    rows = np.arange(len(cand))[:, None]
+    A[rows, nn] = np.maximum(S[rows, nn], 0)
+    A = (A + A.T) / 2
+    d = A.sum(1) + 1e-9
+    A = A / np.sqrt(d[:, None] * d[None, :])
+    y = np.exp((s0[cand] - s0[cand].max()) * 10)
+    y /= y.sum()
+    f = y.copy()
+    for _ in range(iters):
+        f = alpha * A @ f + (1 - alpha) * y
+    out = np.full(len(X), -1e9)
+    out[cand] = f + 1e-3 * s0[cand]
+    return out
+
+
 def scores_for(method, Q, X):
     """Q: (n_examples, d) example embeddings, X: (n_pool, d). Higher is better."""
     if method == "proto":
         return X @ normalize(Q.mean(0))
+    if method == "protodiff":  # prototype ranking, then smooth scores over the 500 best photos' neighbour graph (diffusion re-ranking)
+        return diffuse(X, X @ normalize(Q.mean(0)))
     if method == "protoqe":  # prototype, then add the top-10 photos of that first ranking to the query (pseudo-relevance feedback)
         q = normalize(Q.mean(0))
         top = np.argsort(-(X @ q), kind="stable")[:10]
@@ -74,7 +98,8 @@ def feedback_scores(method, Q, X, marked_idx, marked_right, beta):
     q = normalize(P.mean(0))
     if len(no):
         q = normalize(q - beta * normalize(no.mean(0)))
-    return X @ q
+    s = X @ q
+    return diffuse(X, s) if method == "protodiff" else s
 
 
 def evaluate(split, model, method, feedback=False, beta=0.5, files=None):

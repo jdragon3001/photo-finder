@@ -18,6 +18,7 @@ SPECS = {
     "clip-b16": dict(kind="openclip", arch="ViT-B-16", pretrained="laion2b_s34b_b88k", size=224, mode="crop", mean=CLIP_MEAN, std=CLIP_STD, licence="MIT", shippable=True),
     "siglip2-b16": dict(kind="hf-siglip", repo="google/siglip2-base-patch16-224", size=224, mode="squash", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
     "dinov2-s": dict(kind="hf-dino", repo="facebook/dinov2-small", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
+    "dinov2-l": dict(kind="hf-dino", repo="facebook/dinov2-large", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "dinov2-b": dict(kind="hf-dino", repo="facebook/dinov2-base", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "mobileclip2-s0": dict(kind="openclip", arch="MobileCLIP2-S0", pretrained="dfndr2b", size=256, mode="crop", mean=(0, 0, 0), std=(1, 1, 1), licence="Apple research terms (comparison only)", shippable=False),
     "dinov3-s": dict(kind="hf-dino", repo="facebook/dinov3-vits16-pretrain-lvd1689m", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Meta DINOv3 licence (comparison only)", shippable=False),

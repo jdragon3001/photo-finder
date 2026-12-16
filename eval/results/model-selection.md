@@ -22,3 +22,17 @@ Winner: **dinov2-s:proto** (fp16 ONNX about 44 MB). Rule: best mean strict top-2
 | clip-b16 | max | 172 | no (over limit) | 0.3731 | 0.347 | 0.373 | 0.399 | 0.112 |
 | mobileclip2-s0 | max | 60 | yes | 0.3586 | 0.329 | 0.352 | 0.395 | 0.118 |
 | clip-b32 | max | 176 | no (over limit) | 0.3564 | 0.333 | 0.352 | 0.385 | 0.114 |
+
+## Step 10 exploration on development styles only (after the first held-out run missed)
+The owner waived the 150 MB size rule mid-run ("accuracy is the top priority"), so dinov2-b became eligible. All numbers are mean strict P@20 over the 16 scorable dev styles and shapes A/B/C.
+
+| model / method | dev mean |
+|---|---|
+| dinov2-s proto (first winner) | 0.512 |
+| dinov2-s protodiff | 0.568 |
+| dinov2-b proto | 0.561 |
+| dinov2-b protodiff | 0.597 |
+| dinov2-l protodiff (about 600 MB fp16, not shipped) | 0.607 |
+
+Other levers tried on dev and rejected: pseudo-relevance query expansion (+0.02 on dev, no gain on held-out), within-style whitening, LDA and a learned linear metric trained on half of the dev styles (all worse), pool whitening (worse), intermediate-layer and patch-mean features (worse), 336/448 px input (+0.01), concatenating models (no gain).
+Winner for attempt 2: dinov2-b with diffusion re-ranking (graph smoothing over the 500 best photos, k=3, alpha=0.9).

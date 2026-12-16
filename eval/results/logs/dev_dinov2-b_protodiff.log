@@ -1,0 +1,2 @@
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 15 of 16**: Art Deco, Baroque, Beaux-Arts, Brutalist, Byzantine, Colonial Revival, Federal, Gothic Revival, Modern, Ottoman, Postmodern, Queen Anne (US), Renaissance Revival, Romanesque Revival, Tudor Revival
+mean strict P@20 over 16 styles x 3 shapes: 0.5966; per-shape: {'A': 0.518, 'B': 0.5922, 'C': 0.6797}
