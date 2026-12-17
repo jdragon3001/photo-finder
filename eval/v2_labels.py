@@ -1,8 +1,13 @@
 """Attempt 3, step C: combine the two blind readers, measure them against the gold set, and write the label files.
 
   uv run v2_labels.py goldcheck A|B <reads.csv>   agreement of one brief's reading of the gold sheets with data/v2/gold.csv
-  uv run v2_labels.py combine                     data/v2/reads/{A,B}/*.csv -> labels_kept.csv (agreed) + disagreements.csv
-  uv run v2_labels.py final                       kept + data/v2/adjudicated.csv -> data/v2/labels.csv (photo_id,label,source)
+  uv run v2_labels.py combine     readers A (single1) and B (single2) -> labels_kept.csv + disagreements.csv (for the tie-break reader)
+  uv run v2_labels.py tiebreak    + reader C (tiebreak set) -> labels_kept.csv grows; three-way splits -> threeway.csv (main agent)
+  uv run v2_labels.py final       kept + data/v2/adjudicated.csv -> data/v2/labels.csv (photo_id,label,source)
+
+Agreement and the gold gate are measured on "which target class, or none" (owner decision, see taxonomy.md):
+unclear, other, notbuilding and interior all score as wrong answers. When two readers agree on "none" but not on
+the exact non-class label, the kept label is `unclear`.
 """
 import csv
 import glob
@@ -42,44 +47,73 @@ def agreement(a, g):
     return agree, len(common)
 
 
+NONE = {"unclear", "other", "notbuilding", "interior"}
+
+
+def C(l):
+    return "none" if l in NONE else l
+
+
+def merge(a, b):
+    return a if a == b else ("unclear" if C(a) == C(b) == "none" else None)
+
+
+def write(path, header, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(header); w.writerows(rows)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "goldcheck":
         reads, bad = read_csvs(sys.argv[3:], {**key("gold"), **key("gold1")})
         g = gold()
-        ag, n = agreement(reads, g)
-        print(f"brief {sys.argv[2]}: {ag}/{n} = {ag / max(n, 1):.3f} agreement with gold; missing {len(g) - n}; {dict(bad)}")
-        conf = Counter((g[p], reads[p]) for p in g if p in reads and reads[p] != g[p])
+        common = [p for p in g if p in reads]
+        ex = sum(reads[p] == g[p] for p in common)
+        co = sum(C(reads[p]) == C(g[p]) for p in common)
+        n = len(common)
+        print(f"brief {sys.argv[2]}: target-class-or-none {co}/{n} = {co / max(n, 1):.3f} (gate 0.90: {'PASS' if co / max(n, 1) >= 0.9 else 'FAIL'}); "
+              f"exact label {ex}/{n} = {ex / max(n, 1):.3f}; missing {len(g) - n}; {dict(bad)}")
+        conf = Counter((C(g[p]), C(reads[p])) for p in common if C(reads[p]) != C(g[p]))
         for (x, y), c in conf.most_common(25):
             print(f"  gold {x} -> read {y}: {c}")
     elif cmd == "combine":
-        A, ba = read_csvs(sorted(glob.glob("data/v2/reads/A/*.csv")), key("reader1"))
-        B, bb = read_csvs(sorted(glob.glob("data/v2/reads/B/*.csv")), key("reader2"))
+        A, ba = read_csvs(sorted(glob.glob("data/v2/reads/A/*.csv")), key("single1"))
+        B, bb = read_csvs(sorted(glob.glob("data/v2/reads/B/*.csv")), key("single2"))
         photos = [r["photo_id"] for r in csv.DictReader(open("data/v2/photos.csv"))]
-        kept, dis, missing = [], [], 0
+        kept, dis, missing = [], [], []
         for p in photos:
             if p not in A or p not in B:
-                missing += 1
+                missing.append(p)
                 continue
-            (kept if A[p] == B[p] else dis).append((p, A[p], B[p]))
-        with open("data/v2/labels_kept.csv", "w", newline="") as f:
-            w = csv.writer(f); w.writerow(["photo_id", "label"]); w.writerows([(p, a) for p, a, _ in kept])
-        with open("data/v2/disagreements.csv", "w", newline="") as f:
-            w = csv.writer(f); w.writerow(["photo_id", "label_a", "label_b"]); w.writerows(dis)
-        print(f"{len(photos)} photos: {len(kept)} agreed, {len(dis)} disagree, {missing} missing a reading; bad rows A {dict(ba)} B {dict(bb)}")
-        print("agreed per label:", dict(Counter(a for _, a, _ in kept).most_common()))
+            m = merge(A[p], B[p])
+            (kept.append((p, m, "readers A+B")) if m else dis.append((p, A[p], B[p])))
+        write("data/v2/labels_kept.csv", ["photo_id", "label", "source"], kept)
+        write("data/v2/disagreements.csv", ["photo_id", "label_a", "label_b"], dis)
+        write("data/v2/missing_reads.csv", ["photo_id"], [(p,) for p in missing])
+        print(f"{len(photos)} photos: {len(kept)} agreed, {len(dis)} disagree, {len(missing)} missing a reading; bad rows A {dict(ba)} B {dict(bb)}")
+        print("agreed per label:", dict(Counter(l for _, l, _ in kept).most_common()))
+    elif cmd == "tiebreak":
+        Cr, bc = read_csvs(sorted(glob.glob("data/v2/reads/C/*.csv")), key("tiebreak"))
+        kept = [tuple(r.values()) for r in csv.DictReader(open("data/v2/labels_kept.csv")) if r["source"] == "readers A+B"]
+        three, miss = [], 0
+        for r in csv.DictReader(open("data/v2/disagreements.csv")):
+            p, a, b = r["photo_id"], r["label_a"], r["label_b"]
+            if p not in Cr:
+                miss += 1
+                continue
+            c = Cr[p]
+            m = merge(a, c) or merge(b, c)
+            (kept.append((p, m, "tie-break reader C")) if m else three.append((p, a, b, c)))
+        write("data/v2/labels_kept.csv", ["photo_id", "label", "source"], kept)
+        write("data/v2/threeway.csv", ["photo_id", "label_a", "label_b", "label_c"], three)
+        print(f"kept {len(kept)}; three-way splits {len(three)}; tie-break reads missing {miss}; bad rows {dict(bc)}")
     elif cmd == "final":
-        kept = {r["photo_id"]: r["label"] for r in csv.DictReader(open("data/v2/labels_kept.csv"))}
-        adj = {}
+        kept = {r["photo_id"]: (r["label"], r["source"]) for r in csv.DictReader(open("data/v2/labels_kept.csv"))}
         try:
-            adj = {r["photo_id"]: r["label"] for r in csv.DictReader(open("data/v2/adjudicated.csv"))}
+            for r in csv.DictReader(open("data/v2/adjudicated.csv")):
+                kept[r["photo_id"]] = (r["label"], "main agent (three readers split)")
         except FileNotFoundError:
             pass
-        with open("data/v2/labels.csv", "w", newline="") as f:
-            w = csv.writer(f); w.writerow(["photo_id", "label", "source"])
-            for p, l in kept.items():
-                w.writerow([p, l, "both readers"])
-            for p, l in adj.items():
-                w.writerow([p, l, "main agent (readers disagreed)"])
-        allv = {**kept, **adj}
-        print(len(allv), "labelled photos;", dict(Counter(allv.values()).most_common()))
+        write("data/v2/labels.csv", ["photo_id", "label", "source"], [(p, l, s) for p, (l, s) in kept.items()])
+        print(len(kept), "labelled photos;", dict(Counter(l for l, _ in kept.values()).most_common()))

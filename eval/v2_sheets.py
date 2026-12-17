@@ -2,7 +2,7 @@
 
   uv run v2_sheets.py gold            300-photo gold set (stratified, seed 0) -> data/v2/sheets/gold/
   uv run v2_sheets.py reader1|reader2 every photo, each reader its own shuffle -> data/v2/sheets/<reader>/
-  uv run v2_sheets.py audit           300 random kept labels (seed 0) -> data/v2/sheets/audit/
+  uv run v2_sheets.py audit           300 random final labels (seed 0), single photos -> data/v2/sheets/audit/
   uv run v2_sheets.py adjudicate      photos the two readers disagree on -> data/v2/sheets/adjudicate/
 
 Each set writes key.csv (code,photo_id) beside the sheets; a code is <sheet>-<cell>, e.g. r1-0042-3.
@@ -109,16 +109,21 @@ if __name__ == "__main__":
         ids = sorted(P)
         random.Random(f"{what}-shuffle").shuffle(ids)
         write_singles(what, "p" + what[-1], ids, P)
+    elif what == "tiebreak":
+        ids = sorted(r["photo_id"] for r in csv.DictReader(open("data/v2/disagreements.csv")))
+        random.Random("tiebreak").shuffle(ids)
+        write_singles("tiebreak", "p3", ids, P)
     elif what in ("reader1", "reader2"):
         ids = sorted(P)
         random.Random(f"{what}-shuffle").shuffle(ids)
         write_set(what, "r" + what[-1], ids, P)
     elif what == "audit":
-        kept = [r["photo_id"] for r in csv.DictReader(open("data/v2/labels_kept.csv"))]
+        # audit the final answer key (labels.csv), one photo per image like the readers saw
+        kept = [r["photo_id"] for r in csv.DictReader(open("data/v2/labels.csv"))]
         gold = {r["photo_id"] for r in csv.DictReader(open("data/v2/sheets/gold/key.csv"))}
         ids = sorted(set(kept) - gold)
         random.Random(0).shuffle(ids)
-        write_set("audit", "a", ids[:300], P)
+        write_singles("audit", "a", ids[:300], P)
     elif what == "adjudicate":
         ids = sorted(r["photo_id"] for r in csv.DictReader(open("data/v2/disagreements.csv")))
         random.Random("adj").shuffle(ids)

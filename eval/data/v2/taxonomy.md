@@ -188,3 +188,8 @@ Broad classes sorted by code, shuffled with Python `random.Random(0).shuffle`, f
 - development (15): armenian, art_nouveau, baroque, beaux_arts, brutalist, byzantine_orthodox, east_asian, hindu_temple, mughal, postmodern, queen_anne, romanesque, second_empire, spanish_mission, stalinist
 - held-out (10): art_deco, georgian, gothic, intl_modern, japanese, moorish, ottoman_mosque, persian_islamic, renaissance, tudor_timber
 - fine (always held out, C3): doric, ionic, corinthian, roman_arch, temple_front
+
+
+## Gold gate measure (owner decision, 2026-12-16, made after reader tests and before any model score)
+
+The 90% reader-vs-gold gate is measured on "which target class, or none": `unclear`, `other`, `notbuilding` and `interior` count as one answer, "none". Reason: every one of them scores as a wrong answer in every pool, so the difference between them never changes the test. Exact-label agreement is still reported. No class changed; the bar stays 90%. The label audit is measured the same way (bar: Wilson 95% upper end 5% or less).
