@@ -45,7 +45,7 @@ def agreement(a, g):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "goldcheck":
-        reads, bad = read_csvs(sys.argv[3:], key("gold"))
+        reads, bad = read_csvs(sys.argv[3:], {**key("gold"), **key("gold1")})
         g = gold()
         ag, n = agreement(reads, g)
         print(f"brief {sys.argv[2]}: {ag}/{n} = {ag / max(n, 1):.3f} agreement with gold; missing {len(g) - n}; {dict(bad)}")

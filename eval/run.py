@@ -4,6 +4,8 @@
   uv run run.py --split fine --model dinov2-s:proto                     C3
   uv run run.py --split heldout --feedback --model dinov2-s:proto       C4
   uv run run.py --split dev --model dinov2-s --method proto --select    model selection (never gates)
+  add --v2 for attempt 3 (visual labels: data/v2/manifest.csv, data/v2/splits/, results in results/v2/).
+  A model written <model>+<proj> ranks with embeddings mapped by the projection results/v2/<proj>.npz (W, fitted on dev classes only).
 """
 import argparse
 import glob
@@ -22,12 +24,15 @@ SHAPES = "ABC"
 K = 20
 _M = None
 _E = {}
+V2 = "--v2" in sys.argv
+DATA = "data/v2" if V2 else "data"
+RES = "results/v2" if V2 else "results"
 
 
 def manifest():
     global _M
     if _M is None:
-        _M = load_manifest()
+        _M = load_manifest(f"{DATA}/manifest.csv")
         for r in _M:
             r["rid"] = r["photo_id"] + "|" + r["building_id"]
     return _M
@@ -36,7 +41,12 @@ def manifest():
 def emb(model):
     if model not in _E:
         M = manifest()
-        _E[model] = embed.embeddings(model, [r["rid"] for r in M], {r["rid"]: r["path"] for r in M})
+        base, _, proj = model.partition("+")
+        E = embed.embeddings(base, [r["rid"] for r in M], {r["rid"]: r["path"] for r in M})
+        if proj:
+            z = np.load(f"{RES}/{proj}.npz")
+            E = normalize((E - z["mu"]) @ z["W"]) if "mu" in z else normalize(E @ z["W"])
+        _E[model] = E
     return _E[model]
 
 
@@ -105,7 +115,7 @@ def evaluate(split, model, method, feedback=False, beta=0.5, files=None):
     M = manifest()
     E = emb(model)
     out = {}
-    for f in files or sorted(glob.glob(f"data/splits/{split}/*.json.gz")):
+    for f in files or sorted(glob.glob(f"{DATA}/splits/{split}/*.json.gz")):
         o = load_trials(f)
         res = {s: {"p20": [], "p20_len": [], "ap": [], "before": [], "after": []} for s in SHAPES}
         for t in o["trials"]:
@@ -169,8 +179,11 @@ def md_feedback(out):
 
 
 def thin_list(split):
-    idx = json.load(open("data/splits/index.json"))
-    pool = idx["fine"] if split == "fine" else {k: v for k, v in idx["styles"].items() if v["split"] == split}
+    idx = json.load(open(f"{DATA}/splits/index.json"))
+    if V2:
+        pool = {k: v for k, v in idx["classes"].items() if v["split"] == split}
+    else:
+        pool = idx["fine"] if split == "fine" else {k: v for k, v in idx["styles"].items() if v["split"] == split}
     return {k: v.get("thin_reason", "") for k, v in pool.items() if v["thin"]}
 
 
@@ -183,21 +196,22 @@ if __name__ == "__main__":
     ap.add_argument("--beta", type=float, default=0.5)
     ap.add_argument("--select", action="store_true", help="model selection run: write results but never gate")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--v2", action="store_true")
     a = ap.parse_args()
     model, method = (a.model.split(":") + [a.method])[:2] if ":" in a.model else (a.model, a.method or "proto")
     out = evaluate(a.split, model, method, feedback=a.feedback, beta=a.beta)
-    Path("results").mkdir(exist_ok=True)
+    Path(RES).mkdir(parents=True, exist_ok=True)
     stem = ("feedback" if a.feedback else a.split) if not a.select else f"select-{a.split}-{model}-{method}{a.tag}"
-    json.dump({"model": model, "method": method, "split": a.split, "results": out}, open(f"results/{stem}.json", "w"), indent=1)
+    json.dump({"model": model, "method": method, "split": a.split, "results": out}, open(f"{RES}/{stem}.json", "w"), indent=1)
     if a.feedback:
         text, b, af, worst = md_feedback(out)
-        Path(f"results/{stem}.md").write_text(f"Model {model}, method {method}, beta {a.beta}\n\n" + text)
+        Path(f"{RES}/{stem}.md").write_text(f"Model {model}, method {method}, beta {a.beta}\n\n" + text)
         print(text.splitlines()[-1])
         ok = af > b and worst >= -0.05
         print("PASS" if ok else "FAIL", f"(after {af:.3f} vs before {b:.3f}, worst style drop {worst:+.3f})")
         sys.exit(0 if ok else 1)
     text = md_table(f"{a.split} results: {model} / {method}", out, thin_list(a.split))
-    Path(f"results/{stem}.md").write_text(text)
+    Path(f"{RES}/{stem}.md").write_text(text)
     means = [out[st]["shapes"][s]["p20"]["mean"] for st in out for s in SHAPES]
     print(text.split("\n")[2])
     print(f"mean strict P@20 over {len(out)} styles x 3 shapes: {np.mean(means):.4f}; per-shape:", {s: round(float(np.mean([out[st]['shapes'][s]['p20']['mean'] for st in out])), 4) for s in SHAPES})

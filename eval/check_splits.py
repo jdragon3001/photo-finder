@@ -2,6 +2,7 @@
 
   uv run check_splits.py --all          exits 0 when every trial file is clean
   uv run check_splits.py --plant-leak   plants one example photo into a pool; must exit 1 naming it
+  add --v2 to check attempt 3's splits (data/v2/manifest.csv, data/v2/splits/) instead of attempt 2's
 """
 import copy
 import glob
@@ -12,7 +13,8 @@ import numpy as np
 import embed
 from common import *
 
-M = load_manifest()
+V2 = "--v2" in sys.argv
+M = load_manifest("data/v2/manifest.csv" if V2 else "data/manifest.csv")
 for r in M:
     r["rid"] = r["photo_id"] + "|" + r["building_id"]
 REF = embed.embeddings(REF_MODEL, [r["rid"] for r in M], {r["rid"]: r["path"] for r in M})
@@ -69,7 +71,7 @@ def run(files, mutate=None):
 
 
 if __name__ == "__main__":
-    files = sorted(glob.glob("data/splits/*/*.json.gz"))
+    files = sorted(glob.glob("data/v2/splits/*/*.json.gz" if V2 else "data/splits/*/*.json.gz"))
     if "--plant-leak" in sys.argv:
         def plant(t):
             if t["k"] != 0:

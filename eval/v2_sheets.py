@@ -9,6 +9,7 @@ Each set writes key.csv (code,photo_id) beside the sheets; a code is <sheet>-<ce
 """
 import csv
 import json
+import os
 import random
 import sys
 from collections import defaultdict
@@ -38,6 +39,30 @@ def sheet(paths, out):
         d.line([(k * CELL, 0), (k * CELL, 2 * CELL)], fill=(0, 0, 0), width=4)
         d.line([(0, k * CELL), (2 * CELL, k * CELL)], fill=(0, 0, 0), width=4)
     im.save(out, quality=88)
+
+
+def write_singles(name, prefix, pids, P):
+    """One photo per image, longest side 1024 px: what a reader sees at full detail (2x2 sheets get downscaled by the image reader)."""
+    d = Path(f"data/v2/sheets/{name}")
+    d.mkdir(parents=True, exist_ok=True)
+    key = []
+    for n, p in enumerate(pids):
+        code = f"{prefix}-{n + 1:05d}"
+        dst = d / f"{code}.jpg"
+        im = Image.open(P[p])
+        if max(im.size) <= 1024 and im.format == "JPEG" and im.mode == "RGB":
+            if not dst.exists():
+                os.link(P[p], dst)  # already a 960 px labelling copy: a hard link costs no disk
+        else:
+            im = im.convert("RGB")
+            im.thumbnail((1024, 1024), Image.LANCZOS)
+            im.save(dst, quality=90)
+        key.append((code, p))
+    with open(d / "key.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["code", "photo_id"])
+        w.writerows(key)
+    print(name, len(pids), "single photos")
 
 
 def write_set(name, prefix, pids, P):
@@ -78,6 +103,12 @@ if __name__ == "__main__":
         pick += rest[:300 - len(pick)]
         rng.shuffle(pick)
         write_set("gold", "g", pick, P)
+    elif what == "gold1":
+        write_singles("gold1", "s", [r["photo_id"] for r in csv.DictReader(open("data/v2/sheets/gold/key.csv"))], P)
+    elif what in ("single1", "single2"):
+        ids = sorted(P)
+        random.Random(f"{what}-shuffle").shuffle(ids)
+        write_singles(what, "p" + what[-1], ids, P)
     elif what in ("reader1", "reader2"):
         ids = sorted(P)
         random.Random(f"{what}-shuffle").shuffle(ids)
