@@ -29,3 +29,7 @@ web/buildings/models/
 eval/clean/audit/*.jpg
 eval/clean/audit*/*.jpg
 results/grids/
+eval/data/v2/sheets/*/*.jpg
+eval/data/v2/listing.json
+eval/data/v2/raw_sources.json
+eval/data/v2/photos.log
