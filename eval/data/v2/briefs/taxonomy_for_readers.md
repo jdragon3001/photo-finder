@@ -3,10 +3,10 @@
 Every photo gets exactly one label:
 
 - one class code below, or
-- `other`: a clear exterior photo of one main building that fits no class here (for example a plain Neoclassical block with no temple front, an Italianate house, a vernacular barn, a castle),
-- `unclear`: a building exterior, but too far, too cropped, too dark, several buildings with different classes, or a class cannot be told from what is visible,
-- `interior`: inside a building,
-- `notbuilding`: not a photograph of a building (a drawing, plan, map, text, detail of an object, landscape with no building, people, a statue alone).
+- `other`: the whole of one main building is clearly visible, close enough to judge, and you are sure it fits no class here (for example a plain Neoclassical block with no temple front, an Italianate house, a vernacular barn, a castle, a modern utility building),
+- `unclear`: some building, structure or ruin is the subject but you cannot judge it with confidence: too far, too cropped, only a part or a fragment, a ruin of walls, foundations or rubble, too dark, a street or skyline of several buildings, or the class is ambiguous. If you hesitate between `other` and `unclear`, choose `unclear`,
+- `interior`: inside a built space (rooms, naves, galleries, vaults, cellars), even with people or art in view,
+- `notbuilding`: no building, structure or ruin is a main subject at all (a drawing, plan, map, text, plaque, memorial or statue, mosaic, object, people, landscape). If any building or ruin takes up a real part of the frame, even far away or half hidden, it is not `notbuilding`: use a class or `unclear`.
 
 A photo whose main subject is a detail (one capital, one window) is labelled by that detail when the detail alone shows the class (a Corinthian capital of an ancient temple is `corinthian`); otherwise `unclear`.
 
