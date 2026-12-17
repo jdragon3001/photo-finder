@@ -11,6 +11,7 @@ the exact non-class label, the kept label is `unclear`.
 """
 import csv
 import glob
+import os
 import sys
 from collections import Counter
 
@@ -35,6 +36,15 @@ def read_csvs(files, k):
                 lab = "unclear"
             out[k[code]] = lab
     return out, bad
+
+
+def confidences(dirn, name):
+    k, out = key(name), {}
+    for f in sorted(glob.glob(f"data/v2/reads/{dirn}/*.csv")):
+        for r in csv.DictReader(open(f)):
+            if r["photo_id"] in k:
+                out[k[r["photo_id"]]] = (r.get("confidence") or "").strip().lower()
+    return out
 
 
 def gold():
@@ -117,10 +127,52 @@ if __name__ == "__main__":
             pass
         write("data/v2/labels.csv", ["photo_id", "label", "source"], [(p, l, s) for p, (l, s) in kept.items()])
         print(len(kept), "labelled photos;", dict(Counter(l for l, _ in kept.values()).most_common()))
+    elif cmd == "thirdset":
+        # the first audit failed; in it every A+B class label both readers held with high confidence was right (33/33),
+        # and 12 of 39 others were wrong. Those others get a third blind reading (brief C).
+        ca, cb = confidences("A", "single1"), confidences("B", "single2")
+        ids = [r["photo_id"] for r in csv.DictReader(open("data/v2/labels.csv"))
+               if r["source"] == "readers A+B" and C(r["label"]) != "none"
+               and not (ca.get(r["photo_id"]) == cb.get(r["photo_id"]) == "high")]
+        write("data/v2/third_ids.csv", ["photo_id"], [(p,) for p in ids])
+        print(len(ids), "photos for the third reading")
+    elif cmd == "refine":
+        # after the failed first audit: keep A+B labels except class labels not held with high confidence by both readers,
+        # which stay only if the third reader (brief C) names the same class; contested photos (tie-break, three-way) are
+        # left out of every pool. The first key is kept as labels_first.csv.
+        import shutil
+        if not os.path.exists("data/v2/labels_first.csv"):
+            shutil.copy("data/v2/labels.csv", "data/v2/labels_first.csv")
+        first = list(csv.DictReader(open("data/v2/labels_first.csv")))
+        third = {r["photo_id"] for r in csv.DictReader(open("data/v2/third_ids.csv"))}
+        T, bt = read_csvs(sorted(glob.glob("data/v2/reads/T/*.csv")), key("third"))
+        tconf = confidences("T", "third")
+        need_high = len(sys.argv) > 2 and sys.argv[2] == "high"
+        kept, out = [], []
+        for r in first:
+            p, l, s = r["photo_id"], r["label"], r["source"]
+            if s != "readers A+B":
+                out.append((p, l, "contested: " + s))
+            elif p in third:
+                if p not in T:
+                    out.append((p, l, "third reading missing"))
+                elif T[p] == l and (tconf.get(p) == "high" or not need_high):
+                    kept.append((p, l, "readers A+B+C"))
+                else:
+                    out.append((p, l, f"third reader said {T[p]} ({tconf.get(p)})"))
+            else:
+                kept.append((p, l, s))
+        write("data/v2/labels.csv", ["photo_id", "label", "source"], kept)
+        write("data/v2/excluded.csv", ["photo_id", "first_label", "reason"], out)
+        print(f"kept {len(kept)}, left out {len(out)}; bad rows {dict(bt)}; third reads {len(T)}/{len(third)}")
+        print("left out by reason:", dict(Counter(x[2].split(" (")[0] if x[2].startswith("third") else x[2] for x in out).most_common(8)))
+        print("class counts:", dict(Counter(l for _, l, _ in kept if C(l) != "none").most_common()))
     elif cmd == "audit":
-        # blind audit: the main agent's labels of 300 random final-key photos (sheets/audit) vs data/v2/labels.csv
+        # blind audit: the main agent's labels of 300 random final-key photos vs data/v2/labels.csv
+        # uv run v2_labels.py audit [set raw.csv]   (default: first audit, sheets/audit + audit_raw.csv)
         import math
-        reads, bad = read_csvs(["data/v2/audit_raw.csv"], key("audit"))
+        aset, araw = (sys.argv[2], sys.argv[3]) if len(sys.argv) > 3 else ("audit", "data/v2/audit_raw.csv")
+        reads, bad = read_csvs([araw], key(aset))
         final = {r["photo_id"]: (r["label"], r["source"]) for r in csv.DictReader(open("data/v2/labels.csv"))}
         common = [p for p in reads if p in final]
         wrong = [p for p in common if C(reads[p]) != C(final[p][0])]
@@ -136,5 +188,5 @@ if __name__ == "__main__":
         print("  key class -> audit:", dict(Counter((C(final[p][0]), C(reads[p])) for p in wrong).most_common()))
         cls = [p for p in common if C(final[p][0]) != "none"]
         print(f"  precision of the key's class labels: {sum(C(reads[p]) == final[p][0] for p in cls)}/{len(cls)}")
-        write("data/v2/audit_disagreements.csv", ["photo_id", "key_label", "audit_label", "key_source"],
+        write(f"data/v2/{aset}_disagreements.csv", ["photo_id", "key_label", "audit_label", "key_source"],
               [(p, final[p][0], reads[p], final[p][1]) for p in wrong])

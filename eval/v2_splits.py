@@ -169,7 +169,7 @@ def build():
             bad = (hamming_matrix(idx, allex) <= PHASH_MAX).any(1) | ((ref[idx] @ ref[allex].T) >= COS_MAX).any(1)
             pid_ex = {M[i]["photo_id"] for i in allex}
             exbld = set(A["buildings"] + Bx["buildings"] + C["buildings"])
-            bad |= np.array([M[i]["photo_id"] in pid_ex or (M[i]["building_id"] and M[i]["building_id"] in exbld) for i in idx])
+            bad |= np.array([bool(M[i]["photo_id"] in pid_ex or (M[i]["building_id"] and M[i]["building_id"] in exbld)) for i in idx], dtype=bool)
             n_conf += int(bad.sum())
             keep = [(i, c) for (i, c), bd in zip(cand, bad) if not bd]
             negk = [x for x in keep if x[1] == 0]

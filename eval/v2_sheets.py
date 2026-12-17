@@ -3,6 +3,7 @@
   uv run v2_sheets.py gold            300-photo gold set (stratified, seed 0) -> data/v2/sheets/gold/
   uv run v2_sheets.py reader1|reader2 every photo, each reader its own shuffle -> data/v2/sheets/<reader>/
   uv run v2_sheets.py audit           300 random final labels (seed 0), single photos -> data/v2/sheets/audit/
+  uv run v2_sheets.py third           A+B class labels not held with high confidence by both readers -> data/v2/sheets/third/
   uv run v2_sheets.py adjudicate      photos the two readers disagree on -> data/v2/sheets/adjudicate/
 
 Each set writes key.csv (code,photo_id) beside the sheets; a code is <sheet>-<cell>, e.g. r1-0042-3.
@@ -124,6 +125,19 @@ if __name__ == "__main__":
         ids = sorted(set(kept) - gold)
         random.Random(0).shuffle(ids)
         write_singles("audit", "a", ids[:300], P)
+    elif what == "audit2":
+        # re-audit after the third reading: a fresh 300 from the refined key, none of them in the gold set or the first audit
+        kept = [r["photo_id"] for r in csv.DictReader(open("data/v2/labels.csv"))]
+        seen = {r["photo_id"] for r in csv.DictReader(open("data/v2/sheets/gold/key.csv"))}
+        seen |= {r["photo_id"] for r in csv.DictReader(open("data/v2/sheets/audit/key.csv"))}
+        ids = sorted(set(kept) - seen)
+        random.Random(1).shuffle(ids)
+        write_singles("audit2", "b", ids[:300], P)
+    elif what == "third":
+        # third blind reading (audit failed): A+B class labels where either reader was not highly confident
+        ids = sorted(r["photo_id"] for r in csv.DictReader(open("data/v2/third_ids.csv")))
+        random.Random("third").shuffle(ids)
+        write_singles("third", "t", ids, P)
     elif what == "adjudicate":
         ids = sorted(r["photo_id"] for r in csv.DictReader(open("data/v2/disagreements.csv")))
         random.Random("adj").shuffle(ids)
