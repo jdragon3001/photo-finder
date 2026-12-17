@@ -117,3 +117,24 @@ if __name__ == "__main__":
             pass
         write("data/v2/labels.csv", ["photo_id", "label", "source"], [(p, l, s) for p, (l, s) in kept.items()])
         print(len(kept), "labelled photos;", dict(Counter(l for l, _ in kept.values()).most_common()))
+    elif cmd == "audit":
+        # blind audit: the main agent's labels of 300 random final-key photos (sheets/audit) vs data/v2/labels.csv
+        import math
+        reads, bad = read_csvs(["data/v2/audit_raw.csv"], key("audit"))
+        final = {r["photo_id"]: (r["label"], r["source"]) for r in csv.DictReader(open("data/v2/labels.csv"))}
+        common = [p for p in reads if p in final]
+        wrong = [p for p in common if C(reads[p]) != C(final[p][0])]
+        n, k = len(common), len(wrong)
+        z, ph = 1.96, k / n
+        den = 1 + z * z / n
+        mid, half = (ph + z * z / (2 * n)) / den, z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / den
+        lo, hi = max(0.0, mid - half), mid + half
+        print(f"audit: {n} photos, {k} disagree on target-class-or-none = {ph:.3f}; Wilson 95% [{lo:.3f}, {hi:.3f}] "
+              f"(bar: upper end <= 0.05: {'PASS' if hi <= 0.05 else 'FAIL'}); exact-label agreement "
+              f"{sum(reads[p] == final[p][0] for p in common)}/{n}; {dict(bad)}")
+        print("  by key source:", dict(Counter(final[p][1] for p in wrong)))
+        print("  key class -> audit:", dict(Counter((C(final[p][0]), C(reads[p])) for p in wrong).most_common()))
+        cls = [p for p in common if C(final[p][0]) != "none"]
+        print(f"  precision of the key's class labels: {sum(C(reads[p]) == final[p][0] for p in cls)}/{len(cls)}")
+        write("data/v2/audit_disagreements.csv", ["photo_id", "key_label", "audit_label", "key_source"],
+              [(p, final[p][0], reads[p], final[p][1]) for p in wrong])
