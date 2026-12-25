@@ -113,7 +113,7 @@ def detail(cfg, split):
     return res
 
 
-def family(cfg, trials=50):
+def family(cfg, trials=10):
     model, _, method = cfg.partition(":")
     E, M = run.emb(model), run.manifest()
     lab = np.array([r["styles"] for r in M])
