@@ -44,3 +44,11 @@ Regions: each photo is 15 vectors (CLS, patch mean, 2x2 and 3x3 grid means of th
 Feedback, dev: the first method (Rocchio only, no diffusion) lifted ranks 21-40 0.839 -> 0.880 with a worst class -0.044; adding diffusion after feedback was worse (worst -0.069). Chosen: half the first ranking plus half a feedback score (Rocchio plus nearest-yes minus nearest-no), 0.839 -> 0.889, worst -0.028 with dinov2-b; with the new winner 0.856 -> 0.898, worst -0.009.
 
 New winner: **R-dinov2-b-448 : regdiff_0.5**.
+
+## Owner's choice, 2026-12-25: ship the 224-px model
+
+The owner chose dinov2-b at 224 px (prototype + diffusion) over the 448-px regional model, because held-out precision was
+almost the same (0.911 vs 0.912) and the 224-px scan is about 3x faster (34 s vs 110 s per 1,000 photos).
+The page keeps the new feedback method; it was measured on dev with this model (ranks 21-40: 0.839 -> 0.889).
+Its held-out feedback score with the 224-px model was not run, because the held-out classes had already had their two looks.
+results/v2/winner.txt now names the shipped model; winner_448.txt keeps the 448-px one. Their scores: heldout_try1/fine_try1 (224) and heldout/fine (448).

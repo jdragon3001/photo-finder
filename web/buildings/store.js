@@ -1,5 +1,5 @@
 // Everything the app remembers lives in this browser's IndexedDB; nothing is uploaded.
-const DB = 'find-buildings-2', VERSION = 1;   // -2: photos now hold 15 regional vectors, not one
+const DB = 'find-buildings-3', VERSION = 1;   // -3: back to one 768-d vector per photo (224 px), after -2 held 15
 const STORES = ['photos', 'scans', 'profiles', 'settings'];
 
 const open = new Promise((resolve, reject) => {

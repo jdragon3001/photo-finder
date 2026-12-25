@@ -57,10 +57,11 @@ LEGEND = ("Strict = two independent Opus readers both gave the photo this class 
 page = f"""<!doctype html><meta charset=utf-8><title>Building style finder results</title>
 <style>body{{font:14px system-ui;max-width:1200px;margin:2em auto;padding:0 1em}}table{{border-collapse:collapse;margin:1em 0}}td,th{{border:1px solid #ccc;padding:3px 7px;text-align:right}}td:first-child{{text-align:left}}.ok{{background:#d9f0d3}}.miss{{background:#fde0dd}}pre{{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}}.g{{display:flex;gap:8px;flex-wrap:wrap}}figure{{margin:0}}img{{width:380px}}small{{color:#666}}</style>
 <h1>Building style finder: results</h1>
-<p>Final model: <b>{model}</b>, method <b>{method}</b>. 4 example photos, 3,000-photo pool, 50 trials per style per shape. {LEGEND} Green cell = at least 0.90. Grids: blue = example photos, green = right, amber = lenient-only, red = wrong.</p>
+<p>Shipped model: <b>{model}</b>, method <b>{method}</b>. 4 example photos, 3,000-photo pool, 50 trials per style per shape. {LEGEND} Green cell = at least 0.90. Grids: blue = example photos, green = right, amber = lenient-only, red = wrong.</p>
 {opt('summary.md')}
-<h2>Held-out styles (C2)</h2>{table('heldout')}
-<h2>Fine classes (C3)</h2>{table('fine')}
+<h2>Held-out styles (C2)</h2>{table('heldout_try1' if run.V2 else 'heldout')}
+<h2>Fine classes (C3)</h2>{table('fine_try1' if run.V2 else 'fine')}
+{"<h2>The 448-px model the owner turned down (held-out, then fine)</h2>" + table('heldout') + table('fine') if run.V2 else ""}
 <h2>Feedback (C4)</h2>{pre(fb)}
 <h2>Label error rate</h2>{pre(labels)}
 <h2>Model choice</h2>{pre(sel)}
