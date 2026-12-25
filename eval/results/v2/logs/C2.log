@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 9328.95it/s]
+  dinov2-b 0/510
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 5 of 10**: art_deco, georgian, gothic, intl_modern, renaissance
+mean strict P@20 over 10 styles x 3 shapes: 0.9112; per-shape: {'A': 0.8816, 'B': 0.9143, 'C': 0.9377}
+FAIL
+exit 1

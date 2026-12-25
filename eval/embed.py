@@ -21,6 +21,7 @@ SPECS = {
     "dinov2-l": dict(kind="hf-dino", repo="facebook/dinov2-large", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "dinov2-b": dict(kind="hf-dino", repo="facebook/dinov2-base", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "siglip2-so400m": dict(kind="hf-siglip", repo="google/siglip2-so400m-patch14-384", size=384, mode="squash", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
+    "dinov2-b-448": dict(kind="hf-dino", repo="facebook/dinov2-base", size=448, mode="crop512", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "dinov2-l-reg": dict(kind="hf-dino", repo="facebook/dinov2-with-registers-large", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "mobileclip2-s0": dict(kind="openclip", arch="MobileCLIP2-S0", pretrained="dfndr2b", size=256, mode="crop", mean=(0, 0, 0), std=(1, 1, 1), licence="Apple research terms (comparison only)", shippable=False),
     "pe-core-l": dict(kind="openclip-hub", repo="hf-hub:timm/PE-Core-L-14-336", size=336, mode="crop", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
@@ -38,7 +39,7 @@ def preprocess(path, spec):
     if mode == "squash":
         im = im.resize((s, s), Image.BICUBIC)
     else:
-        short = 256 if mode == "crop256" else s
+        short = 256 if mode == "crop256" else 512 if mode == "crop512" else s
         w, h = im.size
         scale = short / min(w, h)
         nw, nh = max(short, round(w * scale)), max(short, round(h * scale))

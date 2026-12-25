@@ -1,0 +1,4 @@
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 2 of 5**: corinthian, ionic
+mean strict P@20 over 5 styles x 3 shapes: 0.7373; per-shape: {'A': 0.7358, 'B': 0.7368, 'C': 0.7392}
+FAIL
+exit 1

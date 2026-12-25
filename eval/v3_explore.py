@@ -23,7 +23,7 @@ def scores_for(method, Q, X):
         Q, X = run.normalize(Q - mu), run.normalize(X - mu)
         method = method[2:]
     if X.ndim == 3:  # regional descriptors (n, 15, d): 0 CLS, 1 mean, 2-5 2x2 grid, 6-14 3x3 grid
-        G = run.normalize(X[:, 0])
+        G = run.normalize(X[:, 0].astype(np.float32))
         base = G @ run.normalize(Q[:, 0].mean(0))
         if method == "glob":
             return base
@@ -35,6 +35,18 @@ def scores_for(method, Q, X):
         if method.startswith("regdiff"):
             return run.diffuse(G, sc)
         return sc
+    if method.startswith(("wh", "whdiff", "whb")):  # folder-whitened (LDA against the user's own folder; label-free)
+        tag = "whdiff" if method.startswith("whdiff") else "whb" if method.startswith("whb") else "wh"
+        lam = float(method[len(tag):])
+        mu = X.mean(0)
+        Cv = np.cov((X - mu).T)
+        Cv += lam * np.trace(Cv) / Cv.shape[0] * np.eye(Cv.shape[0])
+        w = np.linalg.solve(Cv, run.normalize(Q.mean(0)) - mu)
+        s = (X - mu) @ w
+        if tag == "whb":
+            p = X @ run.normalize(Q.mean(0))
+            s = (s - s.mean()) / (s.std() + 1e-9) + (p - p.mean()) / (p.std() + 1e-9)
+        return run.diffuse(X, s / (np.abs(s).max() + 1e-9)) if tag == "whdiff" else s
     if method.startswith("diff"):  # diff<k>_<top>_<power>
         k, top, power = map(int, method[4:].split("_"))
         return run.diffuse(X, X @ run.normalize(Q.mean(0)), top=top, k=k, power=power)
