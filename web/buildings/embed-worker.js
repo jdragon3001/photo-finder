@@ -1,13 +1,14 @@
 // Web Worker: turns photos into style fingerprints with DINOv2-base (Apache-2.0) on onnxruntime-web (WebGPU, WASM fallback).
-// The same preprocessing as eval/embed.py: shorter side to 256 (bicubic), centre crop 224, ImageNet mean and std.
+// The same preprocessing as eval/embed.py (spec dinov2-b-448): shorter side to 512 (bicubic), centre crop 448, ImageNet mean and std.
+// The model returns 15 L2-normalised regional vectors per photo (eval/export_regions.py).
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
 
 // During development the model is served from this folder. After the owner uploads it to Hugging Face this becomes a
 // URL pinned to one commit, like the face models in ../faces.js.
-const MODEL_URL = new URL('models/dinov2-b.w16.onnx', self.location.href).href;
-const MODEL_BYTES = 173_354_293;  // for the progress bar
-const CACHE = 'building-models-v1';
-const SIDE = 224, SHORT = 256, DIM = 768, BATCH = 8, THUMB = 192;
+const MODEL_URL = new URL('models/dinov2-b-448-reg.w16.onnx', self.location.href).href;
+const MODEL_BYTES = 173_368_515;  // for the progress bar
+const CACHE = 'building-models-v2';
+const SIDE = 448, SHORT = 512, DIM = 768, REG = 15, BATCH = 8, THUMB = 192;
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 
 let session;
@@ -107,14 +108,8 @@ async function infer(batch) {
   const x = new Float32Array(batch.length * 3 * SIDE * SIDE);
   batch.forEach((b, i) => x.set(b.data, i * 3 * SIDE * SIDE));
   const out = await session.run({ pixels: new ort.Tensor('float32', x, [batch.length, 3, SIDE, SIDE]) });
-  const e = out.embedding.data;
-  return batch.map((_, i) => {
-    const v = Float32Array.from(e.subarray(i * DIM, (i + 1) * DIM));
-    let n = 0; for (const a of v) n += a * a;
-    n = Math.sqrt(n) || 1;
-    for (let j = 0; j < DIM; j++) v[j] /= n;
-    return v;
-  });
+  const e = out.regions.data;
+  return batch.map((_, i) => Float32Array.from(e.subarray(i * DIM * REG, (i + 1) * DIM * REG)));
 }
 
 // Process a list of {id, file} in groups: decode the next group while the model runs on the current one, post each result.

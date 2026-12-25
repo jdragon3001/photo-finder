@@ -4,7 +4,7 @@ import { startServer } from './serve.mjs';
 import { launch, openPage } from './launch.mjs';
 
 const BAR = 60;
-const dir = 'data/folders/speed-1000';
+const dir = process.env.RES === 'results/v2' ? 'data/v2/folders/speed-1000' : 'data/folders/speed-1000';
 if (!fs.existsSync(dir)) { console.error('missing ' + dir + ' (run uv run materialise.py)'); process.exit(2); }
 const srv = await startServer();
 const base = `http://127.0.0.1:${srv.port}`;

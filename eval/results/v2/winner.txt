@@ -1,1 +1,1 @@
-dinov2-b:protodiff
+R-dinov2-b-448:regdiff_0.5

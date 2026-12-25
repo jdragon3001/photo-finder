@@ -1,5 +1,5 @@
 // Everything the app remembers lives in this browser's IndexedDB; nothing is uploaded.
-const DB = 'find-buildings', VERSION = 1;
+const DB = 'find-buildings-2', VERSION = 1;   // -2: photos now hold 15 regional vectors, not one
 const STORES = ['photos', 'scans', 'profiles', 'settings'];
 
 const open = new Promise((resolve, reject) => {

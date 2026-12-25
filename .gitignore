@@ -15,6 +15,7 @@ eval/data/thumbs/
 eval/data/coco/
 eval/data/folders/
 eval/data/ext/
+eval/data/v2/folders/
 eval/data/raw/
 eval/cache/
 eval/.venv/

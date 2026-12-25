@@ -6,9 +6,9 @@ import path from 'node:path';
 // @ts-ignore
 import { startServer } from './serve.mjs';
 
-const ref = JSON.parse(fs.readFileSync('results/parity_ref.json', 'utf8'));
+const ref = JSON.parse(fs.readFileSync((process.env.RES || 'results') + '/parity_ref.json', 'utf8'));
 const entry = (shape: string, _trial: number) => ref.c6[shape];  // the first held-out shape-A trial whose harness top 20 has 18+ right (see refs.py)
-const FILM = 'results/film';
+const FILM = (process.env.RES || 'results') + '/film';
 
 test('building style finder, end to end', async () => {
   fs.mkdirSync(FILM, { recursive: true });

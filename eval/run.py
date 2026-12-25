@@ -39,6 +39,12 @@ def manifest():
 
 
 def emb(model):
+    if model.startswith("R-"):  # regional descriptors (n, 15, d) from v3_regions.py: CLS, patch mean, 2x2 and 3x3 grid means
+        if model not in _E:
+            z = np.load(f"cache/regions_{model[2:]}.npz")
+            pos = {k: i for i, k in enumerate(z["ids"].tolist())}
+            _E[model] = z["reg"][[pos[r["rid"]] for r in manifest()]].astype(np.float32)
+        return _E[model]
     if model not in _E:
         M = manifest()
         base, _, proj = model.partition("+")
@@ -77,7 +83,16 @@ def diffuse(X, s0, top=500, k=20, power=8, alpha=0.9, iters=10):
 
 
 def scores_for(method, Q, X):
-    """Q: (n_examples, d) example embeddings, X: (n_pool, d). Higher is better."""
+    """Q: (n_examples, d) example embeddings, X: (n_pool, d). Higher is better.
+    Regional (3-d) inputs: regdiff_<w>: (1-w) x CLS prototype + w x region chamfer (each example region's best match among the
+    photo's regions, averaged), then diffusion over the CLS graph. Chosen on dev classes (results/v2/model-selection.md)."""
+    if X.ndim == 3:
+        G = normalize(X[:, 0])
+        base = G @ normalize(Q[:, 0].mean(0))
+        w = float(method.split("_")[1])
+        qr = Q[:, 2:].reshape(-1, Q.shape[-1])
+        S = np.einsum("qd,nrd->nqr", qr, X[:, 1:]).max(2).mean(1)
+        return diffuse(G, (1 - w) * base + w * S)
     if method == "proto":
         return X @ normalize(Q.mean(0))
     if method == "protodiff":  # prototype ranking, then smooth scores over the 500 best photos' neighbour graph (diffusion re-ranking)
@@ -100,15 +115,34 @@ def rank_to_order(s):
     return np.argsort(-s, kind="stable")
 
 
+def zscore(s):
+    m = s > -1e8
+    o = np.full_like(s, -1e9, dtype=np.float64)
+    o[m] = (s[m] - s[m].mean()) / (s[m].std() + 1e-9)
+    return o
+
+
 def feedback_scores(method, Q, X, marked_idx, marked_right, beta):
-    """After the user marks the top 20: yes marks join the examples, no marks push similar photos down (Rocchio on the prototype)."""
+    """After the user marks the top 20: half the first ranking (examples only), half a feedback score: the prototype with yes
+    marks added and no marks pushed away (Rocchio), plus half of (nearest yes photo minus nearest no photo). Chosen on dev
+    classes (eval/v3 feedback probe): ranks 21-40 rose 0.839 -> 0.889 with no class dropping more than 0.028."""
+    base = scores_for(method, Q, X)
+    if X.ndim == 3:  # feedback works on the CLS vectors
+        X, Q = normalize(X[:, 0]), normalize(Q[:, 0])
     yes = X[marked_idx[marked_right]]
     no = X[marked_idx[~marked_right]]
     P = np.concatenate([Q, yes]) if len(yes) else Q
     q = normalize(P.mean(0))
     if len(no):
         q = normalize(q - beta * normalize(no.mean(0)))
-    return X @ q
+    fb = X @ q
+    if len(yes):
+        fb = fb + 0.5 * (X @ yes.T).max(1)
+    if len(no):
+        fb = fb - 0.5 * (X @ no.T).max(1)
+    zf = zscore(fb)
+    zb = np.where(base > -1e8, zscore(base), zf.min() - 1)
+    return 0.5 * zf + 0.5 * zb
 
 
 def evaluate(split, model, method, feedback=False, beta=0.5, files=None):

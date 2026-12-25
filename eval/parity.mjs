@@ -6,7 +6,7 @@ import path from 'node:path';
 import { startServer } from './serve.mjs';
 import { launch, openPage } from './launch.mjs';
 
-const ref = JSON.parse(fs.readFileSync('results/parity_ref.json', 'utf8'));
+const ref = JSON.parse(fs.readFileSync((process.env.RES || 'results') + '/parity_ref.json', 'utf8'));
 const srv = await startServer();
 const base = `http://127.0.0.1:${srv.port}`;
 const browser = await launch();

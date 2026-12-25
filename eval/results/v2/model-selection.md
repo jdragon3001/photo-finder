@@ -23,3 +23,24 @@ A linear map trained with a contrastive loss on other classes (3-fold by class, 
 Winner by the plan's rule (highest dev mean; within 0.01 the smaller model wins): **dinov2-b, prototype + diffusion** (0.900, 173 MB fp16) over dinov2-l (0.906, about 600 MB) and the two-model ensembles (0.908-0.911, two models in the browser). It is the model the page already ships, so C5, C6 and C8 carry over and are re-run.
 
 Where the misses are (dinov2-l, dev, top 20): most wrong results are photos the readers labelled `unclear` or `other`, and 45-67% of the wrong results in the weaker classes are other photos of a target building (too far, cropped, or a plain side). Stalinist misses are mostly porticoes labelled `temple_front` by the precedence rule. So a lenient, building-level number (a photo of a building that has photos of the target class counts right, interiors and non-buildings never do) is reported beside the strict one: dev 0.951 for dinov2-l, 0.942 for dinov2-b. Strict still decides pass.
+
+## Second choice, after the first held-out score (plan step 10: improve on development only, re-score once more)
+
+Scored on the final dev splits (eval/v3_explore.py), the same 15 dev classes:
+
+| model : method | strict mean | A | B | C |
+|---|---|---|---|---|
+| dinov2-b : prototype + diffusion (first choice) | 0.904 | 0.864 | 0.910 | 0.939 |
+| dinov2-b 224, regions w 0.5 + diffusion | 0.908 | 0.873 | 0.913 | 0.938 |
+| dinov2-b 448, CLS only + diffusion | 0.909 | 0.868 | 0.914 | 0.946 |
+| **dinov2-b 448, regions w 0.5 + diffusion** | **0.916** | 0.877 | 0.923 | 0.950 |
+| dinov2-b 448, regions w 0.7 + diffusion | 0.916 | 0.877 | 0.922 | 0.947 |
+| dinov2-b folder-whitened (LDA against the folder), best of 5 | 0.807 | 0.747 | 0.812 | 0.863 |
+
+Close-up examples (centre 50% of each example, dev, every 5th trial): 224 regions 0.909 vs prototype 0.900.
+
+Regions: each photo is 15 vectors (CLS, patch mean, 2x2 and 3x3 grid means of the patch tokens). Score = 0.5 x CLS prototype + 0.5 x the average, over every example region, of its best match among the photo's regions; then diffusion on the CLS graph. Same weights (173 MB), 4x the pixels per photo.
+
+Feedback, dev: the first method (Rocchio only, no diffusion) lifted ranks 21-40 0.839 -> 0.880 with a worst class -0.044; adding diffusion after feedback was worse (worst -0.069). Chosen: half the first ranking plus half a feedback score (Rocchio plus nearest-yes minus nearest-no), 0.839 -> 0.889, worst -0.028 with dinov2-b; with the new winner 0.856 -> 0.898, worst -0.009.
+
+New winner: **R-dinov2-b-448 : regdiff_0.5**.

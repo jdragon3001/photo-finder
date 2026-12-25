@@ -21,6 +21,7 @@ from PIL import Image
 sys.argv.append("--v2")
 import embed  # noqa: E402
 import run  # noqa: E402
+import v3_explore  # noqa: E402,F401  (patches run.emb and run.scores_for: R- regional models, extra methods)
 from common import load_trials  # noqa: E402
 
 FAMILIES = {
@@ -41,9 +42,15 @@ def l2(x):
 
 class Embedder:
     def __init__(self, model):
+        self.regions = model.startswith("R-")
+        if self.regions:
+            model = model[2:]
+            from transformers import AutoModel
+            self.hf = AutoModel.from_pretrained(embed.SPECS[model]["repo"]).eval().to(embed.DEV)
+            self.nreg = getattr(self.hf.config, "num_register_tokens", 0)
         base, _, proj = model.partition("+")
         self.spec = embed.SPECS[base]
-        self.fn = embed.load_model(base)
+        self.fn = None if self.regions else embed.load_model(base)
         self.proj = np.load(f"results/v2/{proj}.npz") if proj else None
 
     @torch.no_grad()
@@ -54,7 +61,15 @@ class Embedder:
             for im in images[i:i + 32]:
                 p = "/private/tmp/claude-501/s/652431305237/scratchpad/_x.jpg"
                 xs.append(self._prep(im))
-            e = self.fn(torch.stack(xs).to(embed.DEV)).float()
+            x = torch.stack(xs).to(embed.DEV)
+            if self.regions:
+                import v3_regions
+                h = self.hf(pixel_values=x).last_hidden_state
+                cls, tok = h[:, 0], h[:, 1 + self.nreg:]
+                v = torch.stack([cls, tok.mean(1)] + v3_regions.regions(tok, 2) + v3_regions.regions(tok, 3), 1).float()
+                out.append(torch.nn.functional.normalize(v, dim=-1).cpu().numpy())
+                continue
+            e = self.fn(x).float()
             out.append(torch.nn.functional.normalize(e, dim=-1).cpu().numpy())
         E = np.concatenate(out)
         if self.proj is not None:

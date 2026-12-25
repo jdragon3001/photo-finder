@@ -4,7 +4,9 @@ const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
 const canPickFolders = 'showDirectoryPicker' in window;
 const BETA = 0.5, PAGE = 20, CHUNK = 64;   // the tested ranking: see eval/run.py
-const DIM = 768;
+const DIM = 768, REG = 15, ROW = DIM * REG;   // each photo: 15 regional vectors (0 whole-photo CLS, 1 patch mean, 2-5 2x2 grid, 6-14 3x3 grid)
+const W_REG = 0.5;                            // weight of the region match, chosen on dev classes (eval/results/v2/model-selection.md)
+const cls = e => e.subarray(0, DIM);
 
 // ---------- the embedding worker ----------
 const worker = new Worker('embed-worker.js', { type: 'module' });
@@ -61,10 +63,10 @@ function mean(list) { const o = new Float32Array(DIM); for (const v of list) for
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
 function queryVector() {
-  const pos = [...examples.map(e => e.emb), ...[...marks.yes.values()].map(m => m.emb)];
+  const pos = [...examples.map(e => cls(e.emb)), ...[...marks.yes.values()].map(m => cls(m.emb))];
   let q = normalize(mean(pos));
   if (marks.no.size) {
-    const no = normalize(mean([...marks.no.values()].map(m => m.emb)));
+    const no = normalize(mean([...marks.no.values()].map(m => cls(m.emb))));
     q = normalize(q.map((x, i) => x - BETA * no[i]));
   }
   return q;
@@ -98,19 +100,38 @@ function rank() {
   order = [];
   if (!scan || !examples.length) return;
   const q = queryVector();
-  const exEmbs = examples.map(e => e.emb);
+  const exEmbs = examples.map(e => cls(e.emb));
+  const qRegs = examples.flatMap(e => Array.from({ length: REG - 2 }, (_, r) => e.emb.subarray((r + 2) * DIM, (r + 3) * DIM)));
   const idx = [], rows = [];
   for (let i = 0; i < scan.keys.length; i++) {
     const key = scan.keys[i];
     if (marks.no.has(key)) continue;                                  // marked "no": leaves the results
-    const row = scan.embs.subarray(i * DIM, (i + 1) * DIM);
+    const row = scan.embs.subarray(i * ROW, i * ROW + DIM);
     if (exEmbs.some(e => dot(e, row) >= 0.995)) continue;              // an example photo itself is never a result
     idx.push(i); rows.push(row);
   }
-  let s = Float32Array.from(rows, r => dot(r, q));
-  if (!marks.yes.size && !marks.no.size) {                            // first ranking: prototype + diffusion; after marking: Rocchio only (what eval/run.py measured)
-    const d = diffuse(rows, s);
-    s = Float32Array.from(s, (v, j) => d[j] > -1e8 ? d[j] + 10 : v);   // diffused candidates first, the rest by plain score
+  // First ranking: examples' prototype + diffusion. After marking (mirrors feedback_scores in eval/run.py): half that ranking,
+  // half a feedback score (prototype with yes added and no pushed away, plus half of nearest-yes minus nearest-no), each z-scored.
+  // (1 - W_REG) x prototype + W_REG x region match: each example region's best match among the photo's regions 1-14, averaged
+  const p0 = normalize(mean(exEmbs));
+  const s0 = Float32Array.from(idx, (i, j) => {
+    const base = scan.embs.subarray(i * ROW + DIM, (i + 1) * ROW);
+    let m = 0;
+    for (const q of qRegs) { let best = -2; for (let r = 0; r < REG - 1; r++) { const v = dot(q, base.subarray(r * DIM, (r + 1) * DIM)); if (v > best) best = v; } m += best; }
+    return (1 - W_REG) * dot(rows[j], p0) + W_REG * m / qRegs.length;
+  });
+  const d = diffuse(rows, s0);
+  let s = Float32Array.from(s0, (v, j) => d[j] > -1e8 ? d[j] + 10 : v);   // diffused candidates first, the rest by plain score
+  if (marks.yes.size || marks.no.size) {
+    const yes = [...marks.yes.values()].map(m => cls(m.emb)), no = [...marks.no.values()].map(m => cls(m.emb));
+    const fb = Float32Array.from(rows, r => dot(r, q)
+      + (yes.length ? 0.5 * Math.max(...yes.map(y => dot(r, y))) : 0)
+      - (no.length ? 0.5 * Math.max(...no.map(n => dot(r, n))) : 0));
+    const z = (arr, ok) => { const v = arr.filter((_, j) => ok(j)); const m = v.reduce((a, b) => a + b, 0) / v.length;
+      const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) + 1e-9; return Float32Array.from(arr, x => (x - m) / sd); };
+    const zf = z(fb, () => true), zb = z(d, j => d[j] > -1e8);
+    const floor = Math.min(...zf) - 1;
+    s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
 }
@@ -157,7 +178,7 @@ function renderResults(reset) {
 function refresh(reset = true) { rank(); renderResults(reset); }
 
 function mark(key, i, kind) {
-  const emb = scan.embs.slice(i * DIM, (i + 1) * DIM);
+  const emb = scan.embs.slice(i * ROW, (i + 1) * ROW);
   const other = kind === 'yes' ? 'no' : 'yes';
   marks[other].delete(key);
   if (marks[kind].has(key)) marks[kind].delete(key); else marks[kind].set(key, { emb });
@@ -266,10 +287,10 @@ async function scanFiles(name, items) {
 async function useScan(id) {
   const rec = await store.get('scans', id);
   if (!rec) { scan = null; refresh(true); return; }
-  const embs = new Float32Array(rec.keys.length * DIM), meta = [];
+  const embs = new Float32Array(rec.keys.length * ROW), meta = [];
   for (let i = 0; i < rec.keys.length; i++) {
     const p = await store.get('photos', rec.keys[i]);
-    embs.set(p.emb, i * DIM); meta.push({ path: p.path, size: p.size, thumb: p.thumb });
+    embs.set(p.emb, i * ROW); meta.push({ path: p.path, size: p.size, thumb: p.thumb });
   }
   scan = { id, name: rec.name, keys: rec.keys, embs, meta };
   $('scanInfo').textContent = `${rec.name} · ${rec.count.toLocaleString()} photos scanned`;
