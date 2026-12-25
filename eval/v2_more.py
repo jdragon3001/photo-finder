@@ -101,16 +101,19 @@ if __name__ == "__main__":
         print({k: len(v) for k, v in out.items()})
     elif cmd == "pick":
         rnd = sys.argv[2]
-        want = {a.split("=")[0]: int(a.split("=")[1]) for a in sys.argv[3:]}
+        # cls=n[:wd]  (":wd" = Wikidata candidates first, for classes where round 1 measured a better clear-photo share there)
+        want = {a.split("=")[0]: a.split("=")[1] for a in sys.argv[3:]}
         com = json.load(open("data/v2/commons_sources.json"))
         wd = json.load(open("data/v2/raw_sources.json"))
         taken = set(json.load(open("data/v2/candidates.json")))
         for f in sorted(Path("data/v2").glob("more_*.json")):
             taken |= set(json.load(open(f)))
         new = {}
-        for cls, n in want.items():
+        for cls, spec in want.items():
+            n, wd_first = int(spec.split(":")[0]), spec.endswith(":wd")
             got = 0
-            for src, pool in (("commons", com.get(cls, {})), ("wikidata", wd.get(cls, {}))):
+            order = (("commons", com.get(cls, {})), ("wikidata", wd.get(cls, {})))
+            for src, pool in (order[::-1] if wd_first else order):
                 ids = sorted(q for q in pool if q not in taken)
                 random.Random(f"more-{rnd}-{cls}-{src}").shuffle(ids)
                 for q in ids[: n - got]:
@@ -120,6 +123,27 @@ if __name__ == "__main__":
                     got += 1
             print(cls, got, "new buildings", flush=True)
         json.dump(new, open(f"data/v2/more_{rnd}.json", "w"), indent=0)
+    elif cmd == "extra":
+        # more photos of buildings already holding a clear class label but fewer than 5 such photos (the pool takes up to 5 per
+        # building): listed up to 16 photos per building in all -> data/v2/more_<round>x.json, then `photos <round>x`
+        rnd = sys.argv[2]
+        from collections import defaultdict
+        from v2_labels import C
+        rows = list(csv.DictReader(open("data/v2/photos.csv")))
+        bld = {r["photo_id"]: r["building_id"] for r in rows}
+        have = defaultdict(int)
+        for r in rows:
+            have[r["building_id"]] += 1
+        T = defaultdict(lambda: defaultdict(int))
+        for r in csv.DictReader(open("data/v2/labels.csv")):
+            if C(r["label"]) != "none":
+                T[bld[r["photo_id"]]][r["label"]] += 1
+        cats = json.load(open("data/v2/candidates.json"))
+        for f in sorted(Path("data/v2").glob("more_*.json")):
+            cats.update(json.load(open(f)))
+        new = {b: {**cats[b], "extra": 16 - have[b]} for b, t in T.items() if b in cats and max(t.values()) < 5 and have[b] < 16}
+        json.dump(new, open(f"data/v2/more_{rnd}x.json", "w"), indent=0)
+        print(len(new), "buildings get more photos")
     elif cmd == "photos":
         rnd = sys.argv[2]
         new = json.load(open(f"data/v2/more_{rnd}.json"))
@@ -134,7 +158,7 @@ if __name__ == "__main__":
                 return q, []
             fs = [f for f in fs if not any(w in f["title"].lower() for w in ("interior", "plan", "map", "drawing", "postcard", "logo", ".svg"))]
             random.Random(f"v2more-{q}").shuffle(fs)
-            return q, fs[:PER]
+            return q, fs[:16 if "extra" in v else PER]  # already-present photos are skipped below, so an extra building gains up to 16 - overlap
 
         with ThreadPoolExecutor(6) as ex:
             listed = list(ex.map(lst, new.items()))
