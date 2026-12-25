@@ -1,0 +1,11 @@
+art_deco             close-up A 0.88 B 0.89 C 0.91   full photos A 0.85 B 0.86 C 0.89
+georgian             close-up A 0.84 B 0.92 C 0.93   full photos A 0.79 B 0.90 C 0.89
+gothic               close-up A 0.84 B 0.94 C 0.95   full photos A 0.84 B 0.95 C 0.95
+intl_modern          close-up A 0.56 B 0.58 C 0.63   full photos A 0.55 B 0.55 C 0.64
+japanese             close-up A 1.00 B 1.00 C 1.00   full photos A 1.00 B 1.00 C 1.00
+moorish              close-up A 0.97 B 0.97 C 1.00   full photos A 0.94 B 0.95 C 0.99
+ottoman_mosque       close-up A 1.00 B 0.99 C 1.00   full photos A 1.00 B 1.00 C 1.00
+persian_islamic      close-up A 0.99 B 1.00 C 0.99   full photos A 0.99 B 1.00 C 0.99
+renaissance          close-up A 0.86 B 0.93 C 0.96   full photos A 0.86 B 0.93 C 0.96
+tudor_timber         close-up A 0.99 B 0.99 C 1.00   full photos A 0.97 B 0.98 C 1.00
+MEAN close-up 0.918  full 0.909

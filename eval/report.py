@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 import run
 from common import *
 
-R = Path("results"); G = R / "grids"; G.mkdir(exist_ok=True)
+R = Path(run.RES); G = R / "grids"; G.mkdir(exist_ok=True)
 model, method = (R / "winner.txt").read_text().strip().split(":")
 M = run.manifest(); E = run.emb(model)
 C = {"right": "#1a9850", "wrong": "#d73027", "lenient": "#f4a300", "interior": "#d73027", "everyday": "#d73027"}
@@ -37,7 +37,7 @@ def table(name):
 
 def grids(split):
     out = []
-    for f in sorted(glob.glob(f"data/splits/{split}/*.json.gz")):
+    for f in sorted(glob.glob(f"{run.DATA}/splits/{split}/*.json.gz")):
         o = load_trials(f)
         if o.get("thin"): continue
         t = o["trials"][0]
@@ -50,21 +50,26 @@ labels = (R / "labels.md").read_text()
 sel = (R / "model-selection.md").read_text()
 def pre(x): return "<pre>" + html.escape(x) + "</pre>"
 logs = sorted((R / "logs").glob("C*.log"))
+def opt(name, cut=6000): return pre((R / name).read_text()[:cut]) if (R / name).exists() else ""
+extras = "".join(f"<h4>{l.stem}</h4>" + pre(l.read_text()) for l in sorted((R / "logs").glob("extra_*.log")))
+LEGEND = ("Strict = two independent Opus readers both gave the photo this class with high confidence (or two agreed and a third confirmed); photos they disputed are in no pool. Lenient also counts other outside photos of a building that has photos of the class."
+          if run.V2 else "Strict = the target style is among the building's Wikidata styles; lenient also counts Wikidata parent and child styles.")
 page = f"""<!doctype html><meta charset=utf-8><title>Building style finder results</title>
 <style>body{{font:14px system-ui;max-width:1200px;margin:2em auto;padding:0 1em}}table{{border-collapse:collapse;margin:1em 0}}td,th{{border:1px solid #ccc;padding:3px 7px;text-align:right}}td:first-child{{text-align:left}}.ok{{background:#d9f0d3}}.miss{{background:#fde0dd}}pre{{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}}.g{{display:flex;gap:8px;flex-wrap:wrap}}figure{{margin:0}}img{{width:380px}}small{{color:#666}}</style>
 <h1>Building style finder: results</h1>
-<p>Final model: <b>{model}</b>, method <b>{method}</b>. 4 example photos, 3,000-photo pool, 50 trials per style per shape. Strict = the target style is among the building's Wikidata styles; lenient also counts Wikidata parent and child styles. Green cell = at least 0.90. Grids: blue = example photos, green = right, amber = lenient-only, red = wrong.</p>
+<p>Final model: <b>{model}</b>, method <b>{method}</b>. 4 example photos, 3,000-photo pool, 50 trials per style per shape. {LEGEND} Green cell = at least 0.90. Grids: blue = example photos, green = right, amber = lenient-only, red = wrong.</p>
+{opt('summary.md')}
 <h2>Held-out styles (C2)</h2>{table('heldout')}
 <h2>Fine classes (C3)</h2>{table('fine')}
 <h2>Feedback (C4)</h2>{pre(fb)}
 <h2>Label error rate</h2>{pre(labels)}
 <h2>Model choice</h2>{pre(sel)}
-<h2>More examples, and an upper-bound probe</h2>{pre((R/'more-examples.md').read_text())}{pre((R/'oracle-probe.md').read_text())}
-<h2>First attempt (dinov2-s, prototype)</h2>{pre((R/'heldout_attempt1.md').read_text()[:3000])}
+<h2>Stress tests (reported only, never used to choose)</h2><p>detail = close-up crops as examples; family = one search for a union of related classes; monumai = examples from a separate public dataset (MonuMAI, Spain) against our pool.</p>{extras}
+<h2>Earlier tries</h2>{opt('heldout_try1.md', 2500)}{opt('fine_try1.md', 2500)}{opt('more-examples.md')}{opt('oracle-probe.md')}{opt('heldout_attempt1.md', 3000)}
 <h2>Browser run (C6 film and pictures)</h2><video src="film/c6-film.webm" controls width=640></video><p><img src="film/after-search.png" width=500> <img src="film/after-feedback.png" width=500></p>
 <h2>Held-out grids</h2>{grids('heldout')}
 <h2>Fine-class grids</h2>{grids('fine')}
 <h2>Check logs</h2>{''.join(f'<h4>{l.name}</h4>' + pre(l.read_text()[-2500:]) for l in logs)}
 """
 (R / "index.html").write_text(page)
-print("wrote results/index.html")
+print("wrote", R / "index.html")

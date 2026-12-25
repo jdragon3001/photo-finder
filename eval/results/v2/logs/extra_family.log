@@ -1,0 +1,7 @@
+classical_columns  doric+ionic+corinthian+temple_front           P@20 1.000  (pool 37096, right 3.4%)
+islamic_domes      ottoman_mosque+persian_islamic+mughal+moorish P@20 1.000  (pool 37110, right 2.7%)
+east_asian_roofs   east_asian+japanese                           P@20 1.000  (pool 37103, right 1.7%)
+medieval_church    gothic+romanesque                             P@20 0.940  (pool 37095, right 2.4%)
+domed_church       byzantine_orthodox+armenian                   P@20 1.000  (pool 37115, right 2.0%)
+ornate_european    baroque+beaux_arts+renaissance                P@20 0.805  (pool 37095, right 2.9%)
+modern_plain       intl_modern+brutalist                         P@20 0.785  (pool 37112, right 1.6%)
