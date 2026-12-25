@@ -23,6 +23,9 @@ SPECS = {
     "siglip2-so400m": dict(kind="hf-siglip", repo="google/siglip2-so400m-patch14-384", size=384, mode="squash", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
     "dinov2-l-reg": dict(kind="hf-dino", repo="facebook/dinov2-with-registers-large", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Apache-2.0", shippable=True),
     "mobileclip2-s0": dict(kind="openclip", arch="MobileCLIP2-S0", pretrained="dfndr2b", size=256, mode="crop", mean=(0, 0, 0), std=(1, 1, 1), licence="Apple research terms (comparison only)", shippable=False),
+    "pe-core-l": dict(kind="openclip-hub", repo="hf-hub:timm/PE-Core-L-14-336", size=336, mode="crop", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
+    "radio-l": dict(kind="radio", repo="nvidia/C-RADIOv3-L", size=448, mode="crop", mean=(0, 0, 0), std=(1, 1, 1), licence="NVIDIA Open Model License", shippable=True),
+    "siglip2-g": dict(kind="hf-siglip", repo="google/siglip2-giant-opt-patch16-384", size=384, mode="squash", mean=(0.5,) * 3, std=(0.5,) * 3, licence="Apache-2.0", shippable=True),
     "dinov3-s": dict(kind="hf-dino", repo="facebook/dinov3-vits16-pretrain-lvd1689m", size=224, mode="crop256", mean=IN_MEAN, std=IN_STD, licence="Meta DINOv3 licence (comparison only)", shippable=False),
 }
 
@@ -58,6 +61,15 @@ def load_model(name):
             m, _, _ = open_clip.create_model_and_transforms(spec["arch"], pretrained=spec["pretrained"])
         m = m.eval().to(DEV)
         return lambda x: m.encode_image(x)
+    if k == "openclip-hub":
+        import open_clip
+        m, _, _ = open_clip.create_model_and_transforms(spec["repo"])
+        m = m.eval().to(DEV)
+        return lambda x: m.encode_image(x)
+    if k == "radio":
+        from transformers import AutoModel
+        m = AutoModel.from_pretrained(spec["repo"], trust_remote_code=True).eval().to(DEV)
+        return lambda x: m(x)[0]
     if k == "hf-siglip":
         from transformers import AutoModel
         m = AutoModel.from_pretrained(spec["repo"]).eval().to(DEV)

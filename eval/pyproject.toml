@@ -24,6 +24,7 @@ dependencies = [
   "sentencepiece",
   "protobuf",
   "tqdm",
+  "einops>=0.8.2",
 ]
 [tool.uv]
 package = false
