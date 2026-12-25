@@ -176,8 +176,11 @@ def build():
             others = [x for x in keep if x[1] != 0]
             final = others + negk[: POOL_SIZE - len(others)]
             rng.shuffle(final)
-            # label codes: 1 right (visual label is T), 0 wrong building photo, 3 interior, 4 everyday
-            labels = [1 if LBL[i] == T else (3 if LBL[i] == "interior" else (4 if c == 4 else 0)) for i, c in final]
+            # label codes: 1 right (visual label is T), 2 lenient only (an exterior photo of a building that has T-labelled
+            # photos, whose own label is not T: same building, style not readable in this photo), 0 wrong building photo,
+            # 3 interior, 4 everyday. Strict counts only 1; the lenient number (1 or 2) is reported beside it, never gates.
+            labels = [1 if LBL[i] == T else (3 if LBL[i] == "interior" else (4 if c == 4 else
+                      (2 if M[i]["building_id"] and tphotos(M[i]["building_id"], T) and LBL[i] != "notbuilding" else 0))) for i, c in final]
             trials.append({"k": k, "pool": [i for i, _ in final], "labels": labels, "A": A, "B": Bx, "C": C})
         info["near_duplicate_pool_photos_removed"] = n_conf
         info["same_country_negative_photos_available"] = len(same)
