@@ -35,7 +35,7 @@ ROOTS = {
     "brutalist": ["Brutalist architecture"], "postmodern": ["Postmodern architecture"], "georgian": ["Georgian architecture", "Federal architecture"],
     "spanish_mission": ["Spanish Colonial Revival architecture", "Mission Revival Style architecture", "Mission Revival architecture in the United States"],
     "moorish": ["Moorish Revival architecture", "Neo-Mudéjar architecture"],
-    "doric": ["Ancient Greek temples"], "ionic": ["Ionic temples"], "corinthian": ["Corinthian temples", "Ancient Roman temples"],
+    "doric": ["Ancient Greek temples"], "ionic": ["Ionic temples", "Ionic order", "Ionic columns", "Ancient Greek temples in Turkey", "Ancient Greek temples in Greece", "Ancient Roman temples in Italy"], "corinthian": ["Corinthian temples", "Ancient Roman temples"],
     "roman_arch": ["Triumphal arches", "Ancient Roman aqueducts", "Ancient Roman amphitheatres"],
     "temple_front": ["Greek Revival architecture", "Porticos"],
 }

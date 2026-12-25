@@ -1,0 +1,101 @@
+photo_id,label,confidence,why
+u-00301,tudor_timber,high,exposed dark timber frame jettied upper floor steep gable
+u-00302,byzantine_orthodox,medium,onion domes on drums with Orthodox crosses old photo
+u-00303,persian_islamic,medium,brick iwan portal pointed arcades courtyard caravanserai
+u-00304,doric,high,fluted baseless columns cushion capitals triglyph frieze ruin
+u-00305,spanish_mission,medium,stucco bell tower red tile roof round arched entry
+u-00306,romanesque,medium,rounded apse thick stone walls round arched portal bell gable
+u-00307,moorish,medium,crenellated walls striped dome arches with red voussoirs
+u-00308,brutalist,high,board-marked raw concrete towers massive blocky forms
+u-00309,art_deco,medium,brick tower vertical piers geometric patterned panels
+u-00310,roman_arch,medium,freestanding triumphal arch attic engaged pilasters revival
+u-00311,unclear,medium,brick church mixing gothic window renaissance portal romanesque campanile
+u-00312,persian_islamic,high,tiled iwan pointed arch geometric glazed tile dome
+u-00313,japanese,medium,wooden shrine shimenawa rope shide vermilion fence lanterns
+u-00314,east_asian,high,red pavilion upturned eaves green glazed tiles painted brackets
+u-00315,notbuilding,high,single carved stone slab with vine relief
+u-00316,unclear,high,distant ruined fort walls and gate no single building
+u-00317,persian_islamic,medium,brick iwan portal with vaulted pattern pointed niches at night
+u-00318,unclear,high,ruin of foundation blocks only no capital or arch
+u-00319,gothic,medium,brick church pointed tracery window rose window pointed tower openings
+u-00320,temple_front,high,pediment on free-standing corinthian columns intact building
+u-00321,byzantine_orthodox,high,onion domes on drums Orthodox crosses tented roofs church
+u-00322,second_empire,high,mansard roof with dormers iron cresting bracketed cornice
+u-00323,interior,high,inside brick vaulted corridor pointed arches
+u-00324,art_deco,medium,geometric metal door grilles stylised reliefs smooth stone facade
+u-00325,corinthian,high,fluted columns acanthus capitals ancient temple ruin
+u-00326,unclear,medium,modern brick church round arches pared down mixed romanesque and deco
+u-00327,queen_anne,high,corner turret wraparound porch turned posts patterned gables
+u-00328,intl_modern,high,glass curtain wall slab tower flat roof no ornament
+u-00329,notbuilding,high,historical marker plaque with text
+u-00330,art_nouveau,medium,secession facade floral ornament curved iron balconies asymmetric dome
+u-00331,romanesque,high,blind arcading lombard bands round windows deep recessed portal
+u-00332,east_asian,high,multi-tiered red pagoda upturned eaves painted brackets
+u-00333,unclear,medium,palace behind town square houses window surrounds not legible
+u-00334,beaux_arts,medium,grand stone corner building cartouches balustrade ornate dormers
+u-00335,baroque,high,curved bay rich rococo sculpture cartouche on roofline
+u-00336,baroque,high,rococo cartouche scrolled portal frame stacked pilasters
+u-00337,tudor_timber,medium,exposed red timber frame with white infill thatched roof
+u-00338,brutalist,high,raw ribbed concrete massive tower heavy cantilever
+u-00339,temple_front,medium,pediment on free-standing corinthian columns theatre building
+u-00340,unclear,high,cropped upward view of plain facade corner only
+u-00341,unclear,medium,partial facade with worker statue in niche style not judgeable
+u-00342,art_deco,high,streamline curved corner vertical fins horizontal bands cinema
+u-00343,spanish_mission,medium,white stucco round arched portal clock tower station
+u-00344,unclear,medium,stripped classical colonnade half hidden by trees no pediment
+u-00345,hindu_temple,high,south indian gopuram tower covered in painted figures
+u-00346,brutalist,medium,raw weathered concrete facade deep set modular windows
+u-00347,unclear,medium,night view of arcaded classical pavilion and colonnade
+u-00348,romanesque,medium,stone bell towers round arches mullioned bifora colonnettes
+u-00349,unclear,medium,brick victorian house gables partly hidden turret behind trees
+u-00350,unclear,high,distant silhouetted ruin on hill in landscape
+u-00351,renaissance,medium,arcaded loggias round arches on columns carved panels courtyard stair
+u-00352,japanese,high,unpainted wooden shrine deep roof shimenawa veranda in forest
+u-00353,persian_islamic,high,blue glazed tile iwan muqarnas vault tiled minarets
+u-00354,corinthian,high,fluted columns acanthus capitals ancient temple entablature
+u-00355,postmodern,medium,curved facade pastel colour bands oversized coloured window frames
+u-00356,art_nouveau,medium,flowing curved window surrounds oval fanlight floral relief whiplash ironwork
+u-00357,gothic,high,large pointed tracery windows buttresses pointed arches church
+u-00358,interior,high,chandelier hanging inside a room
+u-00359,interior,high,inside hall ceiling with columns and lamps
+u-00360,brutalist,medium,raw concrete piers massive blocky forms brick towers plaza
+u-00361,ottoman_mosque,high,central dome cascading domes pencil-thin pointed minarets
+u-00362,gothic,high,pinnacled tower pointed lancet windows stone church
+u-00363,unclear,medium,plain white village church tower with mural little style
+u-00364,temple_front,high,pediment on free-standing columns soviet emblem in tympanum
+u-00365,art_nouveau,high,iris plant relief whiplash curves organic doorway surround
+u-00366,mughal,medium,red sandstone and marble jali screen cusped pointed arch carved bands
+u-00367,armenian,high,conical dome on cylindrical drum tuff stone blind arcade church
+u-00368,roman_arch,medium,amphitheatre wall with tier of round stone arches
+u-00369,unclear,high,column shafts without capitals arch only small in distance
+u-00370,japanese,high,wooden temple gate grey tile roof onigawara hall behind
+u-00371,georgian,high,symmetrical brick block multi-pane sash windows dormers end chimneys
+u-00372,unclear,high,only a plain brick gable wall and door
+u-00373,brutalist,high,massive raw concrete slab on pilotis weathered fortress-like
+u-00374,byzantine_orthodox,medium,small stone church dome on drum with cross on cliff
+u-00375,queen_anne,high,corner tower wraparound porch turned posts patterned shingle gables
+u-00376,romanesque,medium,thick stone walls blind round arcading round arched gateway
+u-00377,brutalist,medium,concrete frame deck access slab block repeated modular bays
+u-00378,georgian,high,symmetrical brick block even sash windows pedimented doorcase cornice
+u-00379,unclear,high,street canyon of several towers no single dominant building
+u-00380,unclear,medium,distant ancient columns capitals too small to read order
+u-00381,unclear,medium,1920s brick hotel tower deep eave little defining ornament
+u-00382,baroque,high,twin domes with lanterns stacked pilasters balustrade statues
+u-00383,art_deco,medium,stepped parapet fluted pilaster strips geometric emblem stucco
+u-00384,east_asian,medium,swallowtail upturned roof ridges glazed tiles temple on hillside
+u-00385,beaux_arts,high,grand courthouse columns heavy sculpture balustrade dome rusticated base
+u-00386,persian_islamic,medium,brick iwan bays pointed four-centred arches patterned brickwork courtyard
+u-00387,east_asian,medium,pavilion upturned eaves glazed green tiles painted gilded brackets
+u-00388,queen_anne,medium,asymmetric house patterned shingle gable wraparound porch turned posts
+u-00389,unclear,medium,plain brick manor tower with spire behind bare trees
+u-00390,romanesque,high,rounded apses round arched windows arcaded crossing tower thick walls
+u-00391,roman_arch,medium,revival triumphal arch attic sculpture engaged columns flanking colonnades
+u-00392,unclear,high,ruin of wall blocks and fragments no capital or arch
+u-00393,renaissance,medium,flat palazzo facade horizontal storeys corniced window surrounds quoins
+u-00394,mughal,medium,bulbous domes with finials turret kiosks cusped arches mosque
+u-00395,notbuilding,high,engraving of temple interior not a photograph
+u-00396,armenian,medium,conical dome on cylindrical drum stone monastery churches dim light
+u-00397,romanesque,medium,brick church ruin round arches on piers and colonnettes small windows
+u-00398,romanesque,medium,rounded apses small round-arched windows thick plain walls tower
+u-00399,georgian,medium,symmetrical brick block multi-pane sash windows shutters cupola
+u-00400,gothic,high,pointed tracery windows pinnacled spire tower stone church

@@ -13,6 +13,51 @@ sys.argv.append("--v2")
 import run  # noqa: E402
 from common import load_trials  # noqa: E402
 
+_orig_scores, _orig_emb = run.scores_for, run.emb
+
+
+def scores_for(method, Q, X):
+    """c- prefix: centre on the folder's own mean first (label-free: the user's folder is known at search time)."""
+    if method.startswith("c-"):
+        mu = X.mean(0)
+        Q, X = run.normalize(Q - mu), run.normalize(X - mu)
+        method = method[2:]
+    if X.ndim == 3:  # regional descriptors (n, 15, d): 0 CLS, 1 mean, 2-5 2x2 grid, 6-14 3x3 grid
+        G = run.normalize(X[:, 0])
+        base = G @ run.normalize(Q[:, 0].mean(0))
+        if method == "glob":
+            return base
+        qr = Q[:, 2:].reshape(-1, Q.shape[-1]).astype(np.float32)   # every query region
+        xr = X[:, 1:].astype(np.float32)                             # every photo region (incl. whole-photo mean)
+        S = np.einsum("qd,nrd->nqr", qr, xr).max(2).mean(1)          # chamfer: each query region's best match in the photo
+        w = float(method.split("_")[1]) if "_" in method else 0.5
+        sc = (1 - w) * base + w * S
+        if method.startswith("regdiff"):
+            return run.diffuse(G, sc)
+        return sc
+    if method.startswith("diff"):  # diff<k>_<top>_<power>
+        k, top, power = map(int, method[4:].split("_"))
+        return run.diffuse(X, X @ run.normalize(Q.mean(0)), top=top, k=k, power=power)
+    return _orig_scores(method, Q, X)
+
+
+def emb(model):
+    if model.startswith("R-"):
+        if model not in run._E:
+            z = np.load(f"cache/regions_{model[2:]}.npz")
+            pos = {k: i for i, k in enumerate(z["ids"].tolist())}
+            M = run.manifest()
+            run._E[model] = z["reg"][[pos[r["rid"]] for r in M]]
+        return run._E[model]
+    """a&b: concatenation of each model's normalised embedding, renormalised (an ensemble)."""
+    if "&" in model:
+        if model not in run._E:
+            run._E[model] = run.normalize(np.concatenate([_orig_emb(m) for m in model.split("&")], 1))
+        return run._E[model]
+    return _orig_emb(model)
+
+
+run.scores_for, run.emb = scores_for, emb
 FILES = sorted(glob.glob("data/v2/splits/dev/*.json.gz"))
 IDX = json.load(open("data/v2/splits/index.json"))
 

@@ -1,0 +1,101 @@
+photo_id,label,confidence,why
+u-00001,unclear,medium,Indo-Islamic pointed arched pavilion but no domes or chhatris visible
+u-00002,unclear,high,ruined Roman theatre seating with no clear arcade or capitals
+u-00003,baroque,medium,village church with bulbous onion tower cap and curved forms
+u-00004,unclear,medium,plain brick church with round windows; modern stripped style ambiguous
+u-00005,unclear,high,construction site street view with several buildings
+u-00006,art_nouveau,medium,undulating organic roof and whiplash iron balcony on tower
+u-00007,romanesque,high,octagonal crossing tower with round arcading and small round windows
+u-00008,intl_modern,medium,flat glass curtain wall boxes with steel grid
+u-00009,stalinist,medium,massive symmetrical Soviet block with coat of arms reliefs
+u-00010,baroque,medium,curved scrolled gable and bulbous tower cap on town hall
+u-00011,japanese,high,unpainted wooden hall deep grey tile roof stone lanterns
+u-00012,armenian,high,conical dome on polygonal drum dark tuff stone church
+u-00013,unclear,medium,medieval fortified stone facade crenels; class ambiguous
+u-00014,gothic,high,Brick Gothic stepped gables pointed windows pinnacles spire
+u-00015,baroque,high,twin lantern domes curved apse facade balustrades statues
+u-00016,roman_arch,medium,ancient Roman brick ruin with tiers of round arches on piers
+u-00017,japanese,medium,grey tile temple halls and vermilion multi-storey pagoda
+u-00018,persian_islamic,high,turquoise glazed tile panels pointed arch iwan with karbandi
+u-00019,notbuilding,high,sculpted relief figures in museum
+u-00020,persian_islamic,medium,pointed iwan recess karbandi plaster vaulting
+u-00021,unclear,medium,round rubble stone tower with slab roof; no diagnostic arches
+u-00022,art_deco,high,geometric square ornament vertical fluted piers smooth stucco auditorium
+u-00023,unclear,medium,plain wall with single round gate arch between street buildings
+u-00024,gothic,high,Collegiate Gothic pointed tracery windows buttresses crenellated towers
+u-00025,art_nouveau,high,Secession facade covered in flowing floral majolica tile ornament
+u-00026,renaissance,high,round-arched loggia on columns over flat storey with pilasters cornice
+u-00027,renaissance,high,arcaded loggia on columns calm flat facade projecting cornice
+u-00028,other,medium,small Himachal Hindu shrine; tower not carved shikhara or gopuram
+u-00029,stalinist,medium,tiered tower with spire and pinnacles above skyline
+u-00030,art_nouveau,low,Jugendstil sculpted face pier flowing hair lines; detail only
+u-00031,renaissance,high,cortile with round arches on columns frescoed storeys loggia
+u-00032,brutalist,high,raw board-marked concrete massive angled fins fortress-like hall
+u-00033,armenian,high,conical dome on polygonal drum compact cross plan tall narrow windows
+u-00034,romanesque,medium,square stone tower round-arched openings corbel table pyramidal roof
+u-00035,queen_anne,high,Victorian house with turret wraparound spindle porch gables
+u-00036,tudor_timber,high,exposed dark timber frame white infill steep tiled roof
+u-00037,art_deco,high,stepped stone tower stylised sculpture rounded piers geometric detail
+u-00038,interior,high,inside Gothic church wall with vault ribs and monument
+u-00039,roman_arch,high,revival triumphal arch single round arch Corinthian pilasters attic
+u-00040,brutalist,medium,massive curved rough aggregate concrete bands sculptural forms
+u-00041,japanese,high,wooden temple hall deep curved grey tile roof veranda
+u-00042,postmodern,high,glass tower with twin spires and arched decorative top
+u-00043,stalinist,high,massive curved block giant columns heavy dark stone base
+u-00044,other,medium,plain rubble stone church facade with oculus and bell tower
+u-00045,brutalist,high,raw concrete stacked housing slab deep balconies service tower
+u-00046,japanese,medium,temple hall with curved green roof and karahafu gable in garden
+u-00047,temple_front,high,fluted columns carrying triangular pediment on intact church
+u-00048,mughal,high,red sandstone inlay chhatri corner minarets pointed arch gateway
+u-00049,persian_islamic,high,tiled iwan with muqarnas vault calligraphic frieze
+u-00050,armenian,high,conical dome on polygonal drum dark basalt cross plan blind arcades
+u-00051,other,medium,plain red brick industrial hall with stepped gable
+u-00052,art_nouveau,high,floral relief panels curved window surrounds female mask whiplash iron
+u-00053,unclear,medium,brick house steep gables tall chimneys but no timbering visible
+u-00054,art_deco,medium,stepped setback tower with strong vertical piers smooth stucco
+u-00055,armenian,high,conical dome on cylindrical drum grey tuff blocks carved portal
+u-00056,unclear,medium,cropped brick lodge beside lane; timbering barely visible
+u-00057,art_deco,high,Streamline rounded corner horizontal bands relief panel vertical fin
+u-00058,roman_arch,high,revival triumphal arch single round arch reliefs attic
+u-00059,baroque,high,Rococo stucco ornament curved window pediments richly decorated facade
+u-00060,armenian,high,conical domes on drums tuff stone monastery bell tower
+u-00061,east_asian,high,strongly upturned painted ridge ends glazed tile eaves on temple roof
+u-00062,japanese,high,wooden hall with curved grey tile hipped roof veranda stone lanterns
+u-00063,art_nouveau,high,organic sculpted ornament curved balconies arched windows asymmetric bay
+u-00064,ionic,high,ancient fluted columns with volute scroll capitals on bases
+u-00065,mughal,medium,Indo-Islamic bulbous dome finials minarets pointed arches old photo
+u-00066,second_empire,high,stone house with dominant mansard roof dormer bracketed cornice
+u-00067,postmodern,medium,granite tower with curved blue glass strip and shaped top
+u-00068,corinthian,high,ancient Roman temple with acanthus capitals pediment
+u-00069,queen_anne,high,Victorian house corner turrets multiple gables porch bay windows
+u-00070,second_empire,high,mansard roof with dormers iron cresting bracketed eaves
+u-00071,corinthian,high,ancient columns with acanthus leaf capitals in ruins
+u-00072,brutalist,medium,raw exposed concrete with form-tie holes blocky towers teak panels
+u-00073,notbuilding,high,carved stone relief fragment in museum
+u-00074,unclear,medium,cropped ornate facade detail with Corinthian pilaster capital and archivolt
+u-00075,unclear,high,aerial city view of many buildings and canals
+u-00076,unclear,high,aerial view of damaged stadium roof and surroundings
+u-00077,other,high,Kerala temple with sloping metal roofs and flagstaff no tower
+u-00078,doric,high,ancient fluted columns with cushion capitals square abaci no base
+u-00079,corinthian,high,ancient round temple with fluted columns acanthus capitals
+u-00080,art_deco,high,geometric stepped fins concentric arches vertical sign tower cinema
+u-00081,unclear,high,white gabled building mostly hidden behind trees
+u-00082,second_empire,medium,slate mansard roof with ornate dormers bracketed cornice apartment block
+u-00083,spanish_mission,high,white stucco red barrel tile roofs round arched window turret
+u-00084,hindu_temple,high,stepped gopuram densely covered in painted figures
+u-00085,romanesque,high,round-arched window with carved capitals and billet moulding
+u-00086,unclear,medium,arcaded mosque portico with painted domes; no minaret or exterior dome
+u-00087,renaissance,high,rusticated ground floor pedimented windows pilasters strong cornice palazzo
+u-00088,postmodern,high,oversized arch coloured bands decorative clustered columns
+u-00089,renaissance,medium,palazzo revival pedimented windows rusticated base heavy cornice
+u-00090,ionic,high,ancient temple columns with volute capitals and inscribed architrave
+u-00091,east_asian,medium,Chinese-style pavilion with strongly upturned eave corners across pond
+u-00092,unclear,high,only a wooden door in plain plastered wall
+u-00093,moorish,high,crenellated parapet tiled arch surrounds arched portals small dome
+u-00094,roman_arch,medium,revival triumphal arch round arch flanked by columns at night
+u-00095,intl_modern,medium,flat-topped vertical ribbed slab tower over plaza no ornament
+u-00096,other,medium,plain dilapidated brick utility building with tin roof
+u-00097,unclear,high,dark night view of cropped building with shop sign
+u-00098,postmodern,medium,unusual triangular cut-out top on tiled block tower
+u-00099,renaissance,medium,palazzo revival pedimented windows rusticated base heavy cornice
+u-00100,japanese,high,stone torii stone lanterns shrine halls with curved tile roofs
