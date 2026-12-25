@@ -35,3 +35,5 @@ eval/data/v2/sheets/*/*.jpg
 eval/data/v2/listing.json
 eval/data/v2/raw_sources.json
 eval/data/v2/photos.log
+eval/data/v2/street/*.jpg
+eval/data/v2/street/pool/

@@ -1,0 +1,25 @@
+n,model,count,found,boxes,block,part,false,extra_ok,note
+0,mmgdino-t@0.2,4,3,3,0,0,0,0,yellow left house missed
+1,mmgdino-t@0.2,3,2,2,0,0,0,0,box 2 holds cream townhouse with narrow infill; infill not separate
+2,mmgdino-t@0.2,5,3,4,1,0,0,0,box 2 straddles grey-white+cream; pink missed
+3,mmgdino-t@0.2,2,0,1,1,0,0,0,single box over both colonials
+4,mmgdino-t@0.2,2,1,2,1,0,0,0,box 1 whole frame incl. glass tower
+5,mmgdino-t@0.2,3,1,2,1,0,0,0,box 1 whole frame over all rowhouses
+18,mmgdino-t@0.2,4,1,2,0,0,0,0,only corbelled rowhouses boxed
+19,mmgdino-t@0.2,2,0,2,2,0,0,0,both boxes span porch and no-porch rows
+20,mmgdino-t@0.2,1,1,2,0,0,0,0,both boxes on terrace
+21,mmgdino-t@0.2,6,4,5,0,0,0,1,white balcony and spire buildings missed; box 4 far houses
+22,mmgdino-t@0.2,3,3,7,0,2,0,2,boxes 5 and 7 cut hall and block mid-way; boxes 4 and 6 far Nyhavn
+23,mmgdino-t@0.2,1,1,2,0,0,0,0,both boxes on terrace
+30,mmgdino-t@0.2,1,0,2,0,2,0,0,two small boxes on colonnade
+31,mmgdino-t@0.2,2,1,2,0,0,0,0,corner house never boxed alone
+32,mmgdino-t@0.2,1,1,3,0,0,0,1,box 3 small far building
+33,mmgdino-t@0.2,4,3,4,0,1,0,0,box 4 upper part of end house; brick house behind missed
+34,mmgdino-t@0.2,2,2,5,0,2,0,1,boxes 4 and 5 partial slices; box 2 far end
+35,mmgdino-t@0.2,8,3,5,2,0,0,0,box 1 spans white-grey+cream; box 4 spans black-white+red slate gable
+42,mmgdino-t@0.2,5,1,5,2,0,0,1,box 1 spans cream+red; box 3 spans far houses+orange
+43,mmgdino-t@0.2,3,1,2,1,0,0,0,box 1 spans tall+dormer colonials
+44,mmgdino-t@0.2,3,0,9,1,1,0,7,cyan box spans red+blue-grey+yellow; top box upper red only
+45,mmgdino-t@0.2,6,4,7,1,0,0,2,box 8 spans green+yellow; blue-grey left missed
+46,mmgdino-t@0.2,1,1,8,0,0,0,0,all boxes on terrace houses
+47,mmgdino-t@0.2,3,3,9,1,0,0,4,box 5 straddles pale house+red-brick gable

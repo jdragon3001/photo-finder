@@ -1,0 +1,65 @@
+n,model,count,found,boxes,block,part,false,extra_ok,note
+0,sam3@0.5,4,4,6,0,0,0,2,all 4 Victorians boxed; 2 edge slivers
+1,sam3@0.5,3,2,3,0,0,0,1,recessed infill house has no own box
+2,sam3@0.5,5,4,5,0,0,0,1,cream tall Georgian unboxed
+3,sam3@0.5,2,0,4,1,0,0,3,box 1 spans both colonials
+4,sam3@0.5,2,1,2,0,0,0,1,brick terrace unboxed
+5,sam3@0.5,3,3,3,0,0,0,0,all found
+6,sam3@0.5,3,3,4,0,1,0,0,box 4 is a doorway strip of left house
+7,sam3@0.5,2,0,4,0,1,0,3,neither house boxed; box 2 cuts teal house
+8,sam3@0.5,2,2,2,0,0,0,0,clean
+9,sam3@0.5,1,1,1,0,0,0,0,clean
+10,sam3@0.5,2,2,3,0,0,0,1,clean
+11,sam3@0.5,6,6,10,0,1,0,3,box 8 is a doorway
+12,sam3@0.5,4,0,4,0,2,0,2,main brick buildings unboxed; boxes 2+3 cut left edge
+13,sam3@0.5,5,5,5,0,0,0,0,clean
+14,sam3@0.5,4,2,4,1,1,0,0,box 3 spans tiled + yellow buildings up street
+15,sam3@0.5,3,3,5,0,0,0,2,clean
+16,sam3@0.5,4,4,6,0,1,0,1,box 6 slice of 1669 house
+17,sam3@0.5,3,3,4,0,0,0,1,clean
+18,sam3@0.5,4,1,2,1,0,0,0,box 1 spans whole block
+19,sam3@0.5,2,0,1,1,0,0,0,one box over both terraces
+20,sam3@0.5,1,1,1,0,0,0,0,clean
+21,sam3@0.5,6,4,7,1,0,0,2,box 4 spans spire bldg + yellow house; white balcony bldg missed
+22,sam3@0.5,3,3,5,0,0,0,2,clean
+23,sam3@0.5,1,1,4,0,0,0,3,clean
+24,sam3@0.5,2,2,4,0,1,0,1,box 4 half of lower terrace
+25,sam3@0.5,2,2,4,0,0,0,1,clean
+26,sam3@0.5,2,2,3,0,0,0,1,clean
+27,sam3@0.5,1,1,1,0,0,0,0,clean
+28,sam3@0.5,1,1,5,0,0,0,4,4 tiny far boxes
+29,sam3@0.5,6,5,9,1,0,0,3,box 5 spans ornate + grey Gothic guildhouses
+30,sam3@0.5,1,1,3,0,0,0,2,clean
+31,sam3@0.5,2,2,2,0,0,0,0,clean
+32,sam3@0.5,1,1,3,0,0,0,2,clean
+33,sam3@0.5,4,4,6,0,0,0,0,terrace split into single houses
+34,sam3@0.5,2,2,4,0,0,1,1,box 3 mostly trees
+35,sam3@0.5,8,8,10,0,0,0,2,clean
+36,sam3@0.5,7,7,8,0,0,0,1,clean
+37,sam3@0.5,3,1,2,1,0,0,0,box 1 spans all three
+38,sam3@0.5,5,2,6,1,1,0,2,box 2 spans left two buildings
+39,sam3@0.5,10,10,13,0,0,0,3,clean
+40,sam3@0.5,4,0,1,1,0,0,0,one box over whole row
+41,sam3@0.5,3,2,4,0,0,0,2,pastel terrace missed
+42,sam3@0.5,5,1,5,2,0,0,2,box 1 cream+red; box 3 orange+blue
+43,sam3@0.5,3,3,4,0,1,0,0,box 1 left sliver
+44,sam3@0.5,3,3,11,0,0,0,7,clean
+45,sam3@0.5,6,2,8,4,0,0,2,boxes 2 3 5 6 each span two houses
+46,sam3@0.5,1,1,5,0,0,0,0,single houses of terrace
+47,sam3@0.5,3,3,9,0,0,0,6,clean
+48,sam3@0.5,11,10,18,2,0,0,6,box 15 spans two guildhouses; right cut missed
+49,sam3@0.5,4,4,16,0,0,0,12,clean
+50,sam3@0.5,7,7,15,0,4,0,3,boxes 9 11 13 15 slices
+51,sam3@0.5,4,4,16,0,0,0,12,clean
+52,sam3@0.5,7,5,10,1,0,0,4,box 6 spans two white houses
+53,sam3@0.5,5,1,10,2,1,0,6,boxes 1 and 3 each span two brick houses
+54,sam3@0.5,8,8,14,1,1,0,4,box 14 fish market + neighbour
+55,sam3@0.5,6,6,20,0,0,0,11,aerial; clean
+56,sam3@0.5,7,7,14,1,1,0,5,box 7 snowy roofs + pink house
+57,sam3@0.5,9,9,12,0,0,0,2,clean
+58,sam3@0.5,1,1,3,0,0,0,2,clean
+59,sam3@0.5,4,4,19,0,0,2,12,boxes 16 17 on the guitarist
+60,sam3@0.5,5,5,9,0,1,0,3,box 6 sliver
+61,sam3@0.5,10,10,20,0,0,0,10,skyline; judged loosely
+62,sam3@0.5,8,5,12,0,1,0,5,foreground institutional + round beige missed
+63,sam3@0.5,8,7,24,0,0,0,15,"far aerial; boxes small, judged loosely"

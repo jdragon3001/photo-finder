@@ -1,0 +1,25 @@
+n,model,count,found,boxes,block,part,false,extra_ok,note
+0,llmdet-t@0.15,4,4,4,0,0,0,0,one clean box per Victorian
+1,llmdet-t@0.15,3,2,2,0,0,0,0,box 2 holds cream townhouse with narrow infill; infill not separate
+2,llmdet-t@0.15,5,2,3,1,0,0,0,box 2 spans grey-white+cream Georgians; white right house missed
+3,llmdet-t@0.15,2,0,2,2,0,0,0,box 1 spans both colonials; box 2 straddles the party wall
+4,llmdet-t@0.15,2,1,3,0,0,0,0,three boxes on terrace houses; glass tower missed
+5,llmdet-t@0.15,3,2,2,0,0,0,0,right cut brick house missed
+18,llmdet-t@0.15,4,2,3,1,0,0,0,box 1 spans corbelled+taller rowhouses
+19,llmdet-t@0.15,2,2,4,2,0,0,0,boxes 3 and 1 straddle porch/no-porch rows
+20,llmdet-t@0.15,1,1,3,0,0,0,0,all boxes on terrace houses
+21,llmdet-t@0.15,6,5,7,1,0,0,1,box 6 spans cream+white balcony building; box 7 far houses
+22,llmdet-t@0.15,3,3,6,0,2,0,1,boxes 5 and 6 cut long block mid-way; box 4 far Nyhavn
+23,llmdet-t@0.15,1,1,2,0,0,0,0,both boxes on almshouse terrace
+30,llmdet-t@0.15,1,0,2,0,2,0,0,both boxes on central colonnade only
+31,llmdet-t@0.15,2,1,2,0,0,0,0,corner house never boxed alone
+32,llmdet-t@0.15,1,1,2,0,0,0,0,both boxes on terrace
+33,llmdet-t@0.15,4,3,3,0,0,0,0,brick house behind right missed
+34,llmdet-t@0.15,2,2,8,0,1,0,2,box 6 upper slice; boxes 4 and 5 far street buildings
+35,llmdet-t@0.15,8,4,6,2,0,0,0,box 1 spans white-grey+cream; box 2 spans black-white+red slate gable
+42,llmdet-t@0.15,5,1,9,6,0,0,0,boxes 5/1 span cream+red; 9 orange+blue; 3/6/8 span several houses
+43,llmdet-t@0.15,3,1,5,2,0,0,0,boxes 2 and 5 span tall+dormer colonials
+44,llmdet-t@0.15,3,1,10,2,1,0,6,box 1 red+blue-grey; box 3 yellow+far houses; box 4 top of red
+45,llmdet-t@0.15,6,1,5,3,0,0,1,box 1 spans blue-grey+brown+cream; boxes 3/2 span several houses
+46,llmdet-t@0.15,1,1,11,0,0,0,0,all 11 boxes on terrace houses
+47,llmdet-t@0.15,3,3,10,1,1,0,5,box 5 straddles pale house+red-brick gable; box 10 lower white facade

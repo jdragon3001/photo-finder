@@ -1,0 +1,25 @@
+n,model,count,found,boxes,block,part,false,extra_ok,note
+0,omdet-t@0.15,4,4,5,0,1,0,0,box 4 top half of grey house
+1,omdet-t@0.15,3,2,3,0,1,0,0,box 3 single window
+2,omdet-t@0.15,5,0,2,0,2,0,0,two tiny boxes on pub ground floor
+3,omdet-t@0.15,2,1,4,0,1,2,0,boxes 3 and 4 cellar hatch and steps; box 2 lower half
+4,omdet-t@0.15,2,1,4,0,1,0,0,box 1 thin left slice; tower missed
+5,omdet-t@0.15,3,2,3,0,1,0,0,box 2 lower part of right house; brown stucco missed
+18,omdet-t@0.15,4,2,2,0,0,0,0,lower terrace and taller row missed
+19,omdet-t@0.15,2,1,3,1,0,1,0,box 1 truck; box 2 spans both rows
+20,omdet-t@0.15,1,1,2,0,0,1,0,box 1 mostly retaining wall and fence
+21,omdet-t@0.15,6,0,7,1,2,4,0,box 1 spans yellow+red; dome slices; ground clutter boxes
+22,omdet-t@0.15,3,1,5,0,0,4,0,boxes 2-5 on quay and boats
+23,omdet-t@0.15,1,1,2,0,0,1,0,box 1 van
+30,omdet-t@0.15,1,1,3,0,1,1,0,box 2 steps; box 3 vehicles
+31,omdet-t@0.15,2,1,3,0,1,0,0,box 2 one corner-house window
+32,omdet-t@0.15,1,1,2,0,0,0,0,both boxes on terrace
+33,omdet-t@0.15,4,2,2,0,0,0,0,stucco terrace and brick house behind missed
+34,omdet-t@0.15,2,2,5,0,0,0,0,all boxes on the two blocks
+35,omdet-t@0.15,8,0,3,2,0,1,0,boxes 1 and 2 span several houses; box 3 umbrellas
+42,omdet-t@0.15,5,2,5,1,0,0,1,box 3 spans cream+red; box 4 far house
+43,omdet-t@0.15,3,0,4,3,1,0,0,boxes 1/2 span tall+dormer; box 4 dormer+terrace
+44,omdet-t@0.15,3,0,2,1,0,1,0,box 1 spans red+blue-grey+yellow; box 2 umbrellas
+45,omdet-t@0.15,6,1,3,1,0,1,0,box 1 spans green+yellow; box 2 umbrellas
+46,omdet-t@0.15,1,1,2,0,0,0,0,both boxes on terrace houses
+47,omdet-t@0.15,3,2,7,0,0,5,0,red-brick gable missed; boxes 3-7 bridge and quay clutter
