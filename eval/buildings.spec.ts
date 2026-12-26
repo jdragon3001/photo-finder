@@ -6,6 +6,7 @@ import path from 'node:path';
 // @ts-ignore
 import { startServer } from './serve.mjs';
 
+process.chdir(path.dirname(new URL(import.meta.url).pathname));   // every path below, and serve.mjs, is relative to eval/
 const ref = JSON.parse(fs.readFileSync((process.env.RES || 'results') + '/parity_ref.json', 'utf8'));
 const entry = (shape: string, _trial: number) => ref.c6[shape];  // the first held-out shape-A trial whose harness top 20 has 18+ right (see refs.py)
 const FILM = (process.env.RES || 'results') + '/film';
@@ -66,7 +67,7 @@ test('building style finder, end to end', async () => {
   };
   for (const n of yes) await clickMark(n, 'mark-yes');
   for (const n of no) await clickMark(n, 'mark-no');
-  await expect(page.locator('#markInfo')).toContainText('5 yes · 5 no');
+  await expect(page.locator('#markInfo')).toContainText('You marked 5 as yes and 5 as no.');
   const after = await topNames();
   const stillThere = no.filter(n => after.includes(n));
   console.log(`marked 5 yes and 5 no; "no" photos still in the top 20: ${stillThere.length}`);
@@ -115,8 +116,10 @@ test('building style finder, end to end', async () => {
   await page.screenshot({ path: `${FILM}/after-reload.png` });
 
   // ---- nothing leaves the machine ----
-  const allowed = [new URL(base).host, 'cdn.jsdelivr.net'];  // own files, the model (served from the page's own folder today), the onnxruntime-web code
-  const bad = requests.filter(r => !r.url.startsWith('blob:') && !r.url.startsWith('data:') && (!allowed.includes(new URL(r.url).host) || r.method !== 'GET' || r.post));
+  // own files, the onnxruntime-web code, and the models on Hugging Face (huggingface.co redirects each download to its *.hf.co CDN)
+  const allowed = [new URL(base).host, 'cdn.jsdelivr.net', 'huggingface.co'];
+  const okHost = h => allowed.includes(h) || h.endsWith('.hf.co');
+  const bad = requests.filter(r => !r.url.startsWith('blob:') && !r.url.startsWith('data:') && (!okHost(new URL(r.url).host) || r.method !== 'GET' || r.post));
   const hosts = [...new Set(requests.filter(r => !r.url.startsWith('blob:') && !r.url.startsWith('data:')).map(r => new URL(r.url).host))];
   console.log(`${requests.length} requests to hosts: ${hosts.join(', ')}; disallowed: ${bad.length}`);
   expect(bad).toEqual([]);
