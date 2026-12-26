@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
+const ROOT = process.env.WEBROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.onnx': 'application/octet-stream', '.json': 'application/json' };
 
 export function startServer(port = 0) {

@@ -20,14 +20,14 @@ console.log(`${todo.length} photos to detect (${done.size} already done)`);
 if (!todo.length) process.exit(0);
 const shards = Array.from({ length: pages }, (_, k) => todo.filter((_, i) => i % pages === k));
 const out = fs.createWriteStream(OUT, { flags: 'a' });
-let got = 0; const t0 = Date.now();
+let got = 0, last = Date.now(); const t0 = Date.now();
 const srv = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'), p = decodeURIComponent(u.pathname);
   if (p === '/list.json') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(shards[+u.searchParams.get('shard')]));
   if (p === '/result') {
     let body = ''; req.on('data', c => body += c); req.on('end', () => {
       for (const r of JSON.parse(body)) out.write(JSON.stringify(r) + '\n');
-      got += JSON.parse(body).length;
+      got += JSON.parse(body).length; last = Date.now();
       if (got % 200 < 8) console.log(`${got}/${todo.length} in ${((Date.now() - t0) / 1000).toFixed(0)} s (${((Date.now() - t0) / 1000 / got).toFixed(2)} s/photo)`);
       res.end('ok');
     }); return;
@@ -40,12 +40,15 @@ const srv = http.createServer((req, res) => {
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const browser = await launch();
 try {
-  await Promise.all(shards.map(async (_, k) => {
+  // watchdog: a page that sends nothing for 3 minutes has stalled (seen once on WebGPU): stop with exit code 3 so the queue restarts it
+  const stall = new Promise((_, rej) => { const t = setInterval(() => { if (Date.now() - last > 180000) { clearInterval(t); rej(new Error('stalled')); } }, 10000); });
+  await Promise.race([stall, Promise.all(shards.map(async (_, k) => {
     const page = await browser.newPage();
     page.on('console', m => { if (m.type() === 'error') console.log(`  [${k}]`, m.text().slice(0, 200)); });
     page.on('pageerror', e => console.log(`  [${k}] pageerror`, e.message));
     await page.goto(`http://127.0.0.1:${srv.address().port}/pool.html?shard=${k}`);
     await page.waitForFunction(() => window.__done, null, { timeout: 0, polling: 5000 });
-  }));
-} finally { await browser.close(); out.end(); srv.close(); }
+  }))]);
+} catch (e) { console.log('stopped:', e.message); process.exitCode = 3; } finally { await browser.close(); out.end(); srv.close(); }
+if (process.exitCode === 3) process.exit(3);
 console.log(`done: ${got} photos in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

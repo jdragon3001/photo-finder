@@ -323,7 +323,7 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     args = [a for a in sys.argv[2:] if a != "--v2"]
     opt = {}
-    for k in ("--every", "--part", "--mode"):
+    for k in ("--every", "--part", "--mode", "--out"):
         if k in args:
             i = args.index(k)
             opt[k] = args[i + 1]
@@ -356,6 +356,38 @@ if __name__ == "__main__":
                 need |= {p for p, w in zip(v["pool"], v["wide"]) if not w}
         open("cache/pb/list_widev2.txt", "w").write("\n".join(sorted(need)) + "\n")
         print(len(need), "v2 photos used by the wide trials")
+    elif cmd == "pass2ref":
+        # browser check of pass 2: a folder of n random v2-pool photos plus one wide photo of the style (dev part, 2+ buildings,
+        # both readers), 4 example photos of the style; the harness's crop vectors for every folder photo under the chosen rule
+        import os, random, shutil
+        n, st, method, folder = int(args[0]), args[1], args[2], args[3]
+        o = parse(method)
+        T = wide_trials(U, "dev")[st]
+        wide_right = [p for p, r, m in zip(T["pool"], T["right"], T["multi"]) if r and m]
+        bg = [l.strip() for l in open("cache/pb/list_random1000.txt") if l.strip()]
+        lab = {r["path"]: r["styles"] for r in U.M}
+        rng = random.Random(f"pass2-{st}")
+        f_ = scorer(U, o)
+        ex = T["trials"][0]["A"]
+        cand = []
+        for street in sorted(wide_right):   # the street photo: one that per-building matching lifts into the top 20 of this folder
+            pool = sorted(set(rng.sample([p for p in bg if lab.get(p) != st], n)) | {street})
+            s_t = scorer(U, parse("today"))(ex, pool); s_p = f_(ex, pool)
+            rt = int((s_t > s_t[pool.index(street)]).sum()) + 1; rp = int((s_p > s_p[pool.index(street)]).sum()) + 1
+            cand.append((rp <= 10 and rt > 20, -rt, street, pool, rt, rp))
+        cand.sort(reverse=True)
+        _, _, street, pool, rt, rp = cand[0]
+        print(f"street photo {street}: harness rank today {rt}, per building {rp} of {len(pool)}")
+        if os.path.exists(folder):
+            shutil.rmtree(folder)
+        os.makedirs(folder)
+        for p in pool:
+            os.link(p, os.path.join(folder, os.path.basename(p)))
+        crops = {}
+        for p in pool:
+            crops[os.path.basename(p)] = [U.cemb[i].round(5).tolist() for i in U.kept(p, o["thr"], o["area"], o["max"])]
+        json.dump({"folder": folder, "examples": ex, "street": os.path.basename(street), "n": len(pool), "harness_rank_today": rt,
+                   "harness_rank_pb": rp, "method": method, "crops": crops}, open(opt.get("--out", "results/v2/pass2_ref.json"), "w"))
     elif cmd == "jump":
         for name in args:
             print(name, json.dumps(eval_jump(U, name, "cache/pb/list_devcand60.txt", "cache/pb/list_random1000.txt", int(opt.get("--every", 5)))), flush=True)
