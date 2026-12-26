@@ -107,3 +107,12 @@ The labels are only an answer key, used for grading. The finder never sees them.
 - The column detail result on the test split.
 - Doric is still weak.
 - Thin slivers of neighbouring buildings at the frame edge sometimes win a match. A minimum-width rule for crops is next.
+
+## Post notes (owner's framing, 2026-12-26)
+
+- **Arc:** Photo Finder combined off-the-shelf parts. This project went roots-first: find a model, build an answer key, measure every choice, then tune the method.
+- **What "tuning" means here.** No model weights changed. The work was choosing the model, designing how its fingerprints are compared (prototype, diffusion, feedback, building crops, detail crops) and measuring each choice against the answer key. Trained add-ons were tried and rejected because they overfit.
+- **Three challenges and the answer to each:**
+  1. *No architecture expertise, so only a sniff test is possible.* Blind AI readers must agree, and four AI "historians" audited 400 photos (1.3% disagreement). Picture grids were checked by eye.
+  2. *No reputable expert-labelled photos.* The answer key was built from Wikidata buildings and Commons photos, labelled blind and audited.
+  3. *Token cost.* Haiku was tested for labelling and kept only as a cheap first-pass filter. Opus does the readings that need judgement. Fingerprints are cached, so re-scoring a method takes seconds instead of new AI calls. Heavy detection ran on a local RTX 3090.
