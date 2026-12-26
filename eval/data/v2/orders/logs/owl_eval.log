@@ -1,0 +1,6 @@
+- development (15): armenian, art_nouveau, baroque, beaux_arts, brutalist, byzantine_orthodox, east_asian, hindu_temple, mughal, postmodern, queen_anne, romanesque, second_empire, spanish_mission, stalinist
+- held-out (10): art_deco, georgian, gothic, intl_modern, japanese, moorish, ottoman_mosque, persian_islamic, renaissance, tudor_timber
+- fine (always held out, C3): doric, ionic, corinthian, roman_arch, temple_front
+patch_g8_w0.7_fp20_nd              ionic+corinthian 0.595 | dori-full=0.297  dori-close=0.148  ioni-full=0.406  ioni-close=0.625  cori-full=0.395  cori-close=0.953
+owl_0.5                            ionic+corinthian 0.610 | dori-full=0.311  dori-close=0.140  ioni-full=0.456  ioni-close=0.604  cori-full=0.439  cori-close=0.942
+owl_1.0                            ionic+corinthian 0.606 | dori-full=0.308  dori-close=0.138  ioni-full=0.474  ioni-close=0.576  cori-full=0.449  cori-close=0.924

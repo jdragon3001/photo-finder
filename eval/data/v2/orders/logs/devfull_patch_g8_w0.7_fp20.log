@@ -1,0 +1,4 @@
+- development (15): armenian, art_nouveau, baroque, beaux_arts, brutalist, byzantine_orthodox, east_asian, hindu_temple, mughal, postmodern, queen_anne, romanesque, second_empire, spanish_mission, stalinist
+- held-out (10): art_deco, georgian, gothic, intl_modern, japanese, moorish, ottoman_mosque, persian_islamic, renaissance, tudor_timber
+- fine (always held out, C3): doric, ionic, corinthian, roman_arch, temple_front
+patch_g8_w0.7_fp20                 dev mean 0.9179 | armenian=1.00 art_nouv=0.89 baroque=0.94 beaux_ar=0.85 brutalis=0.95 byzantin=0.94 east_asi=0.98 hindu_te=1.00 mughal=1.00 postmode=0.69 queen_an=0.92 romanesq=0.93 second_e=0.93 spanish_=0.93 stalinis=0.83

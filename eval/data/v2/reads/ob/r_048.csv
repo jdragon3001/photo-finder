@@ -1,0 +1,14 @@
+photo_id,label,confidence
+ob-04701,notbuilding,high
+ob-04702,interior,high
+ob-04703,unclear,medium
+ob-04704,unclear,medium
+ob-04705,unclear,medium
+ob-04706,other,medium
+ob-04707,corinthian,medium
+ob-04708,other,medium
+ob-04709,other,high
+ob-04710,notbuilding,high
+ob-04711,temple_front,high
+ob-04712,other,medium
+ob-04713,unclear,medium
