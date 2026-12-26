@@ -139,3 +139,22 @@ harness's buildings are found at all.
 - The street photo in the page test was picked by the harness as one per building lifts (rank 34 -> 9), so it shows the mechanism
   works in the page, not how often it happens; (a) gives that.
 
+
+## Models on Hugging Face and the two-scan display (2026-12-26)
+
+The page now loads both models from https://huggingface.co/hubber3001/find-buildings-models (public, free), pinned to commit
+c901c5400e9f640e480bc4c8292374b35ed57e93 (`MODELS` in web/buildings/prep.js). The files are byte-identical to the evaluated ones
+(dinov2-b.w16.onnx and the seven sam3/ files with Meta's SAM License). Every check below ran with web/buildings/models/ moved away, so
+nothing could load from disk.
+
+| check | bar | result | met |
+|---|---|---|---|
+| C5 parity | min cosine >= 0.995, top 20 >= 19/20 | 0.99659; 9 of 9 trials 19-20/20 | yes |
+| C6 end to end, filmed | its own bars | A 20/20 with harness, 18 right; after feedback 20/20; C 20/20; hosts: own, cdn.jsdelivr.net, huggingface.co, us.aws.cdn.hf.co; 0 disallowed | yes |
+| C8 pass 1 speed | <= 60 s / 1,000 | 56.7 s, re-timed 47.6 s (another browser was sharing the GPU; 34.1 s earlier the same day with local files) | yes |
+| pass2.mjs | street photo top 20 after pass 2; crop parity | rank 34 -> 9; 259/259 boxes found, lowest crop cosine 0.9899 | yes |
+| pass 2 speed | measure | 3.84 s per photo while another browser shared the GPU (1.62 s when not shared) | measured |
+
+The scan area shows each scan on its own row with a bar, photos done of the total and the time left, plus the one-time download for
+the detailed scan, and a "Why are there two scans?" popover. Screenshots: film/scans-1-quick.png, scans-2-download.png,
+scans-2-detailed.png, scans-3-how.png.

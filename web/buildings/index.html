@@ -55,6 +55,28 @@
   .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 6px; }
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
   .toast.show { opacity: 1; }
+  .scans { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 16px; }
+  .scanrow { padding: 12px 0; }
+  .scanrow + .scanrow { border-top: 1px solid var(--line); }
+  .scanhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .scanname { font-weight: 600; }
+  .scanname small { font-weight: 400; color: var(--mute); font-size: 13px; }
+  .scanstate { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .scanrow .bar { margin-top: 8px; }
+  .scanrow.done .bar div { background: var(--good); }
+  .scanrow.done .scanstate { color: var(--good); }
+  .scanrow.wait .scanname { color: var(--mute); }
+  .scanrow .note { margin-top: 6px; }
+  .howbtn { border: none; background: none; padding: 0; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .howbtn:hover { color: var(--ink); }
+  .how { max-width: 520px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.18); line-height: 1.55; }
+  .how::backdrop { background: rgba(0,0,0,.25); }
+  .how h3 { margin: 0 0 10px; font-size: 16px; }
+  .how p { margin: 0 0 10px; }
+  .how p.mute { color: var(--mute); font-size: 13px; }
+  .how button { float: right; margin: -6px -8px 0 8px; border: none; background: none; font-size: 18px; color: var(--mute); padding: 2px 8px; }
+  footer { color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; }
+  footer a { color: inherit; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -67,7 +89,7 @@
   <div class="banner" id="slowNote" hidden>This browser has no GPU access for web pages, so scanning will be slower. Chrome or Edge on a desktop is fastest.</div>
 
   <section id="s-examples">
-    <h2>1 · Example photos</h2>
+    <h2>Your example photos</h2>
     <div class="refs" id="refs" data-testid="examples">
       <label class="drop" id="drop" title="Add example photos">+<input type="file" id="refInput" accept="image/*" multiple hidden data-testid="example-input"></label>
     </div>
@@ -81,16 +103,27 @@
   </section>
 
   <section id="s-folder">
-    <h2>2 · Folder of photos</h2>
+    <h2>The folder to search</h2>
     <div class="row">
       <button class="primary" id="chooseFolder" data-testid="choose-folder">Choose folder</button>
       <input type="file" id="folderInput" webkitdirectory multiple hidden data-testid="folder-input">
       <select id="scanSelect" data-testid="scan-select"><option value="">Scanned folders…</option></select>
       <span class="note" id="scanInfo" data-testid="scan-info" style="margin:0"></span>
     </div>
-    <div class="bar" id="scanBarWrap" hidden><div id="scanBar"></div></div>
-    <p class="note" id="scanNote"></p>
-    <p class="note" id="pass2Note" data-testid="pass2-note"></p>
+    <div class="scans" id="scans" data-testid="scans" hidden>
+      <div class="scanrow" id="scan1" data-testid="scan1">
+        <div class="scanhead"><span class="scanname">Quick scan</span><span class="scanstate" id="scanNote" data-testid="scan1-state"></span></div>
+        <p class="note" style="margin:2px 0 0">Looks at each photo as a whole. You can search as soon as it finishes.</p>
+        <div class="bar"><div id="scanBar"></div></div>
+      </div>
+      <div class="scanrow wait" id="scan2" data-testid="scan2">
+        <div class="scanhead"><span class="scanname">Detailed scan</span><span class="scanstate" id="pass2Note" data-testid="pass2-note"></span></div>
+        <p class="note" style="margin:2px 0 0">Finds each building inside each photo and runs in the background after the quick scan.</p>
+        <div class="bar"><div id="p2Bar"></div></div>
+        <p class="note" id="p2Help" data-testid="scan2-help"></p>
+      </div>
+      <div class="scanrow" style="padding:8px 0 10px"><button class="howbtn" popovertarget="how" data-testid="how-open">Why are there two scans?</button></div>
+    </div>
   </section>
 
   <section id="s-results">
@@ -102,7 +135,16 @@
     <p class="empty" id="empty">Add example photos and pick a scanned folder to see matches.</p>
     <div class="row" style="justify-content:center;margin-top:16px"><button id="more" data-testid="load-more" hidden>Load more</button></div>
   </section>
+  <footer>The models are DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, converted to ONNX and hosted on <a href="https://huggingface.co/hubber3001/find-buildings-models" target="_blank" rel="noopener">Hugging Face</a>.</footer>
 </main>
+<div class="how" id="how" popover data-testid="how">
+  <button popovertarget="how" popovertargetaction="hide" title="Close">×</button>
+  <h3>Why there are two scans</h3>
+  <p>The <b>quick scan</b> looks at each photo as a whole. It takes about half a minute per 1,000 photos, and when it ends you can search straight away.</p>
+  <p>The <b>detailed scan</b> starts by itself when the quick scan ends. It finds every building inside each photo and compares them one at a time with your examples, so a street or skyline photo with one matching building can move up the list.</p>
+  <p>The detailed scan is much slower. It takes about half an hour per 1,000 photos on a fast computer, and the first time it downloads a 1.2 GB building finder, which this browser keeps for next time. The results update as it goes, and you can search and mark photos the whole time.</p>
+  <p class="mute">Keep this tab open while it runs. If you close it, choose the same folder again later and it carries on where it stopped. Nothing leaves your computer.</p>
+</div>
 <div class="lightbox" id="lightbox"><img id="lightImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <script type="module" src="app.js"></script>

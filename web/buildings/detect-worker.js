@@ -2,12 +2,12 @@
 // then fingerprints every building crop with the same DINOv2-base and preprocessing as pass 1 (prep.js). Mirrors eval/detect_web/pool.html
 // (detection) and eval/pb.py (box rule and crops), so the page ranks exactly as the harness (eval/pb_eval.py).
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
-import { tensorFromRegion, fetchModel, DIM, SIDE, BOX } from './prep.js';
+import { tensorFromRegion, fetchModel, DIM, SIDE, BOX, MODELS } from './prep.js';
 
-const M = new URL('models/', self.location.href).href;
+const M = MODELS;
 const FILES = { vision: 'sam3/vision_fp16.onnx', visionData: 'sam3/vision_fp16.onnx.data', det: 'sam3/detector.onnx', detData: 'sam3/detector.onnx.data',
   text: 'sam3/text_building.f32', mask: 'sam3/mask_building.i64', dino: 'dinov2-b.w16.onnx' };
-const BYTES = 1_200_000_000;   // about, for the progress bar
+const BYTES = 1_205_086_915;   // the seven files together, for the progress bar
 let vs, ds, dino, tf, am;
 
 async function load() {

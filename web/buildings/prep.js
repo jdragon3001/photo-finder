@@ -5,6 +5,10 @@ export const BOX = { score: 0.3, area: 0.04, max: 12, mode: 'square' };   // the
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 const CACHE = 'building-models-v1';
 
+// Where both workers load the models from: public on Hugging Face, no sign-in, pinned to one commit (as the face models in ../faces.js)
+// so a cached model always matches this code.
+export const MODELS = 'https://huggingface.co/hubber3001/find-buildings-models/resolve/c901c5400e9f640e480bc4c8292374b35ed57e93/';
+
 export async function fetchModel(url, onBytes) {
   const cache = await caches.open(CACHE);
   let res = await cache.match(url);

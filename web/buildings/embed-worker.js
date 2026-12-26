@@ -1,11 +1,9 @@
 // Web Worker: turns photos into style fingerprints with DINOv2-base (Apache-2.0) on onnxruntime-web (WebGPU, WASM fallback).
 // The same preprocessing as eval/embed.py (prep.js): shorter side to 256 (bicubic), centre crop 224, ImageNet mean and std.
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
-import { fetchModel, tensorFromRegion, SIDE, DIM } from './prep.js';
+import { fetchModel, tensorFromRegion, SIDE, DIM, MODELS } from './prep.js';
 
-// During development the model is served from this folder. After the owner uploads it to Hugging Face this becomes a
-// URL pinned to one commit, like the face models in ../faces.js.
-const MODEL_URL = new URL('models/dinov2-b.w16.onnx', self.location.href).href;
+const MODEL_URL = MODELS + 'dinov2-b.w16.onnx';
 const MODEL_BYTES = 173_354_293;  // for the progress bar
 const BATCH = 8, THUMB = 192;
 

@@ -15,11 +15,11 @@ let chunkResolvers = new Map(), chunkNo = 0, provider = '';
 worker.onmessage = ({ data }) => {
   if (data.type === 'loading') $('loadBar').style.width = `${Math.round(data.progress * 100)}%`;
   else if (data.type === 'slow') $('slowNote').hidden = false;
-  else if (data.type === 'ready') { provider = data.provider; $('loading').textContent = `Model ready (${provider})`; $('loading').dataset.state = 'ready'; ready(); }
+  else if (data.type === 'ready') { provider = data.provider; $('loading').textContent = provider === 'webgpu' ? 'The style model is ready.' : 'The style model is ready. Without a GPU, scanning will be slower.'; $('loading').dataset.state = 'ready'; ready(); }
   else if (data.type === 'result') waiting.get(data.id)?.({ emb: data.emb, thumb: data.thumb });
   else if (data.type === 'fail') waiting.get(data.id)?.(null);
   else if (data.type === 'chunkdone') chunkResolvers.get(data.chunk)?.();
-  else if (data.type === 'error') { $('loading').textContent = `Model problem: ${data.message}`; $('loading').dataset.state = 'error'; }
+  else if (data.type === 'error') { $('loading').textContent = `The style model could not load (${data.message}).`; $('loading').dataset.state = 'error'; }
 };
 worker.postMessage({ type: 'load' });
 
@@ -33,9 +33,9 @@ function startDetector() {
   detReady = new Promise((res, rej) => {
     detector.onmessage = ({ data }) => {
       if (data.type === 'ready') res();
-      else if (data.type === 'loading') $('pass2Note').textContent = `Downloading the building finder (once, about 1 GB): ${Math.round(data.progress * 100)}%`;
+      else if (data.type === 'loading') scanRow(2, { state: `Loading the building finder (${Math.round(data.progress * 100)}%).`, pct: data.progress, help: 'The first time, this downloads 1.2 GB. After that it loads from this browser. You can search while you wait.', mode: '' });
       else if (data.type === 'boxes') detWaiting.get(data.id)?.(data);
-      else if (data.type === 'error') { $('pass2Note').textContent = `Building finder problem: ${data.message}`; rej(new Error(data.message)); }
+      else if (data.type === 'error') { scanRow(2, { state: 'The detailed scan could not run.', pct: 0, help: `Something went wrong (${data.message}). The results from the quick scan still work.`, mode: 'wait' }); rej(new Error(data.message)); }
     };
   });
   detector.postMessage({ type: 'load' });
@@ -73,6 +73,20 @@ let order = [], shown = 0;
 const liveFiles = new Map();   // photo key -> File, only for the folder chosen in this visit
 const urls = new Map();
 const urlOf = b => { if (!urls.has(b)) urls.set(b, URL.createObjectURL(b)); return urls.get(b); };
+// The two scans each have a row in #scans: a state line, a bar and (scan 2) a help line.
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const span = secs => secs < 90 ? plural(Math.max(1, Math.round(secs)), 'second') : secs < 3600 ? plural(Math.round(secs / 60), 'minute') : `${plural(Math.floor(secs / 3600), 'hour')} ${plural(Math.round(secs % 3600 / 60), 'minute')}`;
+const fmtLeft = secs => secs < 60 ? 'Less than a minute to go.' : `About ${span(secs)} to go.`;
+const fmtTook = span;
+function scanRow(n, { state, pct, help, mode }) {
+  $('scans').hidden = false;
+  const row = $('scan' + n);
+  if (n === 2) row.hidden = !PASS2;
+  row.className = 'scanrow' + (mode ? ' ' + mode : '');
+  if (state !== undefined) (n === 1 ? $('scanNote') : $('pass2Note')).textContent = state;
+  if (pct !== undefined) (n === 1 ? $('scanBar') : $('p2Bar')).style.width = `${Math.round(Math.min(1, pct) * 100)}%`;
+  if (n === 2 && help !== undefined) $('p2Help').textContent = help;
+}
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
 
 // ---------- math (mirrors eval/run.py) ----------
@@ -179,7 +193,7 @@ function renderResults(reset) {
   const ready = scan && examples.length;
   $('empty').hidden = !!ready;
   $('count').textContent = ready ? `${order.length.toLocaleString()} photos ranked from ${scan.name}` : 'No results yet';
-  $('markInfo').textContent = ready ? `${marks.yes.size} yes · ${marks.no.size} no` : '';
+  $('markInfo').textContent = ready ? `You marked ${marks.yes.size} as yes and ${marks.no.size} as no.` : '';
   const end = Math.min(order.length, reset ? Math.max(PAGE, shown) : shown + PAGE);
   for (let r = shown; r < end; r++) {
     const i = order[r], key = scan.keys[i], meta = scan.meta[i];
@@ -287,22 +301,22 @@ async function scanFiles(name, items) {
   for (const [k, v] of await store.all('photos')) if (k.startsWith(scanId + '\u0000')) prev.set(k, v);
   const keyOf = it => `${scanId}\u0000${it.path}|${it.file.size}|${it.file.lastModified}`;
   const todo = items.filter(it => !prev.has(keyOf(it)));
-  $('scanBarWrap').hidden = false;
   const t0 = performance.now();
+  scanRow(1, { state: todo.length ? `Starting on ${todo.length.toLocaleString()} photos.` : '', pct: 0, mode: '' });
+  scanRow(2, { state: 'Waiting for the quick scan to finish.', pct: 0, help: '', mode: 'wait' });
   for (let i = 0; i < todo.length; i += 256) {
     const part = todo.slice(i, i + 256);
     const res = await embedFiles(part.map(p => p.file), true);
     for (let j = 0; j < part.length; j++) if (res[j]) await store.put('photos', keyOf(part[j]), { path: part[j].path, size: part[j].file.size, emb: res[j].emb, thumb: res[j].thumb });
-    $('scanBar').style.width = `${Math.round(Math.min(i + 256, todo.length) / todo.length * 100)}%`;
-    $('scanNote').textContent = `Scanned ${Math.min(i + 256, todo.length).toLocaleString()} of ${todo.length.toLocaleString()} new photos`;
+    const n = Math.min(i + 256, todo.length), el = (performance.now() - t0) / 1000;
+    scanRow(1, { state: `Scanned ${n.toLocaleString()} of ${todo.length.toLocaleString()} photos. ${fmtLeft((todo.length - n) * el / n)}`, pct: n / todo.length });
   }
-  $('scanBarWrap').hidden = true;
   const secs = (performance.now() - t0) / 1000;
-  $('scanNote').textContent = todo.length ? `Scanned ${todo.length.toLocaleString()} photos in ${secs.toFixed(1)} s (${(todo.length / secs).toFixed(1)} photos/s).` : 'Every photo in this folder was already scanned.';
+  scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
   items.forEach(it => liveFiles.set(keyOf(it), it.file));
   await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now() });
   await refreshScans(scanId);
-  await useScan(scanId);
+  await useScan(scanId, true);
   if (PASS2) pass2(scanId, items.map(it => ({ key: keyOf(it), file: it.file })));
   return { scanned: todo.length, secs };
 }
@@ -315,10 +329,11 @@ async function pass2(scanId, items) {
   const todo = [];
   for (const it of items) if (!(await store.get('crops', it.key))) todo.push(it);
   window.__pass2 = { done: 0, total: todo.length, secs: 0, finished: !todo.length };
-  if (!todo.length) { $('pass2Note').textContent = ''; return; }
-  $('pass2Note').textContent = 'Getting the building finder ready…';
+  if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: 'Every photo is ranked building by building.', mode: 'done' }); return; }
+  scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street or skyline photo with one matching building can move up once this scan reaches it. You can search while it runs.', mode: '' });
   try { await startDetector(); } catch { return; }
   const t0 = performance.now();
+  scanRow(2, { state: `Starting on ${todo.length.toLocaleString()} photos.`, pct: 0, help: 'The results update as it goes, and you can search and mark photos while it runs. Keep this tab open.', mode: '' });
   let done = 0, sinceRank = 0;
   for (let i = 0; i < todo.length && run === pass2Run; i += 8) {
     const part = todo.slice(i, i + 8);
@@ -336,26 +351,33 @@ async function pass2(scanId, items) {
     }
     done += part.length; sinceRank += part.length;
     const secs = (performance.now() - t0) / 1000, left = (todo.length - done) * secs / done;
-    $('pass2Note').textContent = done < todo.length
-      ? `Matching building by building: ${done.toLocaleString()} of ${todo.length.toLocaleString()} photos (about ${Math.ceil(left / 60)} min left). Results update as it goes.`
-      : `Every photo is now matched building by building (${todo.length.toLocaleString()} photos in ${Math.round(secs / 60)} min).`;
+    if (done < todo.length) scanRow(2, { state: `Checked ${done.toLocaleString()} of ${todo.length.toLocaleString()} photos. ${done >= 16 ? fmtLeft(left) : 'Working out how long the rest will take.'}`, pct: done / todo.length });
+    else scanRow(2, { state: `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: 'Every photo is now ranked building by building.', mode: 'done' });
     window.__pass2 = { done, total: todo.length, secs, finished: done >= todo.length };
     if (scan?.id === scanId && (sinceRank >= 64 || done >= todo.length)) { sinceRank = 0; refresh(true); }
   }
 }
 
-async function useScan(id) {
+async function useScan(id, live = false) {
   const rec = await store.get('scans', id);
   if (!rec) { scan = null; refresh(true); return; }
   const embs = new Float32Array(rec.keys.length * DIM), meta = [], crops = [];
+  let p2done = 0;
   for (let i = 0; i < rec.keys.length; i++) {
     const p = await store.get('photos', rec.keys[i]);
     embs.set(p.emb, i * DIM); meta.push({ path: p.path, size: p.size, thumb: p.thumb });
     const c = await store.get('crops', rec.keys[i]);
     crops.push(c && c.embs.length ? c.embs : null);
+    if (c) p2done++;
+  }
+  if (!live) {   // a folder scanned on an earlier visit: say how far each scan got
+    const n = rec.keys.length, all = p2done >= n;
+    scanRow(1, { state: `All ${n.toLocaleString()} photos are scanned.`, pct: 1, mode: 'done' });
+    scanRow(2, all ? { state: `All ${n.toLocaleString()} photos are checked.`, pct: 1, help: 'Every photo is ranked building by building.', mode: 'done' }
+      : { state: `Checked ${p2done.toLocaleString()} of ${n.toLocaleString()} photos so far.`, pct: p2done / n, help: 'This scan is paused. Choose this folder again to finish it. Until then, photos it has not reached are ranked by the quick scan.', mode: 'wait' });
   }
   scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops };
-  $('scanInfo').textContent = `${rec.name} · ${rec.count.toLocaleString()} photos scanned`;
+  $('scanInfo').textContent = `${rec.count.toLocaleString()} photos scanned from ${rec.name}.`;
   $('scanInfo').dataset.count = rec.count;
   refresh(true);
 }
@@ -374,7 +396,7 @@ $('chooseFolder').onclick = async () => {
   if (!handle) return;
   const items = [];
   await walk(handle, '', items);
-  $('scanInfo').textContent = `${handle.name} · reading ${items.length.toLocaleString()} photos…`;
+  $('scanInfo').textContent = `Reading ${items.length.toLocaleString()} photos from ${handle.name}…`;
   await scanFiles(handle.name, items);
 };
 $('folderInput').onchange = async e => {   // browsers without folder access, and the test harness
@@ -382,7 +404,7 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
   if (!files.length) return;
   const root = files[0].webkitRelativePath.split('/')[0] || 'Folder';
   const items = files.map(f => ({ path: f.webkitRelativePath.split('/').slice(1).join('/') || f.name, file: f }));
-  $('scanInfo').textContent = `${root} · reading ${items.length.toLocaleString()} photos…`;
+  $('scanInfo').textContent = `Reading ${items.length.toLocaleString()} photos from ${root}…`;
   const r = await scanFiles(root, items);
   window.__lastScan = r;
   e.target.value = '';
