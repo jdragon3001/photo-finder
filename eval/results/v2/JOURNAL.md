@@ -116,3 +116,18 @@ The labels are only an answer key, used for grading. The finder never sees them.
   1. *No architecture expertise, so only a sniff test is possible.* Blind AI readers must agree, and four AI "historians" audited 400 photos (1.3% disagreement). Picture grids were checked by eye.
   2. *No reputable expert-labelled photos.* The answer key was built from Wikidata buildings and Commons photos, labelled blind and audited.
   3. *Token cost.* Haiku was tested for labelling and kept only as a cheap first-pass filter. Opus does the readings that need judgement. Fingerprints are cached, so re-scoring a method takes seconds instead of new AI calls. Heavy detection ran on a local RTX 3090.
+
+### How to explain "no training" (analogy for the post)
+
+It's like hiring a sommelier with a great nose instead of training one from scratch. The nose is DINOv2: it learned from millions of unlabelled images. Our work was:
+
+1. **Building the blind tasting test.** This is the answer key: AI-labelled photos, audited, split so that no building appears on both sides.
+2. **Deciding how the sommelier compares wines:**
+   - blend the samples into one taste (the prototype);
+   - taste the neighbours of the best matches too (diffusion);
+   - taste building by building (building crops);
+   - focus on the column tops (detail crops).
+
+Each change stayed only if it scored better on wines the sommelier had never tasted. That is the anti-overfitting rule.
+
+Training our own taster was tried once. It got better at the wines it practised on and worse at new ones, so it was dropped.
