@@ -383,11 +383,13 @@ if __name__ == "__main__":
         os.makedirs(folder)
         for p in pool:
             os.link(p, os.path.join(folder, os.path.basename(p)))
-        crops = {}
+        crops, boxes = {}, {}
         for p in pool:
-            crops[os.path.basename(p)] = [U.cemb[i].round(5).tolist() for i in U.kept(p, o["thr"], o["area"], o["max"])]
+            ks = U.kept(p, o["thr"], o["area"], o["max"])
+            crops[os.path.basename(p)] = [U.cemb[i].round(5).tolist() for i in ks]
+            boxes[os.path.basename(p)] = [U.box[i][:4].round(1).tolist() for i in ks]
         json.dump({"folder": folder, "examples": ex, "street": os.path.basename(street), "n": len(pool), "harness_rank_today": rt,
-                   "harness_rank_pb": rp, "method": method, "crops": crops}, open(opt.get("--out", "results/v2/pass2_ref.json"), "w"))
+                   "harness_rank_pb": rp, "method": method, "crops": crops, "boxes": boxes}, open(opt.get("--out", "results/v2/pass2_ref.json"), "w"))
     elif cmd == "jump":
         for name in args:
             print(name, json.dumps(eval_jump(U, name, "cache/pb/list_devcand60.txt", "cache/pb/list_random1000.txt", int(opt.get("--every", 5)))), flush=True)
