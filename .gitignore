@@ -37,3 +37,6 @@ eval/data/v2/raw_sources.json
 eval/data/v2/photos.log
 eval/data/v2/street/*.jpg
 eval/data/v2/street/pool/
+eval/data/v2/wide/img/
+eval/data/v2/sheets/wa/
+eval/data/v2/sheets/wb/
