@@ -268,3 +268,109 @@ at photo 100 with 5.7 left; 2 minutes at photo 168 with 1.9 left). The quick sca
 Nothing that the page computes changed. The one difference is between runs, not between versions: SAM 3 in fp16 on WebGPU can move a
 box edge between two separate browser runs (one photo of 201, IoU 0.95, in both the old and the new page's pass2.mjs run), as noted
 above; within one browser the old and new paths agree bit for bit.
+
+
+## Automatic detail matching in the page (2026-12-27)
+
+The owner: "I want a default for it to be on. But if we feel like it's essential to the scan then I want to keep it on automatically
+and not have to switch for it." Decision: automatic, no switch. The page now does exactly what auto-detail.md froze and tested
+(details_eval.py `det,P=capital+window+architectural_detail,fuse=post,auto=1`); nothing was retuned.
+
+### What the page does (web/buildings/detect-worker.js, app.js, index.html, prep.js)
+
+- Pass 2, same SAM 3 vision pass: after the "building" prompt, the detector runs three more times on the same `features_72` with the
+  stored text constants for "capital", "window" and "architectural detail", queued back to back on the cut graphs and read once.
+  The three constants (32 KB each, plus 256-byte masks) are the harness's own files (cache/detect/sam3_text_*.f32), served beside
+  the page in web/buildings/sam3/; the hosted "building" constant is byte-identical to the harness's, so they come from the same export.
+- Detail boxes follow the harness in its own two steps, not the one-line summary: details_crops.keep (pb.post at score 0.2, area
+  0.1%, NMS 0.5, drop a box holding two kept boxes, at most 8, both sides >= 16 px), then details_eval kept() (score 0.3, area 0.2%,
+  the 4 best per prompt). The order matters: the containment rule and the 8-box cap act on boxes the second step later drops.
+- Each kept box: one square-crop DINOv2-224 fingerprint, in its own batch after the building crops (so building crops are computed
+  exactly as before), stored in IndexedDB beside the building crops (`det: {boxes, embs}` plus the photo's W and H).
+- The examples go through the same worker when the detector is up (pass 2, or a folder that already has detail crops); in pass 2
+  they are queued ahead of the folder's photos. Their detail summary (best capital score, largest detail share, fingerprints) is
+  saved with a saved fingerprint, and so is the example photo itself, so a fingerprint saved before its details were found gets
+  them on a later visit.
+- Search: when every example has its details and the folder has detail crops, the page computes the mean best capital score and
+  the mean largest-detail share. At 0.5 or 0.3 or more, the diffused top 500 is re-ranked by rank + 3 x detail rank (units = the
+  whole photo plus the kept detail crops on both sides, query-unit weights softmax(20 (c - b)), ties by folder order as the harness's
+  stable sort). Otherwise the ranking is computed exactly as before. With yes/no marks, the re-ranked order hands out the same
+  diffusion values in its new order, so the feedback blend sees the same spread of values as before (not covered by the harness).
+- No switch. A folder checked before this change has no detail crops, so it ranks exactly as before.
+
+### Two page-wide differences from the harness found and fixed
+
+The first 150-photo parity run gave identical detail boxes on 140 of 150 photos; the other 10 all carried a non-sRGB colour
+profile (Display P3 and similar), and no matching photo did. Both harness detection pages (detect_web/pool.html for buildings,
+details.html for details) decode with the browser's default colour conversion; the worker decoded with `colorSpaceConversion:
+'none'`. Now SAM 3 gets the default decode and the crops keep the unconverted pixels, which equal PIL's exactly (checked pixel for
+pixel). This also applied to the building boxes all along (pass2.mjs tolerated it as "boxes that moved").
+
+After that, one detail fingerprint of 883 was at cosine 0.929: a 16 px edge sliver grown to an 86 px square, nearly featureless.
+The browser model was not the cause (the page's fingerprint equals PyTorch's on the page's own tensor, 0.999997); the resize was.
+prep.js rounded with float weights, Pillow 13 resamples in fixed point (weights x 2^22, rounded away from zero, sum started at
+2^21, shifted right 22 bits, clipped). prep.js now does the same integer arithmetic; on 109 crops and whole photos the page's
+tensors equal Python's to float rounding (largest difference 4.8e-7, before up to 0.035). prep.js is shared by both scans, so the
+quick scan's fingerprints now also equal the harness's (C5 below).
+
+### Same results as the harness
+
+| check | bar | result | met |
+|---|---|---|---|
+| detail boxes, 150-photo sample (details_page.mjs vs cache/detect/repeat.jsonl through the harness rule; details_page_ref.py) | equal | 150/150 photos identical, 883/883 boxes (coordinates, score, prompt) | yes |
+| detail crop fingerprints of those boxes | cosine >= 0.98 | 883/883; lowest 1.0000 (rounded), median 1.00000 | yes |
+| top 20, 700-photo dev folder, 6 dev example sets (details_top20.mjs, details_top20_ref.py; harness on the page's folder order) | 19-20/20, rule as the harness | rule on and off as the harness for 6/6, capital score and detail share equal to 3 decimals; top 20 shared 20, 19, 20 (rule on) and 20, 20, 20 (rule off) | yes |
+| C5 page parity (parity.mjs, RES=results/v2) | min cosine >= 0.995, top 20 >= 19/20 | min cosine 1.00000 (was 0.99659); 9/9 trials 20/20 | yes |
+| pass2.mjs | street photo in top 20; crop parity | rank 34 -> 9; 259/259 harness buildings with the same box (IoU >= 0.98; before, one box moved, IoU 0.95); lowest crop cosine 1.0000 (was 0.9899) | yes |
+| C8 pass 1 speed (speed.mjs) | <= 60 s / 1,000 | 34.5 s | yes |
+| C6 end to end, filmed (buildings.spec.ts, the full spec once, last) | its own bars | A 20/20 with the harness, 18 right; after 5 yes and 5 no marks 20/20 right; C 20/20; hosts: own, cdn.jsdelivr.net, huggingface.co, us.aws.cdn.hf.co; 0 disallowed | yes |
+
+The six dev example sets (trial 0 of the order-dev dev part; the folder is 700 photos of the same trials' full-view pools, examples
+and their near-copies left out): rule on for Corinthian full A (capital score 0.846), Ionic full C (0.803), Doric close C (0.617);
+off for Doric full A (0.163, share 0.018), Ionic full A (0.368, 0.040), Corinthian close A (0.115, 0.208). Where the rule is on the
+ranking really moves: the harness's top 20 shares only 16, 8 and 7 photos with its ranking without details. Where it is off, the
+page's top 20 equals the ranking without details, 20/20. No fresh, held-out or fine data was used.
+
+### Speed
+
+GPU quiet (checked with ps before the chain; the checks ran one after another):
+
+| run | before (2026-12-27, no details) | after (with details) |
+|---|---|---|
+| pass2.mjs, 201 photos | 1.40 s per photo, 23.4 min per 1,000 | **2.33 s per photo, 38.8 min per 1,000** |
+| details_top20.mjs, 700 photos | - | 2.28 s per photo, 38.0 min per 1,000 |
+| details_page.mjs, 150 photos | - | 2.28-2.30 s per photo |
+
+The speed work's estimate was 2.27 s (38 minutes). The second decode for SAM 3 costs about 4 ms. The popover now says about 40
+minutes per 1,000 photos. Pass 1 is unchanged (34.5 s per 1,000).
+
+### Progress display
+
+Filmed in a real 201-photo scan with four examples (progress_film.mjs; film/progress-film.webm, progress-0 to progress-8):
+- The detailed-scan row says what it now does: "Finds each building and its details, such as column tops and windows, in every
+  photo. It runs in the background after the quick scan." Before the hand-off: "Waiting for the quick scan to finish. Then it looks
+  for each building and its details in every photo." When done: "Every photo is now compared building by building and detail by
+  detail."
+- The "Why are there two scans?" popover gains: "It also finds details in each photo and in your examples, such as column tops and
+  windows. When your examples show clear column tops, or are close-ups of one detail, the results are also matched detail by detail.
+  Other searches are ranked by whole buildings." and the time is about 40 minutes per 1,000 photos.
+- A new line under the examples says what happens to them: "Looking for details in your examples, such as column tops and windows.
+  The results may change a little when this is done." (from 7 s in the film), then one of "Your examples show clear details, such as
+  column tops, so the results are also matched detail by detail.", "Your examples are matched building by building. Close-ups of one
+  detail, or photos with clear column tops, are also matched detail by detail." (35 s in the film, before the folder's first photo
+  was checked), or, while a folder has no detail crops yet, "...The results are matched detail by detail once the detailed scan has
+  checked this folder." When the finder loads only for the examples, its download and setup lines go there instead of the scan row.
+- The time left reflects the new speed by itself (it is measured): shown 7 minutes at photo 9 with 7.3 left, 4 at photo 100 with
+  3.8 left, 2 at photo 150 with 1.9 left; 172 updates, it went up twice.
+
+### Not identical to the harness
+
+- Marks (yes/no feedback) together with the detail weight: the harness has no feedback for details, so this combination is the
+  page's own choice (above), untested against a harness.
+- The page's examples are always detected by SAM 3, while the harness counted a hand-cropped detail as share 1 (auto-detail.md,
+  Uncertain); the page boxes the detail inside the crop.
+- Examples from a fingerprint saved before this change have no photo stored, so their details cannot be found: such a search ranks
+  as before until the examples are added again.
+- A folder that pass 2 has only partly reached: photos not yet reached have only their whole photo as a unit, which is the harness's
+  rule for undetected photos, so the re-rank applies to a partial folder as the harness would.
+- Run-to-run: SAM 3 fp16 on WebGPU can still move a box between separate browser runs; in these runs no box moved (150/150, 259/259).

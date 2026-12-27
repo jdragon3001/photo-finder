@@ -170,3 +170,25 @@ A lesson in measuring: another session was running SAM 3 on the same graphics ca
 Progress display: the detailed scan now counts every photo instead of every eighth, its time left ignores the slow first photo, the 1.2 GB download says how much is loaded and how long is left, and the graphics-card setup has its own sentence instead of sitting at 100%. In a real 201-photo scan the time left stepped down one minute at a time, rose once in 173 updates, and was within about 10% of the truth.
 
 If the detail matching is added, its three extra prompts cost 0.77 s per photo on the faster path instead of 1.04 s: about 38 minutes per 1,000 photos instead of 46.
+
+## 2026-12-27 Detail matching is in the page, on by itself
+
+The owner wanted detail matching without a switch. The page now does exactly the frozen rule: the detailed scan also looks for
+column tops, windows and other details in every photo and in the examples, on the same SAM 3 pass, and when the examples show
+confident column tops or are close-ups of one detail, the top 500 is re-ranked with the details. Other searches rank exactly as
+before.
+
+Proving the page computes the same thing as the test harness found two old, small differences that had nothing to do with details:
+- Photos with a wide-gamut colour profile (an iPhone's Display P3, for example) were decoded differently from the harness, so SAM 3 saw
+  slightly different colours and drew slightly different boxes on 10 of 150 photos.
+- The page's image resize rounded a little differently from Python's Pillow, which on one featureless edge crop moved its
+  fingerprint a lot.
+
+Both are fixed. Now every detail box on the 150-photo sample is identical to the harness's (883 of 883), every crop and photo
+fingerprint matches to four decimals, and the existing page checks went from "close enough" (0.9966, 0.9899) to 1.0000. On six dev
+searches the page's top 20 agrees with the harness's 19 or 20 of 20, and where the rule turns on it really changes the results
+(only 7 to 16 of the top 20 stay the same).
+
+Cost: the detailed scan goes from 23 to about 39 minutes per 1,000 photos; the quick scan is unchanged at 35 seconds. The
+progress display says what the detailed scan now does, a new line under the examples says whether they are matched by their
+details, and the time left (measured, so it follows the new speed) stayed within about 5% of the truth in a filmed scan.
