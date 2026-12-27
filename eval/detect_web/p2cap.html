@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>pass 2 graph capture</title><pre id="out">starting</pre><script type="module">
+// SAM 3 with onnxruntime-web graph capture (record the GPU commands once, replay them for every photo) against the page's sessions,
+// on the same photos in the same browser: are pred_logits, pred_boxes and presence_logits bit-identical, and how long does each take?
+// Every input and output of a captured session lives in a fixed GPU buffer. Posts {id, ident, t: {base, cap}} per photo to /result.
+const ort = await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs');
+const qs = new URLSearchParams(location.search), WHICH = qs.get('cap') || 'both';   // both | vision | det
+const vs = await ort.InferenceSession.create('/w/vision_fp16.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const ds = await ort.InferenceSession.create('/w/detector.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: { pred_masks: 'gpu-buffer', semantic_seg: 'gpu-buffer' } });
+const capV = WHICH !== 'det', capD = WHICH !== 'vision';
+const vc = await ort.InferenceSession.create('/w/vision_fp16.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer', enableGraphCapture: capV && qs.get('gc') !== '0' });
+const dc = await ort.InferenceSession.create('/w/detector.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: 'gpu-buffer', enableGraphCapture: capD && qs.get('gc') !== '0' });
+const device = await ort.env.webgpu.device;
+const U = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
+const gbuf = (dims, type = 'float32') => { const n = dims.reduce((a, b) => a * b, 1) * (type === 'int64' ? 8 : 4);
+  return ort.Tensor.fromGpuBuffer(device.createBuffer({ size: Math.ceil(n / 16) * 16, usage: U }), { dataType: type, dims }); };
+async function read(t, n) {   // copy a GPU tensor's first n floats back to the CPU
+  const st = device.createBuffer({ size: Math.ceil(n * 4 / 16) * 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const enc = device.createCommandEncoder(); enc.copyBufferToBuffer(t.gpuBuffer, 0, st, 0, st.size); device.queue.submit([enc.finish()]);
+  await st.mapAsync(GPUMapMode.READ); const a = new Float32Array(st.getMappedRange().slice(0, n * 4)); st.unmap(); st.destroy(); return a;
+}
+const tfData = new Float32Array(await (await fetch('/c/sam3_text_building.f32')).arrayBuffer());
+const amData = new BigInt64Array(await (await fetch('/c/sam3_mask_building.i64')).arrayBuffer());
+const tf = new ort.Tensor('float32', tfData, [1, 32, 256]), am = new ort.Tensor('int64', amData, [1, 32]);
+// fixed buffers for the captured sessions
+const pix = gbuf([1, 3, 1008, 1008]);
+const VOUT = { features_288: [1, 256, 288, 288], features_144: [1, 256, 144, 144], features_72: [1, 256, 72, 72], 'image_embeddings.0': [1, 32, 288, 288], 'image_embeddings.1': [1, 64, 144, 144], 'image_embeddings.2': [1, 256, 72, 72] };
+const vout = Object.fromEntries(Object.entries(VOUT).map(([k, d]) => [k, gbuf(d)]));
+const tfG = gbuf([1, 32, 256]), amG = gbuf([1, 32], 'int64');
+device.queue.writeBuffer(tfG.gpuBuffer, 0, tfData); device.queue.writeBuffer(amG.gpuBuffer, 0, amData);
+const DOUT = { pred_logits: [1, 200], pred_boxes: [1, 200, 4], presence_logits: [1, 1], pred_masks: [1, 200, 288, 288], semantic_seg: [1, 1, 288, 288] };
+const dout = Object.fromEntries(Object.entries(DOUT).map(([k, d]) => [k, gbuf(d)]));
+const ids = await (await fetch('/list.json')).json();
+const cv = new OffscreenCanvas(1008, 1008), cx = cv.getContext('2d', { willReadFrequently: true });
+const same = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+const out = document.getElementById('out');
+let buf = [];
+const flush = async () => { if (!buf.length) return; const b = buf; buf = []; await fetch('/result', { method: 'POST', body: JSON.stringify(b) }); };
+for (let k = 0; k < ids.length; k++) {
+  const id = ids[k], bmp = await createImageBitmap(await (await fetch('/img/' + encodeURIComponent(id))).blob(), { colorSpaceConversion: 'none' });
+  cx.drawImage(bmp, 0, 0, 1008, 1008); bmp.close();
+  const px = cx.getImageData(0, 0, 1008, 1008).data, x = new Float32Array(3 * 1008 * 1008), N = 1008 * 1008;
+  for (let i = 0; i < N; i++) { x[i] = px[4 * i] / 127.5 - 1; x[N + i] = px[4 * i + 1] / 127.5 - 1; x[2 * N + i] = px[4 * i + 2] / 127.5 - 1; }
+  const t = {};
+  const base = async () => {
+    const a = performance.now();
+    const o = await vs.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
+    const r = await ds.run({ features_288: o.features_288, features_144: o.features_144, features_72: o.features_72, text_features: tf, text_mask: am });
+    const res = { lg: Float32Array.from(await r.pred_logits.getData()), bx: Float32Array.from(await r.pred_boxes.getData()), pr: Float32Array.from(await r.presence_logits.getData()) };
+    for (const q in o) o[q].dispose(); r.pred_masks.dispose(); r.semantic_seg.dispose();
+    t.base = +(performance.now() - a).toFixed(1); return res;
+  };
+  const cap = async () => {
+    const a = performance.now();
+    let feats;
+    if (capV) { device.queue.writeBuffer(pix.gpuBuffer, 0, x); await vc.run({ pixel_values: pix }, vout); feats = vout; }
+    else feats = await vc.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
+    const dfeeds = { features_288: feats.features_288, features_144: feats.features_144, features_72: feats.features_72, text_features: capD ? tfG : tf, text_mask: capD ? amG : am };
+    let res;
+    if (capD) { await dc.run(dfeeds, dout); res = { lg: await read(dout.pred_logits, 200), bx: await read(dout.pred_boxes, 800), pr: await read(dout.presence_logits, 1) }; }
+    else { const r = await dc.run(dfeeds); res = { lg: Float32Array.from(await r.pred_logits.getData()), bx: Float32Array.from(await r.pred_boxes.getData()), pr: Float32Array.from(await r.presence_logits.getData()) }; for (const q in r) r[q].dispose(); }
+    if (!capV) for (const q in feats) feats[q].dispose();
+    t.cap = +(performance.now() - a).toFixed(1); return res;
+  };
+  let A, B;
+  if (k % 2) { B = await cap(); A = await base(); } else { A = await base(); B = await cap(); }
+  const ident = same(A.lg, B.lg) && same(A.bx, B.bx) && same(A.pr, B.pr);
+  let maxd = 0; for (let i = 0; i < 200; i++) maxd = Math.max(maxd, Math.abs(A.lg[i] - B.lg[i]));
+  buf.push({ id, ident, maxd, t, nb: 1 });
+  if (buf.length >= 8) await flush();
+  out.textContent = `${k + 1}/${ids.length}`;
+}
+await flush();
+window.__done = true;
+</script>

@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>detail prompts: what the three extra prompts cost on each path</title><pre id="out">starting</pre><script type="module">
+// What the detail step adds: per photo, each path with the building prompt alone (1) and with all four prompts (4), in rotating order.
+// Paths as in details_ab.html: (orig) details.html — whole SAM 3 graphs, one detector run per prompt,
+// each awaited; (fast) the page's path — graphs cut to the boxes (cache/prune, pass2_cut.py), every prompt's detector run queued on the
+// GPU back to back and read once. Posts {id, ident, boxes (fast), t: {orig, fast}} per photo. Run: node pass2_prof.mjs cache/d150 details_ab.html <out>
+const ort = await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs');
+const P = ['building', 'capital', 'window', 'architectural_detail'], OUTS = ['pred_logits', 'pred_boxes', 'presence_logits'];
+const vs = await ort.InferenceSession.create('/w/vision_fp16.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const ds = await ort.InferenceSession.create('/w/detector.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: { pred_masks: 'gpu-buffer', semantic_seg: 'gpu-buffer' } });
+const vp = await ort.InferenceSession.create('/p/vision_f72.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const dp = await ort.InferenceSession.create('/p/detector_boxes.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const T = {};
+for (const p of P) T[p] = [new ort.Tensor('float32', new Float32Array(await (await fetch(`/c/sam3_text_${p}.f32`)).arrayBuffer()), [1, 32, 256]),
+  new ort.Tensor('int64', new BigInt64Array(await (await fetch(`/c/sam3_mask_${p}.i64`)).arrayBuffer()), [1, 32])];
+const ids = await (await fetch('/list.json')).json();
+const cv = new OffscreenCanvas(1008, 1008), cx = cv.getContext('2d', { willReadFrequently: true });
+const sig = x => 1 / (1 + Math.exp(-x));
+const toBoxes = ([lg, bx, pl], W, H) => { const pr = sig(pl[0]), b = [];
+  for (let q = 0; q < lg.length; q++) { const s = sig(lg[q]) * pr; if (s >= 0.1) b.push([+(bx[4 * q] * W).toFixed(1), +(bx[4 * q + 1] * H).toFixed(1), +(bx[4 * q + 2] * W).toFixed(1), +(bx[4 * q + 3] * H).toFixed(1), +s.toFixed(4)]); }
+  return b; };
+const out = document.getElementById('out');
+let buf = [];
+const flush = async () => { if (!buf.length) return; const b = buf; buf = []; await fetch('/result', { method: 'POST', body: JSON.stringify(b) }); };
+for (let k = 0; k < ids.length; k++) {
+  const id = ids[k], bmp = await createImageBitmap(await (await fetch('/img/' + encodeURIComponent(id))).blob());   // as details.html
+  const W = bmp.width, H = bmp.height;
+  cx.drawImage(bmp, 0, 0, 1008, 1008); bmp.close();
+  const px = cx.getImageData(0, 0, 1008, 1008).data, x = new Float32Array(3 * 1008 * 1008), N = 1008 * 1008;
+  for (let i = 0; i < N; i++) { x[i] = px[4 * i] / 127.5 - 1; x[N + i] = px[4 * i + 1] / 127.5 - 1; x[2 * N + i] = px[4 * i + 2] / 127.5 - 1; }
+  const t = {};
+  const orig = async (P, tag) => { const a = performance.now(), res = {};
+    const o = await vs.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
+    for (const p of P) {
+      const r = await ds.run({ features_288: o.features_288, features_144: o.features_144, features_72: o.features_72, text_features: T[p][0], text_mask: T[p][1] });
+      res[p] = toBoxes([await r.pred_logits.getData(), await r.pred_boxes.getData(), await r.presence_logits.getData()], W, H);
+      r.pred_masks.dispose(); r.semantic_seg.dispose();
+    }
+    for (const q in o) o[q].dispose();
+    t[tag] = +(performance.now() - a).toFixed(1); return res; };
+  const fast = async (P, tag) => { const a = performance.now(), res = {};
+    const o = await vp.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
+    const rs = [];
+    for (const p of P) rs.push(await dp.run({ features_72: o.features_72, text_features: T[p][0], text_mask: T[p][1] }));
+    const all = await Promise.all(rs.map(r => Promise.all(OUTS.map(q => r[q].getData()))));
+    P.forEach((p, i) => { res[p] = toBoxes(all[i], W, H); OUTS.forEach(q => rs[i][q].dispose()); });
+    o.features_72.dispose();
+    t[tag] = +(performance.now() - a).toFixed(1); return res; };
+  const runs = [() => orig(['building'], 'orig1'), () => orig(P, 'orig4'), () => fast(['building'], 'fast1'), () => fast(P, 'fast4')];
+  for (let j = 0; j < 4; j++) await runs[(j + k) % 4]();
+  buf.push({ id, t, nb: 1 });
+  if (buf.length >= 8) await flush();
+  out.textContent = `${k + 1}/${ids.length}`;
+}
+await flush();
+window.__done = true;
+</script>
