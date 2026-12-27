@@ -9,14 +9,44 @@ const FILES = { vision: 'sam3/vision_fp16.onnx', visionData: 'sam3/vision_fp16.o
   text: 'sam3/text_building.f32', mask: 'sam3/mask_building.i64', dino: 'dinov2-b.w16.onnx' };
 const BYTES = 1_205_086_915;   // the seven files together, for the progress bar
 let vs, ds, dino, tf, am;
+const OUTS = ['pred_logits', 'pred_boxes', 'presence_logits'];
+
+// An ONNX model (protobuf bytes) cut to the nodes that the named outputs depend on: other nodes, outputs and unused inputs are dropped,
+// everything else (weights, opsets) is copied byte for byte. eval/pass2_cut.py checks it against the same cut made with the onnx library.
+function cut(model, keep) {
+  const dec = new TextDecoder();
+  const fields = (s, e) => { const out = []; let i = s;
+    const varint = () => { let x = 0, m = 1, b; do { b = model[i++]; x += (b & 127) * m; m *= 128; } while (b & 128); return x; };
+    while (i < e) { const f = { s: i }, tag = varint(); f.no = Math.floor(tag / 8); const wt = tag & 7;
+      if (wt === 0) varint(); else if (wt === 1) i += 8; else if (wt === 5) i += 4; else if (wt === 2) { const n = varint(); f.ps = i; i += n; f.pe = i; } else throw new Error('bad model file');
+      f.e = i; out.push(f); }
+    return out; };
+  const strs = (f, no) => fields(f.ps, f.pe).filter(x => x.no === no).map(x => dec.decode(model.subarray(x.ps, x.pe)));
+  const top = fields(0, model.length), gf = top.find(f => f.no === 7), g = fields(gf.ps, gf.pe);
+  const node = new Map(), maker = new Map();
+  for (const f of g) if (f.no === 1) { const n = { ins: strs(f, 1), outs: strs(f, 2) }; node.set(f, n); n.outs.forEach(o => maker.set(o, n)); }
+  const need = new Set(), todo = [...keep];
+  while (todo.length) { const n = maker.get(todo.pop()); if (n && !need.has(n)) { need.add(n); todo.push(...n.ins); } }
+  const used = new Set([...need].flatMap(n => n.ins));
+  const graph = g.filter(f => f.no === 1 ? need.has(node.get(f)) : f.no === 12 ? keep.includes(strs(f, 1)[0]) : f.no === 11 ? used.has(strs(f, 1)[0]) : true);
+  const len = graph.reduce((a, f) => a + f.e - f.s, 0), head = [58];   // field 7, length-delimited
+  for (let n = len; ; ) { if (n < 128) { head.push(n); break; } head.push((n % 128) | 128); n = Math.floor(n / 128); }
+  const parts = [...top.filter(f => f.no !== 7).map(f => model.subarray(f.s, f.e)), Uint8Array.from(head), ...graph.map(f => model.subarray(f.s, f.e))];
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
 
 async function load() {
   let got = 0;
   const onBytes = n => { got += n; postMessage({ type: 'loading', progress: Math.min(1, got / BYTES) }); };
   const get = f => fetchModel(M + f, onBytes);
   const [v, vd, d, dd, t, m, di] = await Promise.all([get(FILES.vision), get(FILES.visionData), get(FILES.det), get(FILES.detData), get(FILES.text), get(FILES.mask), get(FILES.dino)]);
-  vs = await ort.InferenceSession.create(v, { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: vd }], preferredOutputLocation: 'gpu-buffer' });
-  ds = await ort.InferenceSession.create(d, { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: dd }], preferredOutputLocation: { pred_masks: 'gpu-buffer', semantic_seg: 'gpu-buffer' } });
+  postMessage({ type: 'preparing' });
+  // The boxes need only features_72 and three detector outputs. The rest of each graph makes masks this page never uses, so it is cut
+  // away here (cut() below); the weights are the same files. Every output kept is bit-identical to the whole graph's (eval/results/v2/per-building.md).
+  vs = await ort.InferenceSession.create(cut(v, ['features_72']), { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: vd }], preferredOutputLocation: 'gpu-buffer' });
+  ds = await ort.InferenceSession.create(cut(d, OUTS), { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: dd }], preferredOutputLocation: 'gpu-buffer' });
   dino = await ort.InferenceSession.create(di, { executionProviders: ['webgpu', 'wasm'], graphOptimizationLevel: 'all' });
   tf = new ort.Tensor('float32', new Float32Array(t.buffer, t.byteOffset, t.byteLength / 4), [1, 32, 256]);
   am = new ort.Tensor('int64', new BigInt64Array(m.buffer.slice(m.byteOffset, m.byteOffset + m.byteLength)), [1, 32]);
@@ -40,18 +70,27 @@ function post(boxes, W, H, R) {
 const cv = new OffscreenCanvas(1008, 1008), cx = cv.getContext('2d', { willReadFrequently: true });
 const sig = x => 1 / (1 + Math.exp(-x));
 
-async function one(file) {
+// The work on one photo, in three steps, so that photos overlap: while the GPU runs one photo's encoder and detector, the CPU decodes
+// the next photo and makes the crops of the previous one. Each step does exactly what the page did before, in the same order per photo.
+async function input(file) {   // CPU: decode, and the 1008 px encoder input
   const bmp = await createImageBitmap(file, { colorSpaceConversion: 'none' });
-  const W = bmp.width, H = bmp.height;
   cx.drawImage(bmp, 0, 0, 1008, 1008);
   const px = cx.getImageData(0, 0, 1008, 1008).data, x = new Float32Array(3 * 1008 * 1008), N = 1008 * 1008;
   for (let i = 0; i < N; i++) { x[i] = px[4 * i] / 127.5 - 1; x[N + i] = px[4 * i + 1] / 127.5 - 1; x[2 * N + i] = px[4 * i + 2] / 127.5 - 1; }
-  const o = await vs.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
-  const r = await ds.run({ features_288: o.features_288, features_144: o.features_144, features_72: o.features_72, text_features: tf, text_mask: am });
-  const lg = await r.pred_logits.getData(), bx = await r.pred_boxes.getData(), pr = sig((await r.presence_logits.getData())[0]);
-  for (const k in o) o[k].dispose(); r.pred_masks.dispose(); r.semantic_seg.dispose();
+  return { bmp, x };
+}
+async function submit(p) {   // GPU: queue the encoder, the detector and the copy of its three outputs, without waiting for them
+  const o = await vs.run({ pixel_values: new ort.Tensor('float32', p.x, [1, 3, 1008, 1008]) });
+  const r = await ds.run({ features_72: o.features_72, text_features: tf, text_mask: am });
+  p.x = null;
+  return { ...p, o, r, read: Promise.all(OUTS.map(k => r[k].getData())) };
+}
+async function finish(s) {   // the boxes, then the crops' fingerprints
+  const { bmp } = s, W = bmp.width, H = bmp.height;
+  const [lg, bx, pl] = await s.read, pr = sig(pl[0]);
+  s.o.features_72.dispose(); OUTS.forEach(k => s.r[k].dispose());
   const raw = [];
-  for (let q = 0; q < lg.length; q++) { const s = sig(lg[q]) * pr; if (s >= 0.1) raw.push([+(bx[4 * q] * W).toFixed(1), +(bx[4 * q + 1] * H).toFixed(1), +(bx[4 * q + 2] * W).toFixed(1), +(bx[4 * q + 3] * H).toFixed(1), +s.toFixed(4)]); }  // rounded as eval/detect_web/pool.html stores them
+  for (let q = 0; q < lg.length; q++) { const v = sig(lg[q]) * pr; if (v >= 0.1) raw.push([+(bx[4 * q] * W).toFixed(1), +(bx[4 * q + 1] * H).toFixed(1), +(bx[4 * q + 2] * W).toFixed(1), +(bx[4 * q + 3] * H).toFixed(1), +v.toFixed(4)]); }  // rounded as eval/detect_web/pool.html stores them
   const boxes = post(post(raw, W, H, STORE), W, H, BOX);
   if (!boxes.length) { bmp.close(); return { boxes, embs: new Float32Array(0) }; }
   const full = new OffscreenCanvas(W, H), fg = full.getContext('2d', { willReadFrequently: true });
@@ -72,15 +111,29 @@ async function one(file) {
   return { boxes: boxes.map(b => b.map(v => +v.toFixed(1))), embs };
 }
 
-onmessage = async ({ data }) => {
+// At most two photos are on the GPU at once: photo k is queued before photo k-1 is finished.
+async function detect(jobs) {
+  const send = (id, r) => postMessage({ type: 'boxes', id, ...r }, [r.embs.buffer]);
+  const fail = (id, s) => { s?.bmp?.close(); postMessage({ type: 'boxes', id, boxes: [], embs: new Float32Array(0), failed: true }); };   // unreadable: tried again next visit
+  const start = j => input(j.file).catch(() => null);
+  let next = jobs.length ? start(jobs[0]) : null, prev = null;
+  for (let k = 0; k < jobs.length; k++) {
+    const p = await next;
+    next = k + 1 < jobs.length ? start(jobs[k + 1]) : null;
+    let cur = null;
+    if (p) { try { cur = await submit(p); } catch { fail(jobs[k].id, p); } } else fail(jobs[k].id);
+    if (prev) { try { send(prev.id, await finish(prev)); } catch { fail(prev.id, prev); } }
+    prev = cur && { ...cur, id: jobs[k].id };
+  }
+  if (prev) { try { send(prev.id, await finish(prev)); } catch { fail(prev.id, prev); } }
+}
+
+// Messages run one after another: the page keeps the next batch queued here so the GPU never waits for the page.
+let queue = Promise.resolve();
+onmessage = e => { queue = queue.then(() => handle(e)); };
+async function handle({ data }) {
   try {
     if (data.type === 'load') await load();
-    else if (data.type === 'detect') {
-      for (const j of data.jobs) {
-        try { const r = await one(j.file); postMessage({ type: 'boxes', id: j.id, ...r }, [r.embs.buffer]); }
-        catch { postMessage({ type: 'boxes', id: j.id, boxes: [], embs: new Float32Array(0), failed: true }); }
-      }
-      postMessage({ type: 'detectdone', chunk: data.chunk });
-    }
+    else if (data.type === 'detect') await detect(data.jobs);
   } catch (e) { postMessage({ type: 'error', message: String(e?.message || e) }); }
-};
+}

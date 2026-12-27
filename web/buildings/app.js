@@ -25,7 +25,7 @@ worker.postMessage({ type: 'load' });
 
 // ---------- pass 2: building finder (SAM 3 + DINOv2 crops), started only after pass 1 so it never slows the first scan ----------
 const PASS2 = new URLSearchParams(location.search).get('pass2') !== 'off';   // tests of pass 1 alone turn it off
-let detector = null, detReady = null;
+let detector = null, detReady = null, loadT0 = 0;
 const detWaiting = new Map();
 function startDetector() {
   if (detector) return detReady;
@@ -33,7 +33,12 @@ function startDetector() {
   detReady = new Promise((res, rej) => {
     detector.onmessage = ({ data }) => {
       if (data.type === 'ready') res();
-      else if (data.type === 'loading') scanRow(2, { state: `Loading the building finder (${Math.round(data.progress * 100)}%).`, pct: data.progress, help: 'The first time, this downloads 1.2 GB. After that it loads from this browser. You can search while you wait.', mode: '' });
+      else if (data.type === 'loading') {
+        const p = data.progress, el = (performance.now() - (loadT0 ||= performance.now())) / 1000, mb = n => Math.round(n * 1205).toLocaleString();
+        scanRow(2, { state: `Loading the building finder. ${mb(p)} of ${mb(1)} MB are loaded. ${p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : ''}`.trim(), pct: p,
+          help: 'The first time, this downloads 1.2 GB. After that it loads from this browser in a few seconds. You can search while you wait.', mode: '' });
+      }
+      else if (data.type === 'preparing') scanRow(2, { state: 'Setting up the building finder on the graphics card. The scan starts in a few seconds.', pct: 0, help: 'This step takes a few seconds on every visit. You can search while you wait.', mode: '' });
       else if (data.type === 'boxes') detWaiting.get(data.id)?.(data);
       else if (data.type === 'error') { scanRow(2, { state: 'The detailed scan could not run.', pct: 0, help: `Something went wrong (${data.message}). The results from the quick scan still work.`, mode: 'wait' }); rej(new Error(data.message)); }
     };
@@ -76,7 +81,7 @@ const urlOf = b => { if (!urls.has(b)) urls.set(b, URL.createObjectURL(b)); retu
 // The two scans each have a row in #scans: a state line, a bar and (scan 2) a help line.
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const span = secs => secs < 90 ? plural(Math.max(1, Math.round(secs)), 'second') : secs < 3600 ? plural(Math.round(secs / 60), 'minute') : `${plural(Math.floor(secs / 3600), 'hour')} ${plural(Math.round(secs % 3600 / 60), 'minute')}`;
-const fmtLeft = secs => secs < 60 ? 'Less than a minute to go.' : `About ${span(secs)} to go.`;
+const fmtLeft = secs => secs < 50 ? 'Less than a minute to go.' : secs < 90 ? 'About a minute to go.' : `About ${span(secs)} to go.`;
 const fmtTook = span;
 function scanRow(n, { state, pct, help, mode }) {
   $('scans').hidden = false;
@@ -301,15 +306,15 @@ async function scanFiles(name, items) {
   for (const [k, v] of await store.all('photos')) if (k.startsWith(scanId + '\u0000')) prev.set(k, v);
   const keyOf = it => `${scanId}\u0000${it.path}|${it.file.size}|${it.file.lastModified}`;
   const todo = items.filter(it => !prev.has(keyOf(it)));
-  const t0 = performance.now();
-  scanRow(1, { state: todo.length ? `Starting on ${todo.length.toLocaleString()} photos.` : '', pct: 0, mode: '' });
-  scanRow(2, { state: 'Waiting for the quick scan to finish.', pct: 0, help: '', mode: 'wait' });
-  for (let i = 0; i < todo.length; i += 256) {
+  const t0 = performance.now(), N = todo.length;
+  scanRow(1, { state: N ? `Starting on ${N.toLocaleString()} photos. Working out how long this will take.` : '', pct: 0, mode: '' });
+  scanRow(2, { state: 'Waiting for the quick scan to finish. Then it looks for the buildings in each photo.', pct: 0, help: '', mode: 'wait' });
+  const show1 = n => { if (n >= N) return; const el = (performance.now() - t0) / 1000;   // every 64 photos, a few seconds apart
+    scanRow(1, { state: `Scanned ${n.toLocaleString()} of ${N.toLocaleString()} photos. ${fmtLeft((N - n) * el / n)}`, pct: n / N }); };
+  for (let i = 0; i < N; i += 256) {
     const part = todo.slice(i, i + 256);
-    const res = await embedFiles(part.map(p => p.file), true);
+    const res = await embedFiles(part.map(p => p.file), true, d => show1(i + d));
     for (let j = 0; j < part.length; j++) if (res[j]) await store.put('photos', keyOf(part[j]), { path: part[j].path, size: part[j].file.size, emb: res[j].emb, thumb: res[j].thumb });
-    const n = Math.min(i + 256, todo.length), el = (performance.now() - t0) / 1000;
-    scanRow(1, { state: `Scanned ${n.toLocaleString()} of ${todo.length.toLocaleString()} photos. ${fmtLeft((todo.length - n) * el / n)}`, pct: n / todo.length });
   }
   const secs = (performance.now() - t0) / 1000;
   scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
@@ -332,30 +337,35 @@ async function pass2(scanId, items) {
   if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: 'Every photo is ranked building by building.', mode: 'done' }); return; }
   scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street or skyline photo with one matching building can move up once this scan reaches it. You can search while it runs.', mode: '' });
   try { await startDetector(); } catch { return; }
-  const t0 = performance.now();
-  scanRow(2, { state: `Starting on ${todo.length.toLocaleString()} photos.`, pct: 0, help: 'The results update as it goes, and you can search and mark photos while it runs. Keep this tab open.', mode: '' });
-  let done = 0, sinceRank = 0;
-  for (let i = 0; i < todo.length && run === pass2Run; i += 8) {
-    const part = todo.slice(i, i + 8);
-    const jobs = part.map(it => ({ id: ++jobId, file: it.file }));
-    const res = await new Promise(resolve => {
-      const got = new Array(jobs.length); let n = 0;
-      jobs.forEach((j, k) => detWaiting.set(j.id, r => { got[k] = r; detWaiting.delete(j.id); if (++n === jobs.length) resolve(got); }));
-      detector.postMessage({ type: 'detect', jobs });
-    });
-    for (let k = 0; k < part.length; k++) {
-      const r = res[k];
-      if (r.failed) continue;   // unreadable photo: stays ranked by its whole-photo fingerprint, tried again next visit
-      await store.put('crops', part[k].key, { boxes: r.boxes, embs: r.embs });
-      if (scan?.id === scanId) { const at = scan.keys.indexOf(part[k].key); if (at >= 0) scan.crops[at] = r.embs.length ? r.embs : null; }
+  const t0 = performance.now(), N = todo.length;
+  scanRow(2, { state: `Starting on ${N.toLocaleString()} photos. Working out how long this will take.`, pct: 0, help: 'The results update as it goes, and you can search and mark photos while it runs. Keep this tab open.', mode: '' });
+  // The worker queues what it is sent, so two batches stay in flight and it never waits for this thread. Each photo is saved and
+  // counted as it arrives. The time left leaves out the first photo, which also sets up the graphics card and is much slower.
+  let done = 0, sinceRank = 0, t1 = 0;
+  const finish = async (it, r) => {
+    if (!r.failed) {   // an unreadable photo stays ranked by its whole-photo fingerprint and is tried again next visit
+      await store.put('crops', it.key, { boxes: r.boxes, embs: r.embs });
+      if (scan?.id === scanId) { const at = scan.keys.indexOf(it.key); if (at >= 0) scan.crops[at] = r.embs.length ? r.embs : null; }
     }
-    done += part.length; sinceRank += part.length;
-    const secs = (performance.now() - t0) / 1000, left = (todo.length - done) * secs / done;
-    if (done < todo.length) scanRow(2, { state: `Checked ${done.toLocaleString()} of ${todo.length.toLocaleString()} photos. ${done >= 16 ? fmtLeft(left) : 'Working out how long the rest will take.'}`, pct: done / todo.length });
-    else scanRow(2, { state: `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: 'Every photo is now ranked building by building.', mode: 'done' });
-    window.__pass2 = { done, total: todo.length, secs, finished: done >= todo.length };
-    if (scan?.id === scanId && (sinceRank >= 64 || done >= todo.length)) { sinceRank = 0; refresh(true); }
-  }
+    if (run !== pass2Run) return;
+    done++; sinceRank++;
+    const now = performance.now(), secs = (now - t0) / 1000;
+    if (done === 1) t1 = now;
+    const rate = done > 1 ? (now - t1) / 1000 / (done - 1) : 0;
+    if (done < N) scanRow(2, { state: `Checked ${done.toLocaleString()} of ${N.toLocaleString()} photos. ${done > 8 ? fmtLeft((N - done) * rate) : 'Working out how long the rest will take.'}`, pct: done / N });
+    else scanRow(2, { state: `Finished ${N.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: 'Every photo is now ranked building by building.', mode: 'done' });
+    window.__pass2 = { done, total: N, secs, finished: done >= N };
+    if (scan?.id === scanId && (sinceRank >= 64 || done >= N)) { sinceRank = 0; refresh(true); }
+  };
+  const send = part => {
+    const jobs = part.map(it => ({ id: ++jobId, file: it.file }));
+    const all = Promise.all(jobs.map((j, k) => new Promise(res => detWaiting.set(j.id, r => { detWaiting.delete(j.id); res(finish(part[k], r)); }))));
+    detector.postMessage({ type: 'detect', jobs });
+    return all;
+  };
+  let inFlight = send(todo.slice(0, 8));
+  for (let i = 8; i < N && run === pass2Run; i += 8) { const next = send(todo.slice(i, i + 8)); await inFlight; inFlight = next; }
+  await inFlight;
 }
 
 async function useScan(id, live = false) {
