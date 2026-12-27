@@ -94,6 +94,7 @@
       <label class="drop" id="drop" title="Add example photos">+<input type="file" id="refInput" accept="image/*" multiple hidden data-testid="example-input"></label>
     </div>
     <p class="note">Several angles of one building work well, or one photo each of a few buildings in the style. Marking results yes or no later sharpens the search.</p>
+    <p class="note" id="exampleNote" data-testid="example-note" hidden></p>
     <div class="row" style="margin-top:12px">
       <select id="profileSelect" data-testid="profile-select"><option value="">Saved fingerprints…</option></select>
       <button id="deleteProfile" data-testid="profile-delete" disabled>Delete</button>
@@ -118,7 +119,7 @@
       </div>
       <div class="scanrow wait" id="scan2" data-testid="scan2">
         <div class="scanhead"><span class="scanname">Detailed scan</span><span class="scanstate" id="pass2Note" data-testid="pass2-note"></span></div>
-        <p class="note" style="margin:2px 0 0">Finds each building inside each photo and runs in the background after the quick scan.</p>
+        <p class="note" style="margin:2px 0 0">Finds each building and its details, such as column tops and windows, in every photo. It runs in the background after the quick scan.</p>
         <div class="bar"><div id="p2Bar"></div></div>
         <p class="note" id="p2Help" data-testid="scan2-help"></p>
       </div>
@@ -142,7 +143,8 @@
   <h3>Why there are two scans</h3>
   <p>The <b>quick scan</b> looks at each photo as a whole. It takes about half a minute per 1,000 photos, and when it ends you can search straight away.</p>
   <p>The <b>detailed scan</b> starts by itself when the quick scan ends. It finds every building inside each photo and compares them one at a time with your examples, so a street or skyline photo with one matching building can move up the list.</p>
-  <p>The detailed scan is much slower. It takes about 25 minutes per 1,000 photos on a fast computer, and the first time it downloads a 1.2 GB building finder, which this browser keeps for next time. The results update as it goes, and you can search and mark photos the whole time.</p>
+  <p>It also finds details in each photo and in your examples, such as column tops and windows. When your examples show clear column tops, or are close-ups of one detail, the results are also matched detail by detail. Other searches are ranked by whole buildings.</p>
+  <p>The detailed scan is much slower. It takes about 40 minutes per 1,000 photos on a fast computer, and the first time it downloads a 1.2 GB building finder, which this browser keeps for next time. The results update as it goes, and you can search and mark photos the whole time.</p>
   <p class="mute">Keep this tab open while it runs. If you close it, choose the same folder again later and it carries on where it stopped. Nothing leaves your computer.</p>
 </div>
 <div class="lightbox" id="lightbox"><img id="lightImg" alt=""></div>

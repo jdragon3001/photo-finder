@@ -6,6 +6,11 @@ const canPickFolders = 'showDirectoryPicker' in window;
 const BETA = 0.5, PAGE = 20, CHUNK = 64;   // the tested ranking: see eval/run.py
 const DIM = 768;
 const DELTA = 0;   // per-building rule chosen on dev data: eval/results/v2/per-building.md
+// The automatic detail weight, frozen on dev data and passed on a fresh test (eval/results/v2/auto-detail.md; details_eval.py
+// det,P=capital+window+architectural_detail,fuse=post,auto=1): on when the examples' best column-top boxes average a score of 0.5 or
+// more, or their largest detail box covers 30% or more of the photo on average; then the diffused top 500 is re-ranked by
+// rank + 3 x detail rank. Otherwise the ranking is exactly the one without details.
+const D_BETA = 20, D_CAP = 0.5, D_SHARE = 0.3, D_LAM = 3;
 
 // ---------- the embedding worker ----------
 const worker = new Worker('embed-worker.js', { type: 'module' });
@@ -35,10 +40,15 @@ function startDetector() {
       if (data.type === 'ready') res();
       else if (data.type === 'loading') {
         const p = data.progress, el = (performance.now() - (loadT0 ||= performance.now())) / 1000, mb = n => Math.round(n * 1205).toLocaleString();
-        scanRow(2, { state: `Loading the building finder. ${mb(p)} of ${mb(1)} MB are loaded. ${p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : ''}`.trim(), pct: p,
+        const left = p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : '';
+        if (pass2Active) scanRow(2, { state: `Loading the building finder. ${mb(p)} of ${mb(1)} MB are loaded. ${left}`.trim(), pct: p,
           help: 'The first time, this downloads 1.2 GB. After that it loads from this browser in a few seconds. You can search while you wait.', mode: '' });
+        else exampleNote(`Loading the building finder to look for details in your examples. ${mb(p)} of ${mb(1)} MB are loaded. ${left}`.trim());
       }
-      else if (data.type === 'preparing') scanRow(2, { state: 'Setting up the building finder on the graphics card. The scan starts in a few seconds.', pct: 0, help: 'This step takes a few seconds on every visit. You can search while you wait.', mode: '' });
+      else if (data.type === 'preparing') {
+        if (pass2Active) scanRow(2, { state: 'Setting up the building finder on the graphics card. The scan starts in a few seconds.', pct: 0, help: 'This step takes a few seconds on every visit. You can search while you wait.', mode: '' });
+        else exampleNote('Setting up the building finder on the graphics card. It looks for details in your examples in a few seconds.');
+      }
       else if (data.type === 'boxes') detWaiting.get(data.id)?.(data);
       else if (data.type === 'error') { scanRow(2, { state: 'The detailed scan could not run.', pct: 0, help: `Something went wrong (${data.message}). The results from the quick scan still work.`, mode: 'wait' }); rej(new Error(data.message)); }
     };
@@ -70,10 +80,12 @@ async function embedFiles(files, wantThumb, onProgress) {
 }
 
 // ---------- state ----------
-let examples = [];      // { id, name, thumb(blob), emb }
+let examples = [];      // { id, name, thumb(blob), emb, file, det: { cap, share, embs } once the detail boxes are found }
 let marks = { yes: new Map(), no: new Map() };   // photo key -> { emb }
 let profileName = '';
-let scan = null;        // { id, name, keys[], embs: Float32Array, meta: [{path, size, thumb}], crops: [Float32Array|null] (pass 2) }
+let scan = null;        // { id, name, keys[], embs: Float32Array, meta: [{path, size, thumb}], crops: [Float32Array|null] (pass 2),
+                        //   det: [Float32Array|null] detail crops (pass 2), detN: photos whose details were looked for }
+let scanning = false, pass2Active = false;   // the detector never starts during a quick scan
 let order = [], shown = 0;
 const liveFiles = new Map();   // photo key -> File, only for the folder chosen in this visit
 const urls = new Map();
@@ -133,6 +145,57 @@ function diffuse(rows, s0, TOP = 500, K = 20, POWER = 8, ALPHA = 0.9, ITERS = 10
   return out;
 }
 
+// The examples' detail units and the automatic weight (eval/details_eval.py auto_on and scorer). Null when the weight is 0: then the
+// ranking is exactly the one without details. Folders checked before details existed have no detail crops, so they stay as they were.
+function examplesQualify() {
+  if (!examples.length || examples.some(e => !e.det)) return false;
+  const avg = k => examples.reduce((a, e) => a + e.det[k], 0) / examples.length;
+  return avg('cap') >= D_CAP || avg('share') >= D_SHARE;
+}
+function detailQuery() {
+  if (!scan?.detN || !examplesQualify()) return null;
+  const Q = [], qo = [];
+  examples.forEach((e, k) => { Q.push(e.emb); qo.push(k); for (let u = 0; u < e.det.embs.length / DIM; u++) { Q.push(e.det.embs.subarray(u * DIM, (u + 1) * DIM)); qo.push(k); } });
+  return { Q, qo, key: examples.map(e => e.id).join() };
+}
+// M[q] for photo i: the best cosine of query unit q among the photo's units (its whole photo and its detail crops), kept per photo
+// until the examples or that photo's details change.
+let mCache = { key: '', cols: new Map() };
+function detailColumn(dq, i) {
+  if (mCache.key !== dq.key) mCache = { key: dq.key, cols: new Map() };
+  let col = mCache.cols.get(i);
+  if (!col) {
+    const units = [scan.embs.subarray(i * DIM, (i + 1) * DIM)], d = scan.det[i];
+    if (d) for (let u = 0; u < d.length / DIM; u++) units.push(d.subarray(u * DIM, (u + 1) * DIM));
+    col = Float32Array.from(dq.Q, q => Math.max(...units.map(u => dot(q, u))));
+    mCache.cols.set(i, col);
+  }
+  return col;
+}
+// Re-ranks the diffused top 500 by rank + 3 x detail rank, ties by folder order (details_eval.py fuse=post). Returns d with the
+// candidates' diffusion values handed out again in the new order, so the later steps see the same spread of values as before.
+function detailRerank(dq, idx, d) {
+  const { Q, qo } = dq, nq = Q.length, ne = examples.length;
+  const M = idx.map(i => detailColumn(dq, i));
+  const b = new Float64Array(nq);
+  for (const col of M) for (let q = 0; q < nq; q++) b[q] += col[q];
+  const z = Array.from({ length: nq }, (_, q) => {
+    const best = new Float64Array(ne).fill(-Infinity);   // best match of unit q among each other example's units
+    for (let u = 0; u < nq; u++) if (qo[u] !== qo[q]) best[qo[u]] = Math.max(best[qo[u]], dot(Q[q], Q[u]));
+    let c = 0; for (let k = 0; k < ne; k++) if (k !== qo[q]) c += best[k];
+    return D_BETA * (c / Math.max(1, ne - 1) - b[q] / M.length);
+  });
+  const zm = Math.max(...z), w = z.map(v => Math.exp(v - zm)), ws = w.reduce((a, v) => a + v, 0);
+  const sd = M.map(col => { let t = 0; for (let q = 0; q < nq; q++) t += w[q] / ws * col[q]; return t; });
+  const cand = idx.map((_, j) => j).filter(j => d[j] > -1e8).sort((a, c) => d[c] - d[a] || a - c);
+  const rd = new Map(cand.map((j, r) => [j, r]));
+  const rs = new Map([...cand].sort((a, c) => sd[c] - sd[a] || rd.get(a) - rd.get(c)).map((j, r) => [j, r]));
+  const now = [...cand].sort((a, c) => (rd.get(a) + D_LAM * rs.get(a)) - (rd.get(c) + D_LAM * rs.get(c)) || a - c);
+  const out = Float32Array.from(d);
+  now.forEach((j, r) => { out[j] = d[cand[r]]; });
+  return out;
+}
+
 function rank() {
   order = [];
   if (!scan || !examples.length) return;
@@ -161,7 +224,10 @@ function rank() {
     }
     s0[j] = best;
   });
-  const d = diffuse(rows, s0);
+  let d = diffuse(rows, s0);
+  const dq = detailQuery();
+  detailOn = !!dq;
+  if (dq) d = detailRerank(dq, idx, d);
   let s = Float32Array.from(s0, (v, j) => d[j] > -1e8 ? d[j] + 10 : v);   // diffused candidates first, the rest by plain score
   if (marks.yes.size || marks.no.size) {
     const yes = [...marks.yes.values()].map(m => m.emb), no = [...marks.no.values()].map(m => m.emb);
@@ -216,7 +282,36 @@ function renderResults(reset) {
   $('more').hidden = !(ready && shown < order.length);
 }
 
-function refresh(reset = true) { rank(); renderResults(reset); }
+let detailOn = false;
+function refresh(reset = true) { rank(); renderResults(reset); exampleNote(); }
+
+// ---------- the examples' details (the same detector as pass 2, started with pass 2 or for a folder that has detail crops) ----------
+function exampleNote(text) {
+  const el = $('exampleNote');
+  if (text === undefined) {
+    const looking = examples.some(e => e.detecting), all = examples.length && examples.every(e => e.det);
+    text = looking ? 'Looking for details in your examples, such as column tops and windows. The results may change a little when this is done.'
+      : !all ? ''
+      : !examplesQualify() ? 'Your examples are matched building by building. Close-ups of one detail, or photos with clear column tops, are also matched detail by detail.'
+      : detailOn ? 'Your examples show clear details, such as column tops, so the results are also matched detail by detail.'
+      : 'Your examples show clear details, such as column tops. The results are matched detail by detail once the detailed scan has checked this folder.';
+  }
+  el.textContent = text; el.hidden = !text;
+}
+const summarize = r => { const area = r.W * r.H, kb = r.det.boxes;
+  return { cap: Math.max(0, ...kb.filter(b => b[5] === 0).map(b => b[4])), share: Math.max(0, ...kb.map(b => (b[2] - b[0]) * (b[3] - b[1]) / area)), embs: r.det.embs, boxes: kb }; };
+async function detectExamples() {
+  const todo = examples.filter(e => !e.det && e.file && !e.detecting);
+  if (!todo.length || (!detector && !pass2Active && (scanning || !scan?.detN))) return;   // no folder to use them on yet: they are found with pass 2
+  todo.forEach(e => { e.detecting = true; }); exampleNote();
+  try { await startDetector(); } catch { todo.forEach(e => { e.detecting = false; }); exampleNote(); return; }
+  const jobs = todo.map(e => ({ id: ++jobId, file: e.file, e }));
+  const all = Promise.all(jobs.map(j => new Promise(res => detWaiting.set(j.id, r => { detWaiting.delete(j.id); j.e.detecting = false; if (!r.failed) j.e.det = summarize(r); res(); }))));
+  detector.postMessage({ type: 'detect', jobs: jobs.map(j => ({ id: j.id, file: j.file })) });
+  await all;
+  await persistProfile();
+  refresh(true);
+}
 
 function mark(key, i, kind) {
   const emb = scan.embs.slice(i * DIM, (i + 1) * DIM);
@@ -244,8 +339,9 @@ async function addExamples(files) {
   files = [...files].filter(f => EXTS.test(f.name) || f.type.startsWith('image/'));
   if (!files.length) return;
   const res = await embedFiles(files, true);
-  files.forEach((f, i) => { if (res[i]) examples.push({ id: crypto.randomUUID(), name: f.name, thumb: res[i].thumb, emb: res[i].emb }); });
+  files.forEach((f, i) => { if (res[i]) examples.push({ id: crypto.randomUUID(), name: f.name, thumb: res[i].thumb, emb: res[i].emb, file: f }); });
   renderExamples(); refresh(true);
+  detectExamples();
 }
 $('refInput').onchange = e => { addExamples(e.target.files); e.target.value = ''; };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
@@ -255,7 +351,7 @@ $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over')
 // ---------- profiles (saved in this browser only) ----------
 async function persistProfile() {
   if (!profileName) return;
-  await store.put('profiles', profileName, { name: profileName, examples, yes: [...marks.yes].map(([k, v]) => [k, v.emb]), no: [...marks.no].map(([k, v]) => [k, v.emb]), updated: Date.now() });
+  await store.put('profiles', profileName, { name: profileName, examples: examples.map(({ detecting, ...e }) => e), yes: [...marks.yes].map(([k, v]) => [k, v.emb]), no: [...marks.no].map(([k, v]) => [k, v.emb]), updated: Date.now() });
 }
 async function refreshProfiles(select) {
   const all = await store.all('profiles');
@@ -281,6 +377,7 @@ $('profileSelect').onchange = async e => {
   examples = p.examples; marks = { yes: new Map(p.yes), no: new Map(p.no) };
   [...marks.yes].forEach(([k, v]) => marks.yes.set(k, { emb: v })); [...marks.no].forEach(([k, v]) => marks.no.set(k, { emb: v }));
   renderExamples(); refresh(true);
+  detectExamples();   // a fingerprint saved before its examples' details were found
 };
 $('deleteProfile').onclick = async () => {
   const name = $('profileSelect').value;
@@ -301,6 +398,7 @@ async function walk(dir, prefix, out) {
 
 async function scanFiles(name, items) {
   await modelReady;
+  scanning = true;
   const scanId = name;
   const prev = new Map();
   for (const [k, v] of await store.all('photos')) if (k.startsWith(scanId + '\u0000')) prev.set(k, v);
@@ -308,7 +406,7 @@ async function scanFiles(name, items) {
   const todo = items.filter(it => !prev.has(keyOf(it)));
   const t0 = performance.now(), N = todo.length;
   scanRow(1, { state: N ? `Starting on ${N.toLocaleString()} photos. Working out how long this will take.` : '', pct: 0, mode: '' });
-  scanRow(2, { state: 'Waiting for the quick scan to finish. Then it looks for the buildings in each photo.', pct: 0, help: '', mode: 'wait' });
+  scanRow(2, { state: 'Waiting for the quick scan to finish. Then it looks for each building and its details in every photo.', pct: 0, help: '', mode: 'wait' });
   const show1 = n => { if (n >= N) return; const el = (performance.now() - t0) / 1000;   // every 64 photos, a few seconds apart
     scanRow(1, { state: `Scanned ${n.toLocaleString()} of ${N.toLocaleString()} photos. ${fmtLeft((N - n) * el / n)}`, pct: n / N }); };
   for (let i = 0; i < N; i += 256) {
@@ -318,6 +416,7 @@ async function scanFiles(name, items) {
   }
   const secs = (performance.now() - t0) / 1000;
   scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
+  scanning = false;
   items.forEach(it => liveFiles.set(keyOf(it), it.file));
   await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now() });
   await refreshScans(scanId);
@@ -334,9 +433,11 @@ async function pass2(scanId, items) {
   const todo = [];
   for (const it of items) if (!(await store.get('crops', it.key))) todo.push(it);
   window.__pass2 = { done: 0, total: todo.length, secs: 0, finished: !todo.length };
-  if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: 'Every photo is ranked building by building.', mode: 'done' }); return; }
-  scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street or skyline photo with one matching building can move up once this scan reaches it. You can search while it runs.', mode: '' });
-  try { await startDetector(); } catch { return; }
+  if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: DONE_HELP, mode: 'done' }); detectExamples(); return; }
+  scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street photo with one matching building, or a photo with matching column tops, can move up once this scan reaches it. You can search while it runs.', mode: '' });
+  pass2Active = true;
+  detectExamples();   // called first, so the examples' photos are queued in the worker ahead of the folder's
+  try { await startDetector(); } catch { pass2Active = false; return; }
   const t0 = performance.now(), N = todo.length;
   scanRow(2, { state: `Starting on ${N.toLocaleString()} photos. Working out how long this will take.`, pct: 0, help: 'The results update as it goes, and you can search and mark photos while it runs. Keep this tab open.', mode: '' });
   // The worker queues what it is sent, so two batches stay in flight and it never waits for this thread. Each photo is saved and
@@ -344,8 +445,9 @@ async function pass2(scanId, items) {
   let done = 0, sinceRank = 0, t1 = 0;
   const finish = async (it, r) => {
     if (!r.failed) {   // an unreadable photo stays ranked by its whole-photo fingerprint and is tried again next visit
-      await store.put('crops', it.key, { boxes: r.boxes, embs: r.embs });
-      if (scan?.id === scanId) { const at = scan.keys.indexOf(it.key); if (at >= 0) scan.crops[at] = r.embs.length ? r.embs : null; }
+      await store.put('crops', it.key, { boxes: r.boxes, embs: r.embs, det: r.det, W: r.W, H: r.H });
+      if (scan?.id === scanId) { const at = scan.keys.indexOf(it.key);
+        if (at >= 0) { scan.crops[at] = r.embs.length ? r.embs : null; scan.det[at] = r.det.embs.length ? r.det.embs : null; scan.detN++; mCache.cols.delete(at); } }
     }
     if (run !== pass2Run) return;
     done++; sinceRank++;
@@ -353,7 +455,7 @@ async function pass2(scanId, items) {
     if (done === 1) t1 = now;
     const rate = done > 1 ? (now - t1) / 1000 / (done - 1) : 0;
     if (done < N) scanRow(2, { state: `Checked ${done.toLocaleString()} of ${N.toLocaleString()} photos. ${done > 8 ? fmtLeft((N - done) * rate) : 'Working out how long the rest will take.'}`, pct: done / N });
-    else scanRow(2, { state: `Finished ${N.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: 'Every photo is now ranked building by building.', mode: 'done' });
+    else { scanRow(2, { state: `Finished ${N.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: DONE_HELP, mode: 'done' }); pass2Active = false; }
     window.__pass2 = { done, total: N, secs, finished: done >= N };
     if (scan?.id === scanId && (sinceRank >= 64 || done >= N)) { sinceRank = 0; refresh(true); }
   };
@@ -368,28 +470,33 @@ async function pass2(scanId, items) {
   await inFlight;
 }
 
+const DONE_HELP = 'Every photo is now compared building by building and detail by detail.';
 async function useScan(id, live = false) {
   const rec = await store.get('scans', id);
   if (!rec) { scan = null; refresh(true); return; }
-  const embs = new Float32Array(rec.keys.length * DIM), meta = [], crops = [];
-  let p2done = 0;
+  const embs = new Float32Array(rec.keys.length * DIM), meta = [], crops = [], det = [];
+  let p2done = 0, detN = 0;
   for (let i = 0; i < rec.keys.length; i++) {
     const p = await store.get('photos', rec.keys[i]);
     embs.set(p.emb, i * DIM); meta.push({ path: p.path, size: p.size, thumb: p.thumb });
     const c = await store.get('crops', rec.keys[i]);
     crops.push(c && c.embs.length ? c.embs : null);
+    det.push(c?.det?.embs.length ? c.det.embs : null);
     if (c) p2done++;
+    if (c?.det) detN++;
   }
   if (!live) {   // a folder scanned on an earlier visit: say how far each scan got
     const n = rec.keys.length, all = p2done >= n;
     scanRow(1, { state: `All ${n.toLocaleString()} photos are scanned.`, pct: 1, mode: 'done' });
-    scanRow(2, all ? { state: `All ${n.toLocaleString()} photos are checked.`, pct: 1, help: 'Every photo is ranked building by building.', mode: 'done' }
+    scanRow(2, all ? { state: `All ${n.toLocaleString()} photos are checked.`, pct: 1, help: DONE_HELP, mode: 'done' }
       : { state: `Checked ${p2done.toLocaleString()} of ${n.toLocaleString()} photos so far.`, pct: p2done / n, help: 'This scan is paused. Choose this folder again to finish it. Until then, photos it has not reached are ranked by the quick scan.', mode: 'wait' });
   }
-  scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops };
+  scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops, det, detN };
+  mCache = { key: '', cols: new Map() };
   $('scanInfo').textContent = `${rec.count.toLocaleString()} photos scanned from ${rec.name}.`;
   $('scanInfo').dataset.count = rec.count;
   refresh(true);
+  detectExamples();
 }
 
 async function refreshScans(select) {
@@ -427,5 +534,9 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
   const scans = await store.all('scans');
   if (scans.size === 1) { const id = [...scans.keys()][0]; $('scanSelect').value = id; await useScan(id); }
   window.__app = { ready: modelReady, embedFiles: async fs => (await embedFiles(fs, false)).map(r => r && Array.from(r.emb)), crops: names => Object.fromEntries(names.map(n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? scan.crops[i] : null;
-    return [n, c ? Array.from({ length: c.length / DIM }, (_, k) => Array.from(c.subarray(k * DIM, (k + 1) * DIM))) : []]; })), boxes: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null; return [n, c ? c.boxes : null]; }))), state: () => ({ examples: examples.length, order: order.map(i => scan.meta[i].path), marks: { yes: marks.yes.size, no: marks.no.size }, scan: scan?.name, provider }) };
+    return [n, c ? Array.from({ length: c.length / DIM }, (_, k) => Array.from(c.subarray(k * DIM, (k + 1) * DIM))) : []]; })), boxes: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null; return [n, c ? c.boxes : null]; }))), state: () => ({ examples: examples.length, order: order.map(i => scan.meta[i].path), marks: { yes: marks.yes.size, no: marks.no.size }, scan: scan?.name, provider, detail: detailOn,
+      exampleDetails: examples.map(e => e.det ? { cap: e.det.cap, share: e.det.share, boxes: e.det.boxes } : null), detN: scan?.detN ?? 0 }),
+    folder: () => scan.meta.map(m => m.path),
+    details: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null;
+      return [n, c?.det ? { W: c.W, H: c.H, boxes: c.det.boxes, embs: Array.from({ length: c.det.embs.length / DIM }, (_, k) => Array.from(c.det.embs.subarray(k * DIM, (k + 1) * DIM))) } : null]; }))) };
 })();

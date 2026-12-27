@@ -45,24 +45,27 @@ function axisWeights(inSize, outSize) {
     const w = new Float64Array(hi - lo); let sum = 0;
     for (let j = 0; j < w.length; j++) { w[j] = cubic((j + lo - center + 0.5) * ss); sum += w[j]; }
     for (let j = 0; j < w.length; j++) w[j] /= sum || 1;
-    out.push({ lo, w });
+    // Pillow's fixed point (Resample.c normalize_coeffs_8bpc): each weight times 2^22, rounded away from zero
+    out.push({ lo, w: Float64Array.from(w, v => v < 0 ? Math.trunc(-0.5 + v * FIX) : Math.trunc(0.5 + v * FIX)) });
   }
   return out;
 }
+// Pillow's 8-bit sum: start at half of 2^22, add pixel x integer weight, shift right 22 bits, clip to 0..255 (exact in doubles)
+const FIX = 4194304, clip8 = v => v <= 0 ? 0 : v >= FIX * 256 ? 255 : Math.floor(v / FIX);
 // RGBA bytes of a sub-rectangle (x0, y0, sw, sh) of a photo stride W -> RGB bytes dw x dh (horizontal pass rounded to 8 bits, then vertical, like PIL)
 function resizeRGBA(src, W, x0, y0, sw, sh, dw, dh) {
   const wx = axisWeights(sw, dw), wy = axisWeights(sh, dh);
   const mid = new Uint8ClampedArray(dw * sh * 3);
   for (let y = 0; y < sh; y++) for (let x = 0; x < dw; x++) {
-    const { lo, w } = wx[x]; let r = 0, g = 0, b = 0;
+    const { lo, w } = wx[x]; let r = FIX / 2, g = FIX / 2, b = FIX / 2;
     for (let j = 0; j < w.length; j++) { const p = ((y0 + y) * W + x0 + lo + j) * 4; r += src[p] * w[j]; g += src[p + 1] * w[j]; b += src[p + 2] * w[j]; }
-    const o = (y * dw + x) * 3; mid[o] = r + 0.5; mid[o + 1] = g + 0.5; mid[o + 2] = b + 0.5;
+    const o = (y * dw + x) * 3; mid[o] = clip8(r); mid[o + 1] = clip8(g); mid[o + 2] = clip8(b);
   }
   const out = new Uint8ClampedArray(dw * dh * 3);
   for (let y = 0; y < dh; y++) { const { lo, w } = wy[y];
-    for (let x = 0; x < dw; x++) { let r = 0, g = 0, b = 0;
+    for (let x = 0; x < dw; x++) { let r = FIX / 2, g = FIX / 2, b = FIX / 2;
       for (let j = 0; j < w.length; j++) { const p = ((lo + j) * dw + x) * 3; r += mid[p] * w[j]; g += mid[p + 1] * w[j]; b += mid[p + 2] * w[j]; }
-      const o = (y * dw + x) * 3; out[o] = r + 0.5; out[o + 1] = g + 0.5; out[o + 2] = b + 0.5; } }
+      const o = (y * dw + x) * 3; out[o] = clip8(r); out[o + 1] = clip8(g); out[o + 2] = clip8(b); } }
   return out;
 }
 
