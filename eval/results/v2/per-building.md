@@ -158,3 +158,113 @@ nothing could load from disk.
 The scan area shows each scan on its own row with a bar, photos done of the total and the time left, plus the one-time download for
 the detailed scan, and a "Why are there two scans?" popover. Screenshots: film/scans-1-quick.png, scans-2-download.png,
 scans-2-detailed.png, scans-3-how.png.
+
+
+## Faster detailed scan, same results, and a clearer progress display (2026-12-27)
+
+### Where the time went
+
+Stage profile of pass 2 in the browser, the page's own code and files, 201 photos of the pass2 folder (eval/pass2_prof.mjs with
+detect_web/p2prof.html; medians per photo, WebGPU, M2 Max):
+
+| stage | ms |
+|---|---|
+| decode the photo | 3.6 |
+| 1008 px encoder input | 7.7 |
+| SAM 3 vision encoder | 1,348 (468 to queue its GPU work, 880 more until done) |
+| SAM 3 detector, prompt "building" | 377 |
+| full-size image for the crops | 1.6 |
+| crop tensors (1.3 buildings per photo) | 12.9 |
+| DINOv2 on the crops | 31 |
+
+The GPU models are 97% of the time; everything on the CPU together is about 57 ms. The prompt's text embedding was already computed
+once (a 32 KB constant), not per photo.
+
+### What changed (web/buildings/detect-worker.js, app.js)
+
+1. **The masks are no longer computed.** The boxes need only one of the encoder's six outputs (`features_72`) and three of the
+   detector's five. The rest of both graphs (34 encoder nodes and 70 detector nodes, including 3x3 convolutions at 288x288) only
+   makes masks, which the page never used. The worker now cuts both graphs to what the boxes need when it loads them (`cut()`, 40
+   lines that walk the ONNX protobuf); the weights are the same pinned Hugging Face files, nothing new is hosted. eval/pass2_cut.py
+   checks the page's cut against the same cut made with the onnx library: identical nodes, inputs, outputs, initializers and opsets.
+2. **Photos overlap.** The worker decodes the next photo while the GPU works, queues photo k's encoder and detector before it
+   finishes photo k-1's crops, and keeps at most two photos on the GPU. The page keeps the next batch queued in the worker, so the
+   GPU no longer waits for the page to save results and re-rank.
+
+Tried and dropped:
+- Asking the detector for only the box outputs without cutting the graph: same time (377 vs 378 ms), because onnxruntime runs the
+  whole graph anyway.
+- onnxruntime graph capture (replaying recorded GPU commands): fails in onnxruntime-web 1.31.1 (createBindGroup error); some nodes
+  run on the CPU, which capture does not allow. A different onnxruntime version could change the numbers, so it was not tried.
+- Batching the four prompts into one detector call: the detector has 165 reshapes fixed to batch 1, so it would need a re-exported
+  model, and batched kernels could change the numbers. Queuing the prompts back to back (below) is what batching would buy without that.
+- Sharing decoded photos between pass 1 and pass 2: decoding costs 3.6 ms of about 1,700, and holding decoded photos between the two
+  scans would take gigabytes. Batching crop fingerprints across photos: at most about 15 ms per photo.
+
+### Same results
+
+| check | result |
+|---|---|
+| cut graphs vs whole graphs, same browser, 40 photos | `features_72`, logits, boxes and presence bit-identical on 40/40; largest logit difference 0 |
+| old worker vs new worker, same browser, 201 photos (eval/pass2_ab.mjs) | boxes bit-identical 201/201; crop fingerprints bit-identical 201/201 |
+| pass2.mjs, new page | street photo rank 34 -> 9; 259/259 harness buildings found; lowest crop cosine 0.9899 (the old page: the same three numbers) |
+| detail prompts, page's path (cut graphs, prompts queued) vs today's path, same browser, the 150-photo sample (details_ab.html) | raw boxes identical on every prompt for 150/150 photos; also identical to the stored browser run (cache/detect/repeat.jsonl) for 150/150 |
+| C5 page parity (parity.mjs; bars: min cosine >= 0.995, top 20 >= 19/20) | 0.99659; 9 of 9 trials 19-20/20: pass |
+| C8 pass 1 speed (speed.mjs; bar <= 60 s per 1,000) | 33.6 s: pass |
+| C6 end to end, filmed (buildings.spec.ts, the full spec once) | A 20/20 with the harness, 18 right; after 5 yes and 5 no marks 20/20 right; C 20/20; 0 disallowed hosts: pass |
+
+### Speed
+
+Another session's SAM 3 run used this GPU for most of the afternoon (two browser pages, from about 01:13), and the owner's own Chrome
+was also drawing on it, so separate runs disagree by more than the change itself (before 1.96 s per photo, after 1.94 s, run 15
+minutes apart; the old page later measured 2.5 s per photo for its last 33 photos of the same run). The speed is therefore measured
+by taking turns on the same photos in one browser, which slows both sides alike:
+
+| comparison | old | new | new/old |
+|---|---|---|---|
+| workers, blocks of 20 photos, first two blocks (before the other run started) | 1.67 s per photo | 1.43 s per photo | 0.86 |
+| workers, all 201 photos (the other run started midway) | 2.72 s | 2.22 s | 0.82 |
+| pages, 50 photos, steady rate from the 2nd photo, 4 runs each taking turns (eval/page_ab.mjs) | 3.61, 3.73, 4.29, 4.84 s | 3.19, 3.21, 5.02, 3.75 s | 0.92 (0.87 in the first round; the other session changed jobs during the second) |
+| **pages, pass2.mjs on the 201 photos, GPU quiet (no other GPU job, 02:53-03:05), one after the other** | **1.62 s (27.1 min per 1,000)** | **1.40 s (23.4 min per 1,000)** | **0.86** |
+
+**Per 1,000 photos with the GPU to itself: 27.1 minutes before, 23.4 minutes after** (the last row; the old page's 1.62 s per photo
+matches the 1.62 s measured on 2026-12-26). Pass 1 is untouched.
+
+### What the detail step would cost
+
+Not added to the page (the owner has not decided). Measured with a quiet GPU on 40 photos of the 150-photo sample, encoder plus
+prompts, each path with the building prompt alone and with all four, in rotating order (eval/detect_web/details_marg.html):
+
+| path | building only | all four prompts | the three detail prompts add |
+|---|---|---|---|
+| today's (whole graphs, each prompt awaited) | 1,563 ms | 2,607 ms | 1,044 ms (about 350 ms each) |
+| the page's (cut graphs, prompts queued back to back, read once) | 1,359 ms | 2,129 ms | 770 ms (about 255 ms each), 26% less |
+
+With about 100 ms for the detail crops' fingerprints (details.md), pass 2 with the detail step would take about 2.27 s per photo,
+**about 38 minutes per 1,000 photos** (on today's path about 2.76 s, 46 minutes). The boxes of the two paths are identical on every
+prompt for 150/150 photos (table above).
+
+### Progress display
+
+Checked by eye in a real scan of 201 photos (eval/progress_film.mjs; film/progress-film.webm, the first 75 s at normal speed and the
+rest at 16x; screenshots film/progress-1-quick-scan.png to progress-7-finished.png). Changes:
+- Quick scan: the count and time left update every 64 photos (they updated only every 256, so a folder of a few hundred went
+  straight from "Starting" to "Finished").
+- Detailed scan: the count updates after every photo (it updated every 8, about 15 s apart). The time left leaves out the first
+  photo, which also sets up the graphics card and takes several times longer, so the first estimate is no longer too high.
+- The download says how much is loaded and how long is left ("Loading the building finder. 176 of 1,205 MB are loaded. Less than a
+  minute to go."), and the setup step that follows has its own line ("Setting up the building finder on the graphics card. The
+  scan starts in a few seconds.") instead of sitting at 100%.
+- Before the hand-off the detailed row says what it will do ("Waiting for the quick scan to finish. Then it looks for the buildings
+  in each photo."), and each starting line says the estimate is coming ("Working out how long this will take.").
+- Under 90 s the time left reads "About a minute to go." instead of "About 61 seconds to go."
+
+How steady and how right the time left was in that scan (the GPU was shared, so the scan took 12 minutes): 173 updates, it went up
+once, and every shown value was within about 10% of the time really left (shown 12 minutes at photo 9 with 11 minutes left; 6 minutes
+at photo 100 with 5.7 left; 2 minutes at photo 168 with 1.9 left). The quick scan showed three counts and never went up.
+
+### Not identical
+
+Nothing that the page computes changed. The one difference is between runs, not between versions: SAM 3 in fp16 on WebGPU can move a
+box edge between two separate browser runs (one photo of 201, IoU 0.95, in both the old and the new page's pass2.mjs run), as noted
+above; within one browser the old and new paths agree bit for bit.

@@ -156,3 +156,17 @@ To test it honestly a new set was built, because the earlier test parts were alr
 - Style and street searches: unchanged (nine of ten styles identical, the tenth within 0.005).
 
 Edge slivers: seven traps listed and tested on dev (tall towers, cut-off subjects, corner buildings, close-ups, panoramas, the whole-photo score, ...). Every edge rule removed right photos about as often as wrong ones, because a sliver is often a slice of a same-style neighbour. The fresh score of the best candidate moved every number by under 0.004. Decision: no ranking change; the better fix is a display one (show the whole photo when the match came from an edge sliver).
+
+## 2026-12-27 Detailed scan 14% faster, same results, clearer progress
+
+The owner asked for less waiting without losing any accuracy, and above all a progress display that says plainly what is happening.
+
+Where the time went: 97% of the detailed scan is the two SAM 3 models on the graphics card; decoding, cropping and the fingerprints of the crops together are about 57 ms of 1.7 s per photo. So the CPU tricks that sound good (overlapping, sharing decoded photos) could only save a few percent.
+
+The real waste: SAM 3 also draws a mask around every building it finds, and the page never used the masks. Cutting the mask part out of both models when the page loads them (same weights, same files) makes every number it does use come out bit for bit the same, and pass 2 goes from 1.62 to 1.40 s per photo: 27 to 23 minutes per 1,000 photos. Checked three ways: the cut models against the whole ones on the same photos, the old page's worker against the new one on 201 photos (every box and every crop fingerprint identical), and the page's own end-to-end checks.
+
+A lesson in measuring: another session was running SAM 3 on the same graphics card for most of the afternoon, and two runs fifteen minutes apart disagreed by more than the change itself. Taking turns on the same photos in one browser gave a steady answer, and a final run on a quiet card confirmed it.
+
+Progress display: the detailed scan now counts every photo instead of every eighth, its time left ignores the slow first photo, the 1.2 GB download says how much is loaded and how long is left, and the graphics-card setup has its own sentence instead of sitting at 100%. In a real 201-photo scan the time left stepped down one minute at a time, rose once in 173 updates, and was within about 10% of the truth.
+
+If the detail matching is added, its three extra prompts cost 0.77 s per photo on the faster path instead of 1.04 s: about 38 minutes per 1,000 photos instead of 46.
