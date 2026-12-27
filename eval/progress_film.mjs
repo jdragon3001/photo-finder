@@ -33,12 +33,14 @@ try {
     ['progress-6-almost-done', (a, b, p) => p && p.done >= p.total - 3 && !p.finished],
     ['progress-7-finished', (a, b, p) => p && p.finished],
   ];
+  const exShots = [['progress-0-example-details', ex => /^Looking for details/.test(ex)], ['progress-8-example-details-found', ex => /^Your examples/.test(ex)]];
   for (;;) {
     const s = await page.evaluate(() => ({ a: document.getElementById('scanNote').textContent, b: document.getElementById('pass2Note').textContent,
-      help: document.getElementById('p2Help').textContent, w1: document.getElementById('scanBar').style.width, w2: document.getElementById('p2Bar').style.width, p: window.__pass2 }));
+      help: document.getElementById('p2Help').textContent, ex: document.getElementById('exampleNote').textContent, w1: document.getElementById('scanBar').style.width, w2: document.getElementById('p2Bar').style.width, p: window.__pass2 }));
     s.t = (Date.now() - t0) / 1000;
     const last = log[log.length - 1];
-    if (!last || last.a !== s.a || last.b !== s.b || last.help !== s.help) log.push(s);
+    if (!last || last.a !== s.a || last.b !== s.b || last.help !== s.help || last.ex !== s.ex) log.push(s);
+    for (const w of exShots) if (!shots.includes(w[0]) && w[1](s.ex)) { await page.locator('#s-examples').screenshot({ path: `${FILM}/${w[0]}.png` }); shots.push(w[0]); }
     for (const w of want) if (!shots.includes(w[0]) && w[1](s.a, s.b, s.p)) {
       await page.locator('#scans').screenshot({ path: `${FILM}/${w[0]}.png` }); shots.push(w[0]);
     }
@@ -64,5 +66,5 @@ for (const [row, key] of [['quick scan', 'a'], ['detailed scan', 'b']]) {
   for (const s of rows) console.log(`  ${s.t.toFixed(0).padStart(5)} s  "${s[key]}"  shown ${secsOf(s[key])} s, really left ${(rowEnd - s.t).toFixed(0)} s`);
 }
 console.log('every state line in order:');
-for (const s of log) console.log(`  ${s.t.toFixed(0).padStart(5)} s | ${s.a} | ${s.b} | ${s.help}`);
+for (const s of log) console.log(`  ${s.t.toFixed(0).padStart(5)} s | ${s.a} | ${s.b} | ${s.help} | examples: ${s.ex}`);
 console.log('screenshots:', shots.map(s => `${FILM}/${s}.png`).join(', '));
