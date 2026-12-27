@@ -96,6 +96,6 @@ for r, j in enumerate(top):
         txt = lab.get(p, "?")
     ImageDraw.Draw(sheet).text((x + 3, y + T + 2), f"#{r + 1} {txt}"[:34], fill="black", font=font)
 Path("results/v2/grids").mkdir(parents=True, exist_ok=True)
-out = f"results/v2/grids/det_{name}_{'det' if o['det'] else 'pb'}.jpg"
+out = f"results/v2/grids/det_{name}_{('lam' + str(o['lam']).rstrip('0').rstrip('.')) if o['det'] else 'pb'}.jpg"
 sheet.save(out, quality=85)
 print(out)
