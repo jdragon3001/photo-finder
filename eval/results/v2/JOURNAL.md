@@ -131,3 +131,16 @@ It's like hiring a sommelier with a great nose instead of training one from scra
 Each change stayed only if it scored better on wines the sommelier had never tasted. That is the anti-overfitting rule.
 
 Training our own taster was tried once. It got better at the wines it practised on and worse at new ones, so it was dropped.
+
+## 2026-12-27 Column result (test split, scored once)
+
+Detail matching: SAM 3 finds column tops ("capital"), windows and "architectural detail" inside each photo; each detail gets its own DINOv2 fingerprint; photos whose details match the examples' shared details move up.
+
+Top-20 precision, today -> detail matching (strong setting), on photos never tuned on:
+- Corinthian temples 0.26 -> 0.67; Ionic temples 0.21 -> 0.41; Ionic close-ups 0.11 -> 0.38
+- Corinthian close-ups 0.81 -> 0.84; Doric 0.15 -> 0.22 (still weak: a plain capital looks like any plain capital)
+- Window queries (non-column) 0.70 -> 0.75
+
+The catch, and why it is not on by default: always on, it costs street and skyline searches (wide-set top-20 drops 0.79 -> 0.76 strong, AP 0.644 -> 0.638 even at the light setting). The wide bar says "must not get worse", so it fails as a default. Proposed: a "Match the detail" switch, off by default. Extra cost when on: about 1.25 s per photo in the detailed scan (27 -> 48 min per 1,000).
+
+Anti-overfitting: order photos split by building before any score; ~25 settings tried on dev only; both settings frozen and committed before the test; test scored once. The RTX 3090 ran 10,144 photos 5x faster than the browser after a 150-photo parity check (boxes 53/53).
