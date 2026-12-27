@@ -71,7 +71,10 @@ for k, e in enumerate(ex[:8]):
     else:
         im = Image.open(ex_paths[k]).convert("RGB")
     im.thumbnail((T, T)); sheet.paste(im, (k * T, 0))
-d0.text((4, T + 4), f"examples ({name}); {method}; pool {len(pool)} photos", fill="black", font=font)
+lam_txt = ""
+if o["det"] and o.get("auto"):
+    lam_txt = f"; auto weight {o['alam'] if E.auto_on(U, D, ex, o) else 0}"
+d0.text((4, T + 4), f"examples ({name}); {method}{lam_txt}; pool {len(pool)} photos", fill="black", font=font)
 right_n = 0
 for r, j in enumerate(top):
     p = pool[j]
@@ -96,6 +99,6 @@ for r, j in enumerate(top):
         txt = lab.get(p, "?")
     ImageDraw.Draw(sheet).text((x + 3, y + T + 2), f"#{r + 1} {txt}"[:34], fill="black", font=font)
 Path("results/v2/grids").mkdir(parents=True, exist_ok=True)
-out = f"results/v2/grids/det_{name}_{('lam' + str(o['lam']).rstrip('0').rstrip('.')) if o['det'] else 'pb'}.jpg"
+out = f"results/v2/grids/det_{name}_{('auto' if o.get('auto') else 'lam' + str(o['lam']).rstrip('0').rstrip('.')) if o['det'] else 'pb'}.jpg"
 sheet.save(out, quality=85)
 print(out)

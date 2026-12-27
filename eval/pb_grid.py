@@ -14,7 +14,13 @@ from PIL import Image, ImageDraw, ImageFont
 name, method, ex = sys.argv[1], sys.argv[2], sys.argv[3:]
 import pb_eval as E  # noqa: E402
 
+import os
 U = E.Units(E.parse(method).get("mode", "crop"))
+SLIVER = os.environ.get("SLIVER")   # an edge-sliver rule (slivers.py) applied to the building boxes, e.g. edge=0.01,w=0.15
+if SLIVER:
+    import slivers
+    U = slivers.Filtered(U, SLIVER)
+    U.done = U.U.done
 o = E.parse(method)
 wide = {r["path"]: r for r in csv.DictReader(open("data/v2/wide/photos.csv"))}
 wl = {r["photo_id"]: r for r in csv.DictReader(open("data/v2/wide/labels.csv"))}
@@ -55,6 +61,6 @@ for r, j in enumerate(top):
         txt = lab.get(p, "?")
     ImageDraw.Draw(sheet).text((x + 3, y + T + 2), f"#{r + 1} {txt}"[:34], fill="black", font=font)
 Path("results/v2/grids").mkdir(parents=True, exist_ok=True)
-out = f"results/v2/grids/pb_{name}_{'today' if method == 'today' else 'pb'}.jpg"
+out = f"results/v2/grids/pb_{name}_{'today' if method == 'today' else 'pb'}{'_sliver' if SLIVER else ''}.jpg"
 sheet.save(out, quality=85)
 print(out)

@@ -88,13 +88,30 @@ class Details:
 def parse(name):
     if name.startswith("pb") or name == "today":
         return {"det": 0, "name": PB if name == "pb" else name}
-    o = {"det": 1, "P": "column_capital", "thr": 0.3, "area": 0.002, "max": 4, "beta": 20.0, "lam": 0.5, "fuse": "pre", "wq": 1, "wx": 1, "wb": 0, "gate": 0.0}
+    o = {"det": 1, "P": "column_capital", "thr": 0.3, "area": 0.002, "max": 4, "beta": 20.0, "lam": 0.5, "fuse": "pre", "wq": 1, "wx": 1, "wb": 0, "gate": 0.0,
+         "auto": 0, "acap": 0.5, "adet": 0.3, "alam": 3.0}
     for kv in name.split(",")[1:]:
         k, v = kv.split("=")
         o[k] = v if k in ("P", "fuse") else float(v)
     o["max"] = int(o["max"])
     o["P"] = tuple(o["P"].split("+"))
     return o
+
+
+def auto_on(U, D, ex, o):
+    """True when the examples look like a column or close-up search: the mean over examples of the best "capital" box score is at
+    least acap, or the mean over examples of the largest kept detail box's share of the photo is at least adet. A detail-crop query
+    (a tuple key: the crop is the whole example) counts as share 1. No labels: only SAM 3 boxes of the examples themselves."""
+    cap, share = [], []
+    for p in ex:
+        if isinstance(p, tuple):
+            cap.append(0.0); share.append(1.0)
+            continue
+        ks = D.kept(p, o["P"], o["thr"], o["area"], o["max"])
+        W, H = D.size[p] if p in D.size else (U.pool[p]["W"], U.pool[p]["H"]) if p in U.pool else __import__("PIL.Image", fromlist=["Image"]).open(p).size
+        cap.append(max([float(D.box[i][4]) for i in ks if D.prompt[i] == "capital"], default=0.0))
+        share.append(max([float((D.box[i][2] - D.box[i][0]) * (D.box[i][3] - D.box[i][1])) / (W * H) for i in ks], default=0.0))
+    return float(np.mean(cap)) >= o["acap"] or float(np.mean(share)) >= o["adet"]
 
 
 def seg_max(S, owner, n):
@@ -152,6 +169,8 @@ def scorer(U, D, name, info=None):
         w = np.exp(z - z.max()); w /= w.sum()
         sd = w @ M
         lam = o["lam"]
+        if o["auto"]:   # Task A: the weight decides itself from the examples alone (auto_detail.py, results/v2/auto-detail.md)
+            lam = o["alam"] if auto_on(U, D, ex, o) else 0.0
         if o["gate"] > 0:
             g = float((c - b).max())
             lam *= float(np.clip((g - o["gate"]) / o["gate"], 0, 1))
