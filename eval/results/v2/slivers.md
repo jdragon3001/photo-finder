@@ -97,3 +97,23 @@ The grids show the real annoyance is a match driven by a fragment the researcher
 whole photo instead of the box in the tile when the winning box is an edge sliver (a display change, not a ranking change); or
 fingerprint an edge box without growing it into the neighbour (tight crop for boxes that touch the frame edge), so a sliver wins only
 on its own content.
+
+## Fresh test (scored once, 2026-12-27, results/v2/fresh.json)
+
+Fresh set: 2,913 new Commons photos frozen in results/v2/fresh.sha256 before the score (see auto-detail.md for how it was built).
+The candidate was scored once beside today's ranking, for information only:
+
+| | today | candidate (Task B) |
+|---|---|---|
+| column orders, mean top-20 precision (5 cells, 150 trials) | 0.2223 | 0.2238 |
+| styles, top-20 precision (10 styles, 200 trials) | 0.2829 | 0.2861 |
+| styles, average precision | 0.2622 | 0.2622 |
+| styles, wide hits@20 | 3.6225 | 3.6225 |
+| styles, wide recall@100 | 0.5853 | 0.5864 |
+| styles, top-20 precision over single-building photos | 0.1345 | 0.1365 |
+
+Every number moves by less than 0.004; the only visible change is Baroque (p20 0.418 to 0.450). This is in the direction of the dev
+classes (+0.0014) and against the dev street and column bars, so it does not settle the trade the dev data showed. **The decision
+stays: change nothing.** Changing a decision because of a test score would spend the fresh set the same way the earlier test splits
+were spent. If the owner wants the sliver change, the honest route is one of the two ideas above, tuned on dev and checked on a new
+test set.

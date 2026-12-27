@@ -144,3 +144,15 @@ Top-20 precision, today -> detail matching (strong setting), on photos never tun
 The catch, and why it is not on by default: always on, it costs street and skyline searches (wide-set top-20 drops 0.79 -> 0.76 strong, AP 0.644 -> 0.638 even at the light setting). The wide bar says "must not get worse", so it fails as a default. Proposed: a "Match the detail" switch, off by default. Extra cost when on: about 1.25 s per photo in the detailed scan (27 -> 48 min per 1,000).
 
 Anti-overfitting: order photos split by building before any score; ~25 settings tried on dev only; both settings frozen and committed before the test; test scored once. The RTX 3090 ran 10,144 photos 5x faster than the browser after a 150-photo parity check (boxes 53/53).
+
+## 2026-12-27 Automatic detail weight and edge slivers (fresh test set, scored once)
+
+The owner wanted detail matching on without a switch, and the slivers fixed only if it could be done safely.
+
+Automatic weight: the search looks at its own example photos. If SAM 3 sees a confident column top in them (mean best "capital" score at least 0.5), or a detail fills a large part of them (mean largest detail at least 30% of the photo), detail matching gets weight 3; otherwise the ranking is exactly today's. Two round numbers, chosen on dev data only, frozen before the test.
+
+To test it honestly a new set was built, because the earlier test parts were already used: 2,913 new Commons photos, none from any earlier pool, labelled by the same Haiku first pass and two blind Opus readers with a third on disagreements, frozen by hash, scored once. Results, top-20 precision:
+- Column searches: 0.22 today -> 0.28 automatic (the fixed strong setting gets 0.29). Corinthian temples 0.29 -> 0.55. Close-ups do not get worse, while the fixed setting lowered them.
+- Style and street searches: unchanged (nine of ten styles identical, the tenth within 0.005).
+
+Edge slivers: eight traps listed and tested on dev (tall towers, cut-off subjects, corner buildings, close-ups, panoramas, the whole-photo score, ...). Every edge rule removed right photos about as often as wrong ones, because a sliver is often a slice of a same-style neighbour. The fresh score of the best candidate moved every number by under 0.004. Decision: no ranking change; the better fix is a display one (show the whole photo when the match came from an edge sliver).

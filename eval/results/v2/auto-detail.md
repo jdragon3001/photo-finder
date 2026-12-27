@@ -85,7 +85,20 @@ prefers photos where capitals are large over street views where they are a few p
 
 ## Grids (results/v2/grids/det_auto_<query>_<pb|auto>.jpg)
 
-See the section below, filled in after looking at each grid.
+Each query was drawn with today's ranking (`_pb`) and with the automatic rule (`_auto`), top 40, on dev data.
+
+| query | weight chosen | what the grid shows |
+|---|---|---|
+| Ionic, full views | 3 | Clearly more Ionic than today; boxes land on Ionic capitals; the stereo-card repeats of today's grid are gone. Intruders: Corinthian at #6 and #33, and one shopfront with Ionic pilasters three times. |
+| Ionic, close-ups | 0 | Same as today: mostly Ionic and Corinthian capitals together. This is the 61% of Ionic close-up searches the rule leaves off. |
+| Doric, full views | 0 | Same as today: temple fronts and porticos, many of them Ionic. Doric stays the weakest order with or without detail matching. |
+| Corinthian, full views | 3 | Almost all 40 are Corinthian (Roman temples, tholoi, Beaux-Arts banks with Corinthian orders); boxes on the capitals; one Ionic close-up (#29). |
+| Gothic, street/wide | 0 | Identical to today (Gothic, then Romanesque). |
+| East Asian, street/wide | 0 | Identical to today; 40 of 40 East Asian temples. |
+| Art Nouveau, window crops | 3 | Central European and Art Nouveau facades with matching windows boxed. One automatic example crop is a thin sliver of the facade. |
+
+What a researcher would see: column searches the rule recognises get visibly purer; street and style searches are untouched; the
+searches the rule misses look exactly like today, never worse.
 
 ## Not overfitting
 
@@ -102,3 +115,61 @@ See the section below, filled in after looking at each grid.
 - A hand-cropped detail counts as share 1 in the harness; in the page, SAM 3 would box the detail inside the crop, which should give a
   large share but was not measured here.
 - The dev-class check detects only each scored trial's top 60 plus a random 1,000 (as details.md).
+- Fresh test limits: Doric close-ups had too few photos to score; the fresh Ionic close-up cell has 15 groups and Task A left it
+  unchanged (0.150), so the rule's weak spot on Ionic close-ups seen on dev is neither confirmed nor ruled out; 58% of fresh photos
+  were detected on the 3090 (parity-checked) rather than the browser; the fresh styles are the 10 with enough photos, not all 25.
+
+## Fresh test set (built after the rule was frozen, scored once)
+
+**How it was built** (eval/fresh.py, committed fdf97d8 before any score, frozen b70fe4d):
+- 2,913 new Wikimedia Commons photos. Commons full-text search answered "too busy" to every request from this machine, so the photos
+  come from category listings and Wikidata:
+  - column orders: per-country capital, column, colonnade and portico categories that order-dev never listed (1,019 photos,
+    including a 121-photo close-up top-up from unlisted capital categories);
+  - streets and skylines: new "Skylines of ..." categories and Wikidata squares, streets, old towns and historic districts (701);
+  - single buildings: Wikidata buildings of every v2 class that v2 never used (1,193).
+- Nothing already in eval/data/v2: file ids checked against every v2 pool, files linked to a v2 or order-dev building dropped (818),
+  phash within 6 bits of any earlier photo or of each other dropped (4).
+- Labels with the existing pipeline: a Haiku first pass on street and single photos (190 clear "no" dropped), two blind Opus readers
+  per scheme (style: wide_task.md with wide_reader_A/B; order: order_task.md with order_reader_A/B; the order readers agreed on 87%),
+  and a third Opus reader on disagreements (181 style photos, 132 order photos; new briefs wide_reader_C.md and order_reader_C.md).
+- Detections: the browser path (detect_details.mjs) for 1,216 photos; the RTX 3090 with the same SAM 3 files for the other 1,697,
+  after a parity check on the 1,152 photos both ran (browser as reference; boxes matched at IoU 0.9: building 96.4%, capital 95.6%,
+  window 92.6%, architectural detail 93.5%; matched crop fingerprints median cosine 0.9991). This is the level details.md accepted.
+  The browser alone ran at about 10 photos a minute while another program shared the GPU.
+- Trials (fresh_eval.py, same designs as dev): column orders 5 cells x 30 trials (Doric close-ups: only 8 groups, too few right
+  photos left once examples are taken, so no trials); styles 10 styles x 20 trials (baroque, Byzantine, Gothic, International Modern,
+  Japanese, Mughal, Queen Anne, Romanesque, Second Empire, Spanish Mission; the other styles had under 10 single-building groups).
+  Pools add 1,500 (orders) or 1,000 (styles) already-detected v2 background photos.
+
+**Results** (top-20 precision unless named; results/v2/fresh.json):
+
+| | today | Task A (auto) | lam 4 (fixed) |
+|---|---|---|---|
+| column orders, mean of 5 cells | 0.222 | **0.284** | 0.288 |
+| Doric full | 0.319 | 0.325 | 0.356 |
+| Ionic full | 0.063 | 0.096 | 0.170 |
+| Ionic close | 0.150 | 0.150 | 0.087 |
+| Corinthian full | 0.288 | 0.548 | 0.580 |
+| Corinthian close | 0.291 | 0.302 | 0.245 |
+| styles p20 (10 styles) | 0.2829 | 0.2824 | 0.3143 |
+| styles average precision | 0.2622 | 0.2617 | 0.2719 |
+| styles wide hits@20 | 3.6225 | 3.6175 | 3.6200 |
+| styles wide recall@100 | 0.5853 | 0.5841 | 0.5807 |
+| styles p20 over single-building photos | 0.1345 | 0.1335 | 0.1523 |
+
+**Against the bars:**
+- Column orders keep most of the lam-4 gain: Task A keeps 95% (0.062 of 0.065) and, unlike lam 4, does not lower either close-up
+  cell. Pass.
+- Street and style searches not worse: every style metric within 0.005 of today; nine of ten styles are identical, Romanesque moves
+  0.300 to 0.295. Pass.
+- The 15-class bar is a dev bar (the fresh set has no 15-class design); it passed on dev (0.9052 vs 0.9063).
+
+**What lam 4 shows here.** On the fresh styles the fixed weight looks better (p20 +0.031), but almost all of it is one style: Gothic
+goes from 0 to 0.35. Without Gothic, lam 4 averages about -0.004 per style and lowers wide hits for Romanesque (2.95 to 1.23), Queen
+Anne and Spanish Mission, which is the dev pattern. Today's Gothic score of exactly 0 is most likely a strict-label effect (not checked
+photo by photo): the background v2 photos (dev classes, Romanesque churches among them) never count as right and probably fill today's
+top 20 for Gothic queries, while detail matching on windows pulls fresh Gothic photos up past them. This is worth a look in a future dev study; it does not change Task A.
+
+**Verdict:** the automatic weight passes on a fresh, untouched set: column searches gain almost as much as with the fixed weight,
+style and street searches are unchanged. Proposed for the page.
