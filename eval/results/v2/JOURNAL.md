@@ -214,3 +214,22 @@ stays as it is and the page did not change.
 
 How overfitting was avoided: dev photos only, held-out styles untouched, crop margins fixed before any score, the blind check made without
 seeing results, and no threshold tuned on these crops.
+
+## 2026-12-27 Showing what caused each match
+
+A search result used to be just a photo and a rank. Now each result shows why it is there. Once the detailed scan has checked a photo,
+the part that matched is outlined and the rest is dimmed a little: a building, or a detail such as one column top. A small label says
+"Matched on this building", "Matched on this detail" or "Matched on the whole photo", and opening the photo explains it in a sentence.
+Until the detailed scan reaches a photo, nothing is shown, so the page never claims something that could still change.
+
+Why it matters: earlier tests found that a thin slice of a neighbouring building at the edge of a photo sometimes wins the match.
+Every attempt to fix that in the ranking made other searches worse, so the ranking stayed. Now the researcher can see it at a glance:
+an outline hugging the edge around a sliver of the wrong building. With column crops as examples, the outline lands on the exact
+capital that matched, which is also a nice check that the page is looking at what the researcher meant.
+
+The display changes nothing in the ranking. Ten searches, each with and without yes/no marks, were ranked by the page before and
+after the change: all 20 rankings were identical, photo for photo, over 1,293 photos. The outlines were checked by eye on wide and
+tall photos, on a desktop and a phone-sized screen, and on photos whose camera stored them sideways.
+
+Along the way a real bug turned up: in fresh visits the detailed scan often failed to start ("the requested file could not be read").
+The way the page assembled the 1.2 GB model let Chrome park it on disk and then fail to read it back. A five-line change fixed it.

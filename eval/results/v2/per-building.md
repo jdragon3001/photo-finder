@@ -374,3 +374,65 @@ Filmed in a real 201-photo scan with four examples (progress_film.mjs; film/prog
 - A folder that pass 2 has only partly reached: photos not yet reached have only their whole photo as a unit, which is the harness's
   rule for undetected photos, so the re-rank applies to a partial folder as the harness would.
 - Run-to-run: SAM 3 fp16 on WebGPU can still move a box between separate browser runs; in these runs no box moved (150/150, 259/259).
+
+## What caused the match, shown on each result (2026-12-27)
+
+The owner asked for the display-only answer to edge slivers (slivers.md): instead of changing the ranking, show the researcher which
+part of the photo caused the match.
+
+### What the researcher sees (web/buildings/app.js, index.html)
+
+- On each result, once the detailed scan has checked that photo, the part that won is outlined in amber and the rest of the photo is
+  dimmed a little: the building box that set the photo's score, or, when detail matching is on, the detail box (a column top, a
+  window or another detail) that carried most of the detail score. A label in the corner says "Matched on this building", "Matched
+  on this detail" or, in a quieter style with no outline, "Matched on the whole photo". Hovering gives the full sentence.
+- When the box is mostly cropped out of the square-ish preview, the label says "Open to see what matched" and the tooltip says so.
+- Opening a result shows the photo whole with the same outline and a sentence under it, for example "Matched on the outlined detail.
+  The finder took it for a column top, and it looks like the details in your examples." or "Matched on the whole photo. No single
+  building or detail in it matched your examples better than the photo as a whole."
+- Before the detailed scan has reached a photo, its tile shows nothing (no outline, no label), because the answer could still change.
+  The opened view then says "The detailed scan has not checked this photo yet, so for now it is matched on the whole photo."
+
+How the winning part is chosen, from numbers the ranking already computes (nothing is recomputed differently): per building, the unit
+whose fingerprint scored highest against the examples' prototype (whole photo or a building crop; this is s0 in rank()). With detail
+matching on, each of the examples' units (whole examples and their detail crops) picks its best unit in the photo; those picks are
+weighted by the detail step's own weights, and if the heaviest is a detail crop, that detail is shown. Otherwise the building rule
+applies. The boxes are the detector's own boxes (the fingerprinted crop is a square around each box; the box is clearer to read).
+
+### Ranking unchanged
+
+| check | bar | result | met |
+|---|---|---|---|
+| explain_ab.mjs: 10 example sets x (no marks, 2 yes + 1 no), saved with their detail crops once, then ranked by app.js before this change and after, in fresh browsers on the 1,293-photo dev folder (pass 2 done) | every photo in the same place | 20 of 20 rankings identical over all 1,292-1,293 photos (3 with detail matching on, 7 off); the old page ranked the same twice | yes |
+| pass2.mjs | street photo in top 20; crop parity | rank 34 -> 9; 259/259 harness buildings with the same box; lowest crop cosine 1.0000 (2.53 s per photo) | yes |
+| details_top20.mjs, 700-photo dev folder, 6 dev example sets | 19-20/20, rule as the harness | rule on and off as the harness 6/6; top 20 shared 20, 19, 20 (on) and 20, 20, 20 (off), as before; pass 2 39.4 min per 1,000 | yes |
+| C5 page parity (parity.mjs, RES=results/v2) | min cosine >= 0.995, top 20 >= 19/20 | min cosine 1.00000; 9/9 trials 20/20 | yes |
+| C8 pass 1 speed (speed.mjs) | <= 60 s / 1,000 | 35.0 s | yes |
+| C6 end to end, filmed (buildings.spec.ts, the full spec once, last) | its own bars | A 20/20 with the harness, 20 right; after 5 yes and 5 no marks 20/20 right; C 20/20 with the harness; 0 disallowed hosts | yes |
+| frozen.sha256 | all OK | all OK | yes |
+
+### Seen by eye (film/why-*.png, device pixel ratio 2, desktop 1280 px and narrow 390 px)
+
+- Building won: why-building-*.png (doric search, #1), and a tall photo cropped in the tile: why-building-portrait-*.png.
+- Detail won: why-detail-*.png (ionic column crops; the outline sits exactly on one capital) and why-detail-portrait-*.png.
+- Edge sliver won: why-sliver-*.png (Art Nouveau search, #9: a thin slice of a pale green neighbour at the left edge wins, not the pink
+  facade), why-sliver2-*.png (#12). The grid shows several more (#4, #8, #13).
+- Whole photo won: why-whole-*.png.
+- Before the detailed scan: why-pending-desktop.png (no outline, no label on any tile).
+- EXIF orientation: why-exif-*.png. Three photos stored rotated with an orientation tag (6, 8, 3) beside upright copies: the boxes
+  agree to within a pixel in shown coordinates (for example 269.1,156.8,623.5,642 upright and 270,156.7,622.6,641.6 tagged 8) and the
+  outlines sit on the same building in the tiles and the opened view.
+- Alignment holds under object-fit: cover in the 3:2 tiles (wide and tall photos), in the uncropped opened view, at both widths.
+
+### Also fixed: the building finder sometimes failed to load
+
+While testing, the detailed scan failed to start in most fresh visits with "The requested file could not be read". The model loader
+(prep.js readAll) joined the downloaded 1.2 GB through a Blob, which Chrome can page to disk and then fail to read back. It now joins
+the bytes in an array; the bytes are the same (pass2.mjs and the checks above load through it). In a test with the old loader it
+failed 4 of 5 starts, with the new one 0 of 2, then 0 in every run since.
+
+### Seen in the screenshots
+
+- With column crops as examples and detail matching on, almost every top result is "Matched on this detail" (36-39 of the top 40); for
+  street and building searches about half are a building and half the whole photo (top 40 of 10 sets: cache/explain/why.json).
+- Edge slivers are now easy to spot: an outline hugging the photo's edge around a thin slice of a neighbouring building.
