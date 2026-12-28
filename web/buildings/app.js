@@ -187,6 +187,7 @@ function detailRerank(dq, idx, d) {
   });
   const zm = Math.max(...z), w = z.map(v => Math.exp(v - zm)), ws = w.reduce((a, v) => a + v, 0);
   const sd = M.map(col => { let t = 0; for (let q = 0; q < nq; q++) t += w[q] / ws * col[q]; return t; });
+  detWeights = { dq, w: w.map(v => v / ws) };
   const cand = idx.map((_, j) => j).filter(j => d[j] > -1e8).sort((a, c) => d[c] - d[a] || a - c);
   const rd = new Map(cand.map((j, r) => [j, r]));
   const rs = new Map([...cand].sort((a, c) => sd[c] - sd[a] || rd.get(a) - rd.get(c)).map((j, r) => [j, r]));
@@ -197,7 +198,7 @@ function detailRerank(dq, idx, d) {
 }
 
 function rank() {
-  order = [];
+  order = []; winBuilding = new Map(); detWeights = null;
   if (!scan || !examples.length) return;
   const q = queryVector();
   const exEmbs = examples.map(e => e.emb);
@@ -216,13 +217,13 @@ function rank() {
   const p0 = normalize(mean(exEmbs));
   const s0 = new Float32Array(rows.length);
   idx.forEach((i, j) => {
-    let best = dot(rows[j], p0);
+    let best = dot(rows[j], p0), bk = -1;
     const c = scan.crops?.[i];
     if (c) for (let k = 0; k < c.length / DIM; k++) {
       const u = c.subarray(k * DIM, (k + 1) * DIM), v = dot(u, p0) - DELTA;
-      if (v > best) { best = v; rows[j] = u; }
+      if (v > best) { best = v; rows[j] = u; bk = k; }
     }
-    s0[j] = best;
+    s0[j] = best; winBuilding.set(i, bk);
   });
   let d = diffuse(rows, s0);
   const dq = detailQuery();
@@ -241,6 +242,44 @@ function rank() {
     s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
+}
+
+// ---------- what caused the match (display only: read from the ranking's own numbers, changes nothing in it) ----------
+// A photo's unit that won: with detail matching on, the unit (whole photo or detail crop) that the most weight of the examples' units
+// picked as its best match, when that is a detail; otherwise the building crop that set the photo's score, or the whole photo.
+// Null until the detailed scan has checked the photo, so nothing is shown that could change once it does.
+let winBuilding = new Map(), detWeights = null;
+const DETAIL_NAME = ['a column top', 'a window', 'an architectural detail'];
+function matchOf(i) {
+  const g = scan.geo?.[i];
+  if (!g) return null;
+  const d = scan.det[i];
+  if (detailOn && detWeights && d) {
+    const { dq: { Q }, w } = detWeights, units = [scan.embs.subarray(i * DIM, (i + 1) * DIM)];
+    for (let u = 0; u < d.length / DIM; u++) units.push(d.subarray(u * DIM, (u + 1) * DIM));
+    const acc = new Float64Array(units.length);
+    Q.forEach((q, k) => { let bu = 0, bv = -Infinity; units.forEach((u, n) => { const v = dot(q, u); if (v > bv) { bv = v; bu = n; } }); acc[bu] += w[k]; });
+    let top = 0; acc.forEach((v, n) => { if (v > acc[top]) top = n; });
+    if (top > 0) { const b = g.d[top - 1]; return { kind: 'detail', box: b, W: g.W, H: g.H, name: DETAIL_NAME[b[5]] || 'a detail' }; }
+  }
+  const k = winBuilding.get(i) ?? -1;
+  return k >= 0 && g.b[k] ? { kind: 'building', box: g.b[k], W: g.W, H: g.H } : { kind: 'whole', W: g.W, H: g.H };
+}
+const WHY = { building: 'Matched on this building', detail: 'Matched on this detail', whole: 'Matched on the whole photo' };
+const OUT_OF_VIEW = { building: 'Open to see what matched', detail: 'Open to see what matched' };   // the box is mostly cropped out of the tile
+function whySentence(m) {
+  if (!m) return 'The detailed scan has not checked this photo yet, so for now it is matched on the whole photo.';
+  if (m.kind === 'building') return 'Matched on the outlined building. It looks more like your examples than the photo as a whole or any other building in it.';
+  if (m.kind === 'detail') return `Matched on the outlined detail. The finder took it for ${m.name}, and it looks like the details in your examples.`;
+  return 'Matched on the whole photo. No single building or detail in it matched your examples better than the photo as a whole.';
+}
+// The box in percent of a frame of aspect A that shows the photo with object-fit: cover (A = the photo's own aspect: no crop)
+function causeBox(el, m, A) {
+  const a = m.W / m.H, sx = Math.max(1, a / A), sy = Math.max(1, A / a);   // how much larger than the frame the shown photo is
+  const [x0, y0, x1, y1] = m.box, X = v => (v / m.W * sx - (sx - 1) / 2) * 100, Y = v => (v / m.H * sy - (sy - 1) / 2) * 100;
+  Object.assign(el.style, { left: `${X(x0)}%`, top: `${Y(y0)}%`, width: `${X(x1) - X(x0)}%`, height: `${Y(y1) - Y(y0)}%` });
+  const vis = (Math.min(100, X(x1)) - Math.max(0, X(x0))) * (Math.min(100, Y(y1)) - Math.max(0, Y(y0)));
+  return vis > 0 && vis >= 0.5 * (X(x1) - X(x0)) * (Y(y1) - Y(y0));   // at least half of it is in view
 }
 
 // ---------- rendering ----------
@@ -273,6 +312,16 @@ function renderResults(reset) {
     t.dataset.testid = 'result'; t.dataset.key = key; t.dataset.name = meta.path; t.dataset.rank = r + 1;
     t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
     t.querySelector('img').src = urlOf(meta.thumb);
+    const m = matchOf(i);
+    if (m) {
+      t.dataset.match = m.kind;
+      let title = whySentence(m);
+      let label = WHY[m.kind];
+      if (m.box) { const c = document.createElement('div'); c.className = 'cause'; t.querySelector('img').after(c);
+        if (!causeBox(c, m, 3 / 2)) { title += ' Most of it is cut off in this preview. Open the photo to see all of it.'; label = OUT_OF_VIEW[m.kind]; } }
+      const w = document.createElement('span'); w.className = 'why' + (m.kind === 'whole' ? ' whole' : ''); w.textContent = label; t.append(w);
+      t.title = title;
+    }
     t.onclick = () => openLight(key);
     t.querySelector('.y').onclick = e => { e.stopPropagation(); mark(key, i, 'yes'); };
     t.querySelector('.n').onclick = e => { e.stopPropagation(); mark(key, i, 'no'); };
@@ -331,6 +380,10 @@ async function openLight(key) {
   const f = liveFiles.get(key);
   if (f) src = URL.createObjectURL(f);
   $('lightImg').src = src; $('lightbox').classList.add('open');
+  const m = matchOf(i), c = $('lightCause');
+  c.hidden = !m?.box;
+  if (m?.box) causeBox(c, m, m.W / m.H);
+  $('lightCap').textContent = whySentence(m);
 }
 $('lightbox').onclick = () => $('lightbox').classList.remove('open');
 
@@ -447,7 +500,7 @@ async function pass2(scanId, items) {
     if (!r.failed) {   // an unreadable photo stays ranked by its whole-photo fingerprint and is tried again next visit
       await store.put('crops', it.key, { boxes: r.boxes, embs: r.embs, det: r.det, W: r.W, H: r.H });
       if (scan?.id === scanId) { const at = scan.keys.indexOf(it.key);
-        if (at >= 0) { scan.crops[at] = r.embs.length ? r.embs : null; scan.det[at] = r.det.embs.length ? r.det.embs : null; scan.detN++; mCache.cols.delete(at); } }
+        if (at >= 0) { scan.crops[at] = r.embs.length ? r.embs : null; scan.det[at] = r.det.embs.length ? r.det.embs : null; scan.geo[at] = geoOf(r); scan.detN++; mCache.cols.delete(at); } }
     }
     if (run !== pass2Run) return;
     done++; sinceRank++;
@@ -470,11 +523,13 @@ async function pass2(scanId, items) {
   await inFlight;
 }
 
+// A photo's boxes for the display: the photo's size, its building boxes and its detail boxes, in the order of their fingerprints
+const geoOf = c => c?.W ? { W: c.W, H: c.H, b: c.boxes, d: c.det?.boxes || [] } : null;
 const DONE_HELP = 'Every photo is now compared building by building and detail by detail.';
 async function useScan(id, live = false) {
   const rec = await store.get('scans', id);
   if (!rec) { scan = null; refresh(true); return; }
-  const embs = new Float32Array(rec.keys.length * DIM), meta = [], crops = [], det = [];
+  const embs = new Float32Array(rec.keys.length * DIM), meta = [], crops = [], det = [], geo = [];
   let p2done = 0, detN = 0;
   for (let i = 0; i < rec.keys.length; i++) {
     const p = await store.get('photos', rec.keys[i]);
@@ -482,6 +537,7 @@ async function useScan(id, live = false) {
     const c = await store.get('crops', rec.keys[i]);
     crops.push(c && c.embs.length ? c.embs : null);
     det.push(c?.det?.embs.length ? c.det.embs : null);
+    geo.push(geoOf(c));
     if (c) p2done++;
     if (c?.det) detN++;
   }
@@ -491,7 +547,7 @@ async function useScan(id, live = false) {
     scanRow(2, all ? { state: `All ${n.toLocaleString()} photos are checked.`, pct: 1, help: DONE_HELP, mode: 'done' }
       : { state: `Checked ${p2done.toLocaleString()} of ${n.toLocaleString()} photos so far.`, pct: p2done / n, help: 'This scan is paused. Choose this folder again to finish it. Until then, photos it has not reached are ranked by the quick scan.', mode: 'wait' });
   }
-  scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops, det, detN };
+  scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops, det, detN, geo };
   mCache = { key: '', cols: new Map() };
   $('scanInfo').textContent = `${rec.count.toLocaleString()} photos scanned from ${rec.name}.`;
   $('scanInfo').dataset.count = rec.count;
@@ -537,6 +593,7 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
     return [n, c ? Array.from({ length: c.length / DIM }, (_, k) => Array.from(c.subarray(k * DIM, (k + 1) * DIM))) : []]; })), boxes: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null; return [n, c ? c.boxes : null]; }))), state: () => ({ examples: examples.length, order: order.map(i => scan.meta[i].path), marks: { yes: marks.yes.size, no: marks.no.size }, scan: scan?.name, provider, detail: detailOn,
       exampleDetails: examples.map(e => e.det ? { cap: e.det.cap, share: e.det.share, boxes: e.det.boxes } : null), detN: scan?.detN ?? 0 }),
     folder: () => scan.meta.map(m => m.path),
+    why: n => order.slice(0, n).map(i => ({ path: scan.meta[i].path, ...matchOf(i) })),
     details: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null;
       return [n, c?.det ? { W: c.W, H: c.H, boxes: c.det.boxes, embs: Array.from({ length: c.det.embs.length / DIM }, (_, k) => Array.from(c.det.embs.subarray(k * DIM, (k + 1) * DIM))) } : null]; }))) };
 })();

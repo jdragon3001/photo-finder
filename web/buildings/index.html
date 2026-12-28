@@ -52,7 +52,16 @@
   .empty { color: var(--mute); text-align: center; padding: 60px 0; }
   .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10; align-items: center; justify-content: center; }
   .lightbox.open { display: flex; }
-  .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 6px; }
+  .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .lightwrap { position: relative; line-height: 0; }
+  .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 6px; }
+  .lightbox figcaption { color: #e7e5e4; font-size: 14px; max-width: min(640px, 92vw); text-align: center; }
+  /* What caused the match: the winning building or detail outlined, the rest of the photo dimmed (display only, no effect on ranking) */
+  .cause { position: absolute; border: 2px solid #fbbf24; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 0 0 9999px rgba(0,0,0,.28); pointer-events: none; }
+  .lightwrap .cause { border-width: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 0 9999px rgba(0,0,0,.4); }
+  .lightwrap { overflow: hidden; border-radius: 6px; }
+  .tile .why { position: absolute; right: 6px; bottom: 8px; max-width: calc(100% - 56px); font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .tile .why.whole { background: rgba(0,0,0,.35); color: rgba(255,255,255,.85); }
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
   .toast.show { opacity: 1; }
   .scans { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 16px; }
@@ -147,7 +156,7 @@
   <p>The detailed scan is much slower. It takes about 40 minutes per 1,000 photos on a fast computer, and the first time it downloads a 1.2 GB building finder, which this browser keeps for next time. The results update as it goes, and you can search and mark photos the whole time.</p>
   <p class="mute">Keep this tab open while it runs. If you close it, choose the same folder again later and it carries on where it stopped. Nothing leaves your computer.</p>
 </div>
-<div class="lightbox" id="lightbox"><img id="lightImg" alt=""></div>
+<div class="lightbox" id="lightbox"><figure><div class="lightwrap"><img id="lightImg" alt=""><div class="cause" id="lightCause" hidden></div></div><figcaption id="lightCap" data-testid="light-caption"></figcaption></figure></div>
 <div class="toast" id="toast"></div>
 <script type="module" src="app.js"></script>
 </body>
