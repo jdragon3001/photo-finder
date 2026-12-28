@@ -1,0 +1,101 @@
+photo_id,label,confidence,why
+u-00201,baroque,medium,curved concave corners scrolled window surround bulbous bell tower cap
+u-00202,romanesque,medium,stone tower with round arched paired belfry openings on columns
+u-00203,unclear,high,aerial city view of many buildings none dominating
+u-00204,gothic,high,pointed arches pinnacled spire polychrome stone revival church
+u-00205,interior,high,church altar interior with columns and paintings
+u-00206,unclear,medium,only a granite clad doorway and clock fragment of facade
+u-00207,art_nouveau,medium,curved gables flowing ornament arched secession windows tiled roof
+u-00208,baroque,high,twin towers with bulbous caps scrolled gable statues church
+u-00209,intl_modern,medium,glass curtain wall box under flat cantilevered slab roof
+u-00210,renaissance,medium,Lombard Renaissance facade arcaded loggias round arches flat storeys
+u-00211,byzantine_orthodox,medium,cross plan church with tiled domes on drums and bell gable
+u-00212,tudor_timber,high,black timber frame white infill jettied gable leaded windows
+u-00213,beaux_arts,high,grand symmetrical facade paired columns monumental arch sculpture balustrade
+u-00214,japanese,medium,stone torii with small wooden shrine building behind
+u-00215,persian_islamic,medium,tiered arched facade with central iwan and twin minarets
+u-00216,unclear,medium,single crenellated tower fragment with cusped windows style ambiguous
+u-00217,postmodern,high,giant decorative classical columns framing glass curtain wall bays
+u-00218,corinthian,high,ancient columns with acanthus leaf capitals carrying architrave
+u-00219,art_nouveau,medium,Vienna Secession pavilion white planes ornamented dome green ironwork
+u-00220,doric,medium,thick fluted columns without bases worn cushion capitals ancient ruin
+u-00221,other,medium,Italianate brick house bracketed eaves cupola low hipped roof
+u-00222,other,low,small gabled mosque no dome thick brick minaret not pencil thin
+u-00223,corinthian,high,ancient temple ruin fluted columns with acanthus capitals
+u-00224,second_empire,high,mansard roof with arched dormers iron cresting patterned slate
+u-00225,unclear,high,modern bridge and distant village no building dominates
+u-00226,stalinist,medium,massive symmetrical stone block giant square pillars sculpted frieze statues
+u-00227,unclear,high,street view of several buildings none dominating
+u-00228,hindu_temple,high,stepped pyramidal gopuram gateway carved with figures
+u-00229,baroque,medium,stacked bulbous tower stages volute scrolled gable sculpted portals
+u-00230,armenian,high,conical dome on cylindrical drum dark tuff stone compact church
+u-00231,brutalist,high,raw concrete slab tower separate service shaft deep modular balconies
+u-00232,interior,high,mosque mihrab and inner wall seen from inside
+u-00233,moorish,high,horseshoe arch gate interlaced blind arcading crenellations Mudejar brick
+u-00234,beaux_arts,medium,grand symmetrical theatre engaged columns rusticated base heavy cornice
+u-00235,roman_arch,medium,free standing triumphal arch round arch paired columns attic
+u-00236,byzantine_orthodox,high,onion domes with Orthodox crosses on drums bell tower church
+u-00237,art_deco,medium,vertical fluted piers rounded curved corner horizontal bands cinema
+u-00238,other,medium,whitewashed Buddhist stupa tiered spire no class features
+u-00239,intl_modern,medium,flat roof unornamented smooth stucco block plain window rows
+u-00240,unclear,high,ruined rubble piers in grass no arch visible
+u-00241,persian_islamic,medium,tall iwan portal flanked by patterned brick minarets tile ornament
+u-00242,beaux_arts,medium,symmetrical courthouse columned loggia balustraded roofline arched windows no pediment
+u-00243,stalinist,medium,symmetrical station colonnade twin towers topped by spires
+u-00244,other,medium,neoclassical semicircular colonnade rotunda no pediment not ancient
+u-00245,roman_arch,high,amphitheatre curved wall two tiers of round arches on piers
+u-00246,stalinist,medium,massive symmetrical Soviet block giant columns heavy cornice balustrade
+u-00247,art_deco,high,stepped setbacks vertical piers ziggurat tower smooth stone facades
+u-00248,art_deco,medium,stepped central bay curved corners geometric lettering smooth stucco
+u-00249,east_asian,high,upturned glazed tile roofs dragon ridge ornament carved painted columns
+u-00250,tudor_timber,medium,exposed timber frame infill leaded windows tall brick chimney steep roof
+u-00251,other,medium,eclectic brick apartment block arched windows decorative brickwork no class
+u-00252,ionic,high,ancient fluted columns with volute scroll capitals on architrave
+u-00253,mughal,high,red sandstone gateway chhatris inlaid pointed iwan arch symmetry
+u-00254,spanish_mission,medium,stucco adobe church curvilinear parapet pierced bell gable
+u-00255,tudor_timber,high,black and white timber frame gables leaded windows tall chimneys
+u-00256,hindu_temple,high,carved stepped gopuram tower densely covered in figures
+u-00257,moorish,high,horseshoe arch portal striped red white voussoirs geometric tilework
+u-00258,other,medium,Flemish brick gatehouse three round arches patterned brick hipped roof
+u-00259,renaissance,medium,rusticated base pilasters alternating window pediments heavy cornice palazzo
+u-00260,georgian,high,symmetrical brick block sash windows pedimented doorcase cornice end chimneys
+u-00261,gothic,medium,Venetian Gothic palace pointed arcades quatrefoil tracery loggia
+u-00262,art_deco,high,geometric stylised ornament stepped pinnacles vertical fins decorative panels
+u-00263,east_asian,high,upturned green glazed roofs dragon ridge figures red painted columns
+u-00264,other,medium,plain square stone and brick clock tower no class features
+u-00265,unclear,high,distant waterfront skyline of several buildings none dominating
+u-00266,art_deco,medium,vertical fluted fins curved streamline corner geometric zigzag panels
+u-00267,spanish_mission,high,stucco walls red barrel tile roof round arched arcade Mission parapet
+u-00268,temple_front,high,villa with pediment on free standing Ionic columns portico
+u-00269,byzantine_orthodox,high,onion domes on drums Orthodox crosses tented bell tower
+u-00270,ottoman_mosque,high,lead grey domes portico domes pencil thin minaret with conical cap
+u-00271,unclear,medium,only a church doorway with columns and segmental pediment detail
+u-00272,stalinist,high,tiered wedding cake tower with spire massive symmetrical stone block
+u-00273,temple_front,medium,revival gate pediment on free standing Doric columns between towers
+u-00274,tudor_timber,medium,exposed dark timber frame gable with white infill among houses
+u-00275,interior,medium,indoor plaster Corinthian pilaster capital and scroll frieze not ancient
+u-00276,unclear,medium,ruined Roman walls and piers only a broken arch fragment
+u-00277,renaissance,medium,Alberti style flat facade pediment on pilasters round arched openings
+u-00278,queen_anne,medium,asymmetrical house corner turret patterned shingles steep gables porch
+u-00279,ottoman_mosque,high,central lead dome cascading half domes minaret cut stone
+u-00280,beaux_arts,medium,cartouches sculpted capitals balustraded roofline arched dormers heavy ornament
+u-00281,stalinist,high,twin tiered towers with statues and pinnacles massive symmetrical blocks
+u-00282,art_nouveau,high,gilded flowing plant ornament whiplash lines sculpted faces Jugendstil
+u-00283,roman_arch,medium,free standing revival triumphal arch round arch on piers attic trophy
+u-00284,baroque,medium,gate with rich statuary cartouche balustrade rusticated arch scrolls
+u-00285,baroque,medium,church with bulbous onion tower cap oval windows pilastered walls
+u-00286,unclear,high,ruined stone foundations and pier bases in grass
+u-00287,unclear,high,river townscape with bridge and many buildings none dominating
+u-00288,baroque,high,church facade oval window broken scrolled pediments stacked pilasters
+u-00289,baroque,medium,palace facade richly sculpted window heads curved hoods ornamented gables
+u-00290,beaux_arts,medium,grand symmetrical palace giant columns mansard dormers sculpted clock pediment
+u-00291,unclear,medium,cropped brick corner facade with cartouches only part visible
+u-00292,ottoman_mosque,medium,aerial of domed mosque cascading domes pencil minarets arcaded courtyard
+u-00293,notbuilding,high,railway tracks catenary poles and train no building
+u-00294,tudor_timber,medium,half timbered gables and tower top dark frame light infill
+u-00295,spanish_mission,medium,stucco church curvilinear Mission parapets round arched portals
+u-00296,temple_front,medium,pediment over free standing Ionic column portico on cinema building
+u-00297,beaux_arts,medium,ornate window cartouches iron balconies balustraded roofline arched dormers
+u-00298,unclear,high,street view of colonnades and arcades several buildings
+u-00299,ottoman_mosque,medium,lead dome on cube pencil thin minaret with conical cap and balcony
+u-00300,renaissance,high,Venetian palazzo rusticated base round arched bifora windows strong cornice

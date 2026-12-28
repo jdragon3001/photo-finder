@@ -1,0 +1,6 @@
+corinthian           close-up A 0.69 B 0.72 C 0.77   full photos A 0.66 B 0.77 C 0.79
+doric                close-up A 0.99 B 0.99 C 0.99   full photos A 0.99 B 0.99 C 1.00
+ionic                close-up A 0.26 B 0.05 C 0.12   full photos A 0.20 B 0.06 C 0.11
+roman_arch           close-up A 0.91 B 1.00 C 0.99   full photos A 0.93 B 1.00 C 1.00
+temple_front         close-up A 0.91 B 0.97 C 0.99   full photos A 0.91 B 0.96 C 0.98
+MEAN close-up 0.757  full 0.758

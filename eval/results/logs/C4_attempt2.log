@@ -1,0 +1,3 @@
+Average before 0.383, after 0.473; largest single drop -0.034.
+PASS (after 0.473 vs before 0.383, worst style drop -0.034)
+exit=0

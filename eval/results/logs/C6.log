@@ -1,0 +1,13 @@
+
+Running 1 test using 1 worker
+
+A: top 20 shares 20 with the harness; 20 right by the labels
+marked 5 yes and 5 no; "no" photos still in the top 20: 0
+after feedback 20 of the top 20 are right
+C: top 20 shares 20 with the harness; 15 right
+scans after reload: Scanned folders… | gothic_25 (3000)
+214 requests to hosts: 127.0.0.1:58081, cdn.jsdelivr.net; disallowed: 0
+  ✓  1 buildings.spec.ts:13:1 › building style finder, end to end (1.8m)
+
+  1 passed (1.9m)
+exit=0

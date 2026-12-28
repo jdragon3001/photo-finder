@@ -1,0 +1,27 @@
+Loading weights:   0%|          | 0/418 [00:00<?, ?it/s]Loading weights: 100%|██████████| 418/418 [00:00<00:00, 7288.95it/s]
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 5911.02it/s]
+orders 0 4713 3.31 s/photo
+orders 200 4713 0.25 s/photo
+orders 400 4713 0.25 s/photo
+orders 600 4713 0.25 s/photo
+orders 800 4713 0.25 s/photo
+orders 1000 4713 0.25 s/photo
+orders 1200 4713 0.26 s/photo
+orders 1400 4713 0.26 s/photo
+orders 1600 4713 0.26 s/photo
+orders 1800 4713 0.26 s/photo
+orders 2000 4713 0.27 s/photo
+orders 2200 4713 0.27 s/photo
+orders 2400 4713 0.27 s/photo
+orders 2600 4713 0.27 s/photo
+orders 2800 4713 0.28 s/photo
+orders 3000 4713 0.28 s/photo
+orders 3200 4713 0.27 s/photo
+orders 3400 4713 0.27 s/photo
+orders 3600 4713 0.27 s/photo
+orders 3800 4713 0.27 s/photo
+orders 4000 4713 0.26 s/photo
+orders 4200 4713 0.26 s/photo
+orders 4400 4713 0.26 s/photo
+orders 4600 4713 0.26 s/photo
+done 4713 0.26 s/photo

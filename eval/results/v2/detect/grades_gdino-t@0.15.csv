@@ -1,0 +1,65 @@
+n,model,count,found,boxes,block,part,false,extra_ok,note
+0,gdino-t@0.15,4,4,4,0,0,0,0,each Victorian boxed alone
+1,gdino-t@0.15,3,2,2,0,0,0,0,narrow recessed infill has no box
+2,gdino-t@0.15,5,3,4,1,0,0,0,box 1 spans grey-white + cream + white Georgians
+3,gdino-t@0.15,2,0,1,1,0,0,0,box 1 spans both colonials
+4,gdino-t@0.15,2,1,1,0,0,0,0,one box on terrace; tower only a sliver
+5,gdino-t@0.15,3,2,2,0,0,0,0,right cut rowhouse has no own box
+6,gdino-t@0.15,3,0,1,1,0,0,0,one box over all three rowhouses
+7,gdino-t@0.15,2,0,1,1,0,0,0,one box over both houses
+8,gdino-t@0.15,2,1,1,0,0,0,0,cut stone cottage missed
+9,gdino-t@0.15,1,1,1,0,0,0,0,
+10,gdino-t@0.15,2,2,2,0,0,0,0,
+11,gdino-t@0.15,6,6,8,0,0,0,1,all six boxed; box 6 is down the street
+12,gdino-t@0.15,4,0,2,2,0,0,0,both boxes span yellow + brown Georgians
+13,gdino-t@0.15,5,5,5,0,0,0,0,one box per house
+14,gdino-t@0.15,4,2,3,1,0,0,0,box 3 spans tiled building + yellow ones up street
+15,gdino-t@0.15,3,3,3,0,0,0,0,
+16,gdino-t@0.15,4,4,4,0,0,0,0,
+17,gdino-t@0.15,3,2,2,0,0,0,0,right cut rowhouse inside box 1
+18,gdino-t@0.15,4,0,2,2,0,0,0,box 1 whole row; box 2 corbelled + taller rows
+19,gdino-t@0.15,2,0,1,1,0,0,0,one box over both rows
+20,gdino-t@0.15,1,1,1,0,0,0,0,
+21,gdino-t@0.15,6,5,8,2,0,0,1,box 2 white + dome building; box 8 cream + neighbour
+22,gdino-t@0.15,3,3,6,0,0,0,2,
+23,gdino-t@0.15,1,1,1,0,0,0,0,
+24,gdino-t@0.15,2,2,2,0,0,0,0,
+25,gdino-t@0.15,2,2,4,0,0,0,0,
+26,gdino-t@0.15,2,2,3,0,0,0,1,
+27,gdino-t@0.15,1,1,1,0,0,0,0,
+28,gdino-t@0.15,1,1,2,0,0,0,0,
+29,gdino-t@0.15,6,6,9,1,0,0,2,box 8 spans ornate + grey Gothic guildhouses
+30,gdino-t@0.15,1,1,1,0,0,0,0,
+31,gdino-t@0.15,2,1,2,0,0,0,0,corner house only inside terrace box
+32,gdino-t@0.15,1,1,2,0,0,0,0,
+33,gdino-t@0.15,4,3,3,0,0,0,0,right cut brick house missed
+34,gdino-t@0.15,2,1,5,0,3,1,0,right block cut into 3 parts; box 2 is trees
+35,gdino-t@0.15,8,5,6,1,0,0,0,box 4 spans black-white + red slate-gable houses; cathedral missed
+36,gdino-t@0.15,7,5,6,1,0,0,0,box 1 spans red gabled + black-white houses
+37,gdino-t@0.15,3,0,1,1,0,0,0,one box over stepped house + long range
+38,gdino-t@0.15,5,3,4,0,0,0,1,left cut and far cream building missed
+39,gdino-t@0.15,10,10,10,0,0,0,0,every Lego building boxed
+40,gdino-t@0.15,4,0,1,1,0,0,0,one box over whole porch row
+41,gdino-t@0.15,3,2,9,0,0,0,1,left terrace boxed house by house
+42,gdino-t@0.15,5,1,4,1,0,0,2,box 1 cream + red; orange and blue missed
+43,gdino-t@0.15,3,1,2,1,0,0,0,box 2 spans tall + dormer colonials
+44,gdino-t@0.15,3,3,10,0,0,0,7,
+45,gdino-t@0.15,6,5,10,1,0,0,3,box 3 spans brown + cream houses
+46,gdino-t@0.15,1,1,9,0,0,0,0,terrace boxed house by house
+47,gdino-t@0.15,3,3,10,0,1,0,6,box 9 lower half of white gable house
+48,gdino-t@0.15,11,8,11,0,0,0,3,three background towers missed
+49,gdino-t@0.15,4,3,10,1,0,0,6,box 1 rooftop-extension building + mansion
+50,gdino-t@0.15,7,7,11,0,0,0,1,
+51,gdino-t@0.15,4,4,16,0,0,0,12,
+52,gdino-t@0.15,7,6,10,1,0,0,3,box 9 neoclassical + pediment houses
+53,gdino-t@0.15,5,0,2,1,0,0,1,box 1 over three brick houses
+54,gdino-t@0.15,8,8,10,0,0,0,2,
+55,gdino-t@0.15,6,6,11,0,0,0,4,
+56,gdino-t@0.15,7,5,10,2,0,0,3,box 6 pink + yellow houses; box 5 street + corner block
+57,gdino-t@0.15,9,8,11,0,1,0,2,Tyn church missed; box 9 half of Kinsky
+58,gdino-t@0.15,1,1,2,0,0,0,0,
+59,gdino-t@0.15,4,4,17,0,2,1,9,box 8 mostly the guitarist
+60,gdino-t@0.15,5,5,10,0,0,0,5,
+61,gdino-t@0.15,10,10,28,0,0,0,17,every named tower boxed
+62,gdino-t@0.15,8,7,22,1,7,0,5,foreground block cut into 4 parts
+63,gdino-t@0.15,8,8,34,0,0,0,22,dense; many small extra boxes

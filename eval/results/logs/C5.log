@@ -1,0 +1,13 @@
+model dinov2-b, method protodiff, execution provider webgpu
+embedding parity on 50 photos: min cosine 0.99859, mean 0.99980 (bar 0.995)
+Art Nouveau trial 0 shape A: top 20 shares 20/20 with the harness; 9/20 right by the labels
+Art Nouveau trial 0 shape B: top 20 shares 19/20 with the harness; 14/20 right by the labels
+Art Nouveau trial 0 shape C: top 20 shares 20/20 with the harness; 6/20 right by the labels
+Art Nouveau trial 1 shape A: top 20 shares 20/20 with the harness; 5/20 right by the labels
+Art Nouveau trial 1 shape B: top 20 shares 19/20 with the harness; 6/20 right by the labels
+Art Nouveau trial 1 shape C: top 20 shares 20/20 with the harness; 15/20 right by the labels
+Art Nouveau trial 2 shape A: top 20 shares 20/20 with the harness; 4/20 right by the labels
+Art Nouveau trial 2 shape B: top 20 shares 20/20 with the harness; 5/20 right by the labels
+Art Nouveau trial 2 shape C: top 20 shares 20/20 with the harness; 6/20 right by the labels
+PASS
+exit=0

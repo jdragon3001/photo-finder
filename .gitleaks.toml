@@ -1,0 +1,6 @@
+# The eval photo lists hold public Wikimedia Commons titles and URLs; the generic-api-key rule misreads them as keys.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''^eval/data/.*\.(csv|json)$''']

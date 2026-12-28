@@ -1,0 +1,4 @@
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 5 of 10**: art_deco, georgian, gothic, intl_modern, renaissance
+mean strict P@20 over 10 styles x 3 shapes: 0.9122; per-shape: {'A': 0.8857, 'B': 0.9139, 'C': 0.9371}
+FAIL
+exit 1

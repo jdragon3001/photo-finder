@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>pass 2 profile</title><pre id="out">starting</pre><script type="module">
+// Pass 2 stage profile, the page's own code path (web/buildings/detect-worker.js, same files, same prep.js), one photo at a time:
+// decode, 1008 px input, SAM 3 vision encoder, detector (every output, as the page asks today, and only the three box outputs),
+// full-size decode for crops, crop tensors, DINOv2 on the crops. Checks that the two detector calls return identical numbers.
+// Posts one JSON line per photo to /result. Run by pass2_prof.mjs.
+const ort = await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs');
+const { tensorFromRegion, DIM, SIDE, BOX } = await import('/web/buildings/prep.js');
+const qs = new URLSearchParams(location.search), MODE = qs.get('mode') || 'profile';
+const vs = await ort.InferenceSession.create('/w/vision_fp16.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const ds = await ort.InferenceSession.create('/w/detector.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: { pred_masks: 'gpu-buffer', semantic_seg: 'gpu-buffer' } });
+const dino = await ort.InferenceSession.create('/m/dinov2-b.w16.onnx', { executionProviders: ['webgpu', 'wasm'], graphOptimizationLevel: 'all' });
+const tf = new ort.Tensor('float32', new Float32Array(await (await fetch('/c/sam3_text_building.f32')).arrayBuffer()), [1, 32, 256]);
+const am = new ort.Tensor('int64', new BigInt64Array(await (await fetch('/c/sam3_mask_building.i64')).arrayBuffer()), [1, 32]);
+const ids = await (await fetch('/list.json')).json();
+const cv = new OffscreenCanvas(1008, 1008), cx = cv.getContext('2d', { willReadFrequently: true });
+const sig = x => 1 / (1 + Math.exp(-x));
+const iou = (a, b) => { const ix = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), iy = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), i = ix * iy;
+  return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i + 1e-9); };
+const inside = (s, b) => { const ix = Math.max(0, Math.min(s[2], b[2]) - Math.max(s[0], b[0])), iy = Math.max(0, Math.min(s[3], b[3]) - Math.max(s[1], b[1]));
+  return ix * iy / ((s[2] - s[0]) * (s[3] - s[1]) + 1e-9); };
+function post(boxes, W, H, R) {
+  const bs = boxes.filter(b => b[4] >= R.score && (b[2] - b[0]) * (b[3] - b[1]) >= R.area * W * H).sort((a, b) => b[4] - a[4]);
+  const keep = [];
+  for (const b of bs) if (keep.every(k => iou(b, k) < 0.5)) keep.push(b);
+  return keep.filter(b => keep.filter(o => o !== b && inside(o, b) > 0.8).length < 2).slice(0, R.max);
+}
+const STORE = { score: 0.2, area: 0.002, max: 20 };
+const same = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+const FEW = ['pred_logits', 'pred_boxes', 'presence_logits'];
+async function det(o, few) {
+  const feeds = { features_288: o.features_288, features_144: o.features_144, features_72: o.features_72, text_features: tf, text_mask: am };
+  const r = few ? await ds.run(feeds, FEW) : await ds.run(feeds);
+  const lg = Float32Array.from(await r.pred_logits.getData()), bx = Float32Array.from(await r.pred_boxes.getData()), pr = Float32Array.from(await r.presence_logits.getData());
+  for (const k in r) if (!FEW.includes(k)) r[k].dispose();
+  return { lg, bx, pr };
+}
+const out = document.getElementById('out');
+let buf = [];
+const flush = async () => { if (!buf.length) return; const b = buf; buf = []; await fetch('/result', { method: 'POST', body: JSON.stringify(b) }); };
+for (let k = 0; k < ids.length; k++) {
+  const id = ids[k], file = await (await fetch('/img/' + encodeURIComponent(id))).blob();
+  const t = {}; let a = performance.now(); const lap = name => { const b = performance.now(); t[name] = +(b - a).toFixed(1); a = b; };
+  const bmp = await createImageBitmap(file, { colorSpaceConversion: 'none' }); lap('decode');
+  const W = bmp.width, H = bmp.height;
+  cx.drawImage(bmp, 0, 0, 1008, 1008);
+  const px = cx.getImageData(0, 0, 1008, 1008).data, x = new Float32Array(3 * 1008 * 1008), N = 1008 * 1008;
+  for (let i = 0; i < N; i++) { x[i] = px[4 * i] / 127.5 - 1; x[N + i] = px[4 * i + 1] / 127.5 - 1; x[2 * N + i] = px[4 * i + 2] / 127.5 - 1; }
+  lap('prep1008');
+  const o = await vs.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) }); lap('visSubmit');
+  await o.features_72.getData(); lap('visWait');
+  // alternate which detector call goes first, so warm-up does not favour one
+  const first = k % 2 === 0;
+  const r1 = await det(o, !first); lap(first ? 'detAll' : 'detFew');
+  const r2 = await det(o, first); lap(first ? 'detFew' : 'detAll');
+  for (const kk in o) o[kk].dispose();
+  const ident = same(r1.lg, r2.lg) && same(r1.bx, r2.bx) && same(r1.pr, r2.pr);
+  const { lg, bx } = r1, pr = sig(r1.pr[0]);
+  const raw = [];
+  for (let q = 0; q < lg.length; q++) { const s = sig(lg[q]) * pr; if (s >= 0.1) raw.push([+(bx[4 * q] * W).toFixed(1), +(bx[4 * q + 1] * H).toFixed(1), +(bx[4 * q + 2] * W).toFixed(1), +(bx[4 * q + 3] * H).toFixed(1), +s.toFixed(4)]); }
+  const boxes = post(post(raw, W, H, STORE), W, H, BOX); lap('post');
+  if (boxes.length) {
+    const full = new OffscreenCanvas(W, H), fg = full.getContext('2d', { willReadFrequently: true });
+    fg.drawImage(bmp, 0, 0);
+    const rgba = fg.getImageData(0, 0, W, H).data; lap('cropDecode');
+    const tens = boxes.map(b => tensorFromRegion(rgba, W, H, b)); lap('cropTensors');
+    for (let s = 0; s < tens.length; s += 8) {
+      const part = tens.slice(s, s + 8), tt = new Float32Array(part.length * 3 * SIDE * SIDE);
+      part.forEach((p, j) => tt.set(p, j * 3 * SIDE * SIDE));
+      const r = await dino.run({ pixels: new ort.Tensor('float32', tt, [part.length, 3, SIDE, SIDE]) });
+      r.embedding.data;
+    }
+    lap('dino');
+  }
+  bmp.close();
+  buf.push({ id, W, H, nb: boxes.length, ident, t });
+  if (buf.length >= 8) await flush();
+  out.textContent = `${k + 1}/${ids.length}`;
+}
+await flush();
+window.__done = true;
+</script>

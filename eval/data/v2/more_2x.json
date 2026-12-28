@@ -1,0 +1,7963 @@
+{
+"Q3983262": {
+"cat": "Temple of Hera (Agrigento)",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q38"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q135447032": {
+"cat": "Syria Street in Laodicea on the Lycus",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q43"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q21705206": {
+"cat": "Temple of Poseidon at Cape Sounion",
+"styles": [
+"Q192664",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q112247600": {
+"cat": "Tomb chapel of Halpert family at Evangelical-Augsburg Cemetery in Warsaw",
+"styles": [
+"Q14378",
+"Q192664"
+],
+"countries": [
+"Q36"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q3271682": {
+"cat": "Leonidaion",
+"styles": [
+"Q192664",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q10288": {
+"cat": "Parthenon",
+"styles": [
+"Q192664",
+"Q60138"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q633572": {
+"cat": "Temple of Hera in Olympia",
+"styles": [
+"Q192664",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q68826210": {
+"cat": "Agios Georgios church (Palaio Frourio)",
+"styles": [
+"Q192664",
+"Q54111"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q3683526": {
+"cat": "Washington Monument (Baltimore)",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q30"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q125391050": {
+"cat": "Propylon of the Gymnasium (Messene)",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q58237086": {
+"cat": "Temple D (Selinunte)",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q38"
+],
+"proposed": "doric",
+"extra": 10
+},
+"Q619477": {
+"cat": "Temple of Apollo (Syracuse)",
+"styles": [
+"Q192664"
+],
+"countries": [
+"Q38"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q478011": {
+"cat": "Treasury of the Athenians at Delphi",
+"styles": [
+"Q192664",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "doric",
+"extra": 9
+},
+"Q3396766": {
+"cat": "Philippeion",
+"styles": [
+"Q189548",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ionic",
+"extra": 10
+},
+"Q1160691": {
+"cat": "Choragic Monument of Lysicrates",
+"styles": [
+"Q189548",
+"Q331273",
+"Q54124"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ionic",
+"extra": 9
+},
+"Q6548167": {
+"cat": "Lillian Massey Building",
+"styles": [
+"Q189548"
+],
+"countries": [
+"Q16"
+],
+"proposed": "ionic",
+"extra": 9
+},
+"Q75207891": {
+"cat": "Roman temple of Bziza",
+"styles": [
+"Q189548",
+"Q223750"
+],
+"countries": [
+"Q822"
+],
+"proposed": "ionic",
+"extra": 9
+},
+"Q242741": {
+"cat": "Erechtheum",
+"styles": [
+"Q189548",
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Temple of Athena (Priene)": {
+"cat": "Temple of Athena (Priene)",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 11
+},
+"Q75697820": {
+"cat": "Mus\u00e9e Saint-Raymond, 98 7 7",
+"styles": [
+"Q189548"
+],
+"countries": [],
+"proposed": "ionic",
+"extra": 15
+},
+"C_Temple of Artemis in Sardis": {
+"cat": "Temple of Artemis in Sardis",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Garni Temple": {
+"cat": "Garni Temple",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Ionic Temple, Farnborough Hall, Warwickshire": {
+"cat": "Ionic Temple, Farnborough Hall, Warwickshire",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 13
+},
+"Q3668646": {
+"cat": "Santissimo Crocifisso e Anime del Purgatorio (Castellammare di Stabia)",
+"styles": [
+"Q189548"
+],
+"countries": [
+"Q38"
+],
+"proposed": "ionic",
+"extra": 12
+},
+"C_Temple of Apollo Epicurius at Bassae": {
+"cat": "Temple of Apollo Epicurius at Bassae",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Temple of Harmony": {
+"cat": "Temple of Harmony",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Temple of Apollo in Didyma": {
+"cat": "Temple of Apollo in Didyma",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Erechtheum": {
+"cat": "Erechtheum",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"C_Ionic Temple in Chiswick House gardens": {
+"cat": "Ionic Temple in Chiswick House gardens",
+"styles": [],
+"countries": [],
+"proposed": "ionic",
+"extra": 9
+},
+"Q1123019": {
+"cat": "Temple of Zeus in Athens",
+"styles": [
+"Q331273",
+"Q54124"
+],
+"countries": [
+"Q41"
+],
+"proposed": "corinthian",
+"extra": 9
+},
+"C_Temple of Zeus in Athens": {
+"cat": "Temple of Zeus in Athens",
+"styles": [],
+"countries": [],
+"proposed": "corinthian",
+"extra": 9
+},
+"Q3983175": {
+"cat": "Temple C (Selinunte)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q29963051": {
+"cat": "Temple of Athena Lindia",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q1491188": {
+"cat": "Theseustempel",
+"styles": [
+"Q54111"
+],
+"countries": [
+"Q40"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q135450944": {
+"cat": "Temple A in Laodicea on the Lycus",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q1411575": {
+"cat": "Temple of Minerva Medica (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q630373": {
+"cat": "Asclepieion (Pergamon)",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q27663912": {
+"cat": "Temple of Isis (Delos)",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q969344": {
+"cat": "Vigna Barberini - Elagabalium",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q38281864": {
+"cat": "Temple of Artemis in Brauron",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q582353": {
+"cat": "Temple of Apollo Sosianus (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q2231808": {
+"cat": "Treasury of Sicyon (Olympia)",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q2294240": {
+"cat": "Temple rom\u00e0 de Vic",
+"styles": [],
+"countries": [
+"Q29"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q1991217": {
+"cat": "Temple of Bacchus in Baalbek",
+"styles": [
+"Q4198718"
+],
+"countries": [
+"Q822"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3983186": {
+"cat": "Temple F (Selinunte)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q125251212": {
+"cat": "Temple of Minerva Medica (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 12
+},
+"Q27779887": {
+"cat": "Temple of Zeus in Nemea",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q197019": {
+"cat": "Temple of Zeus in Olympia",
+"styles": [
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q4500686": {
+"cat": "Temple of Apollo (Side)",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3983273": {
+"cat": "Temple of Minerva (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q430792": {
+"cat": "Temple of Venus and Rome (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q2527347": {
+"cat": "Temple of Artemis in Jerash",
+"styles": [],
+"countries": [
+"Q810"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q58237083": {
+"cat": "Temple B (Selinunte)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 12
+},
+"Q849241": {
+"cat": "Temple of Portunus, Rome",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q89718384": {
+"cat": "Sebasteion (Aphrodisias)",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q2006145": {
+"cat": "Trajan's Fountain in Ephesus",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q2145005": {
+"cat": "Temple of Rome and Augustus (Athens)",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q124341999": {
+"cat": "Temple of Venus (Tivoli)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q731284": {
+"cat": "Temple of Vespasianus (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q18808444": {
+"cat": "Temple of Diana in M\u00e9rida",
+"styles": [
+"Q223750"
+],
+"countries": [
+"Q29"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q24204674": {
+"cat": "Southeast Temple in the Athenian Agora",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q78787479": {
+"cat": "Zeus-Sosipolis-Tempel",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q11836": {
+"cat": "Santa Maria sopra Minerva (Assisi)",
+"styles": [
+"Q223750"
+],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3819019": {
+"cat": "Temple of Augustus (Barcelona)",
+"styles": [],
+"countries": [
+"Q29"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q596988": {
+"cat": "Temple of Aphaia",
+"styles": [
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3657072": {
+"cat": "Capitoline temple (Brescia)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q35322622": {
+"cat": "Temple of Tellus (Dougga)",
+"styles": [],
+"countries": [
+"Q948"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q78213626": {
+"cat": "Nymphaeum in Miletus",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q679665": {
+"cat": "Temple of Mars the Avenger, Rome",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q30503687": {
+"cat": "Acropolis of Rhodes - Temple of Apollo",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q746721": {
+"cat": "Temple of Saturn, Rome",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3983280": {
+"cat": "Ancient Greek temple in Segesta",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q753791": {
+"cat": "Temple of Vesta (Rome)",
+"styles": [
+"Q331273"
+],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q752555": {
+"cat": "Temple of Antoninus and Faustina (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q24204671": {
+"cat": "Southwest Temple in the Athenian Agora",
+"styles": [],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q576929": {
+"cat": "Temple of Hercules (Rome)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q99309": {
+"cat": "Pantheon (Rome)",
+"styles": [
+"Q223750"
+],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q38278862": {
+"cat": "Temple of Apollo Epicurius at Bassae",
+"styles": [
+"Q331273"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ancient_temple",
+"extra": 11
+},
+"Q2448404": {
+"cat": "Temple of Trajan in Pergamon",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q3983228": {
+"cat": "Temple of Athena (Paestum)",
+"styles": [
+"Q331273"
+],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q57462249": {
+"cat": "Temple of Aphrodite (Aphrodisias)",
+"styles": [],
+"countries": [
+"Q43"
+],
+"proposed": "ancient_temple",
+"extra": 10
+},
+"Q21329010": {
+"cat": "Temple of Apollo (Metapontion)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "ancient_temple",
+"extra": 13
+},
+"Q7698734": {
+"cat": "Temple of Jupiter (Damascus)",
+"styles": [],
+"countries": [
+"Q858"
+],
+"proposed": "ancient_temple",
+"extra": 14
+},
+"Q474970": {
+"cat": "Amphitheatre (Santa Maria di Capua Vetere)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q21012240": {
+"cat": "Monument aux morts de Constantine",
+"styles": [],
+"countries": [
+"Q262"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q30574559": {
+"cat": "Arco del Valentino (Turin)",
+"styles": [],
+"countries": [
+"Q38"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q3621751": {
+"cat": "Arco Clementino (Ancona)",
+"styles": [
+"Q14378"
+],
+"countries": [
+"Q38"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q55765960": {
+"cat": "Arc de triomphe de Guimiliau",
+"styles": [],
+"countries": [
+"Q142"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q641556": {
+"cat": "Arena (Verona)",
+"styles": [
+"Q223750"
+],
+"countries": [
+"Q38"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q42760403": {
+"cat": "Arch of Antoninus Pius (Sbeitla)",
+"styles": [],
+"countries": [
+"Q948"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q2866137": {
+"cat": "Ar\u00e8nes de Cimiez",
+"styles": [],
+"countries": [
+"Q142"
+],
+"proposed": "roman_arch",
+"extra": 9
+},
+"Q2351520": {
+"cat": "Stone Building",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q7842655": {
+"cat": "Trinity Church, Princeton",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q162077": {
+"cat": "Glyptothek (M\u00fcnchen)",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q183"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q1445199": {
+"cat": "Franklin County Courthouse (Pennsylvania)",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q6264785": {
+"cat": "John Wood Mansion",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q6727876": {
+"cat": "Douglas Memorial Community Church (Baltimore)",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q5025784": {
+"cat": "Camden Historic District (Delaware)",
+"styles": [
+"Q502163",
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q1101691": {
+"cat": "Clinton House (Ithaca, New York)",
+"styles": [
+"Q1400086",
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q934187": {
+"cat": "First Bank of the United States",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q1339254": {
+"cat": "General Post Office (Dublin)",
+"styles": [
+"Q1125300",
+"Q1513688"
+],
+"countries": [
+"Q27"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q7295969": {
+"cat": "Rattle and Snap",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 15
+},
+"Q6423548": {
+"cat": "Knox County Courthouse (Ohio)",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q2985164": {
+"cat": "Maine State House",
+"styles": [
+"Q277466",
+"Q1268134",
+"Q1400086",
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q18155304": {
+"cat": "John Robinson House",
+"styles": [
+"Q1400086",
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 10
+},
+"Q17016228": {
+"cat": "Lansdowne Plantation",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "temple_front",
+"extra": 11
+},
+"Q10343951": {
+"cat": "Pal\u00e1cio Karnak",
+"styles": [
+"Q1513688"
+],
+"countries": [
+"Q155"
+],
+"proposed": "temple_front",
+"extra": 9
+},
+"Q957628": {
+"cat": "Saint Stepanos Monastery",
+"styles": [
+"Q2860299",
+"Q5718239",
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q1775328": {
+"cat": "Hayravank monastery",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q4505058": {
+"cat": "Armenian Church of St. Karapet, Yekaterinburg",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q159"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q5886657": {
+"cat": "Holy Trinity, Yerevan",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q61875708": {
+"cat": "Holy Cross Church, Arabkir (Yerevan)",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q3280748": {
+"cat": "Makenyats monastery",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q1579525": {
+"cat": "St. Hripsime church, Vagharshapat",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q112859186": {
+"cat": "Saint Martyrs Church, Zabux",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q227"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q3249861": {
+"cat": "St. Vartan Armenian Cathedral",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q30"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q2991647": {
+"cat": "Makaravank",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q2561858": {
+"cat": "Dzordzor Chapel",
+"styles": [
+"Q2860299",
+"Q98399895"
+],
+"countries": [
+"Q794"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q124262157": {
+"cat": "St. Shoghakat church",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q13053205": {
+"cat": "Katoghike Church, Yerevan",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q17118405": {
+"cat": "Surb Minas Chapel, Gyumri",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q2586455": {
+"cat": "Hnevank",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q399"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q195948": {
+"cat": "Church of Saint Gregory the Illuminator, Ani",
+"styles": [
+"Q2860299"
+],
+"countries": [
+"Q43"
+],
+"proposed": "armenian",
+"extra": 10
+},
+"Q6551047": {
+"cat": "Lincoln Theatre, Miami Beach",
+"styles": [
+"Q173782"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q67206709": {
+"cat": "Arquivo P\u00fablico Estadual de Sergipe",
+"styles": [
+"Q173782"
+],
+"countries": [
+"Q155"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q7442196": {
+"cat": "Seattle Tower",
+"styles": [
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q244391": {
+"cat": "General Electric Building (570 Lexington Avenue)",
+"styles": [
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q7164030": {
+"cat": "Pennsylvania Power and Light Building",
+"styles": [
+"Q173782"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q23807": {
+"cat": "Bank of China Building, Shanghai",
+"styles": [
+"Q173782"
+],
+"countries": [
+"Q148"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q5084163": {
+"cat": "Charleston Municipal Auditorium",
+"styles": [
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q3279921": {
+"cat": "Zanatski dom",
+"styles": [
+"Q173782",
+"Q245188",
+"Q878985"
+],
+"countries": [
+"Q403"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q368489": {
+"cat": "Los Angeles City Hall",
+"styles": [
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q7082274": {
+"cat": "Oklahoma Natural Gas Company Building",
+"styles": [
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "art_deco",
+"extra": 10
+},
+"Q4155395": {
+"cat": "Dacha Gausvald",
+"styles": [
+"Q1295040"
+],
+"countries": [
+"Q159"
+],
+"proposed": "art_nouveau",
+"extra": 10
+},
+"Q19951120": {
+"cat": "Majolikahaus",
+"styles": [
+"Q1295040"
+],
+"countries": [
+"Q40"
+],
+"proposed": "art_nouveau",
+"extra": 10
+},
+"Q912941": {
+"cat": "South Transdanubian Regional Library and Knowledge Centre",
+"styles": [
+"Q1122677"
+],
+"countries": [
+"Q28"
+],
+"proposed": "art_nouveau",
+"extra": 11
+},
+"Q23853426": {
+"cat": "Casa Pons i Trabal",
+"styles": [
+"Q1122677"
+],
+"countries": [
+"Q29"
+],
+"proposed": "art_nouveau",
+"extra": 10
+},
+"Q569083": {
+"cat": "Rumbach Street Synagogue",
+"styles": [
+"Q74156",
+"Q1295040"
+],
+"countries": [
+"Q28"
+],
+"proposed": "art_nouveau",
+"extra": 10
+},
+"Q5050379": {
+"cat": "Castelo Dona Chica",
+"styles": [
+"Q1295040"
+],
+"countries": [
+"Q45"
+],
+"proposed": "art_nouveau",
+"extra": 10
+},
+"Q727809": {
+"cat": "Saint Peter's Church, Riga",
+"styles": [
+"Q37853",
+"Q46825",
+"Q695863"
+],
+"countries": [
+"Q211"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q2241942": {
+"cat": "Krnov Castle",
+"styles": [
+"Q176483",
+"Q236122",
+"Q840829"
+],
+"countries": [
+"Q213"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q1465674": {
+"cat": "Sant'Ignazio (Rome)",
+"styles": [
+"Q37853",
+"Q840829"
+],
+"countries": [
+"Q38"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q26885476": {
+"cat": "Chapel of Saint John of Nepomuk (Sloup v \u010cech\u00e1ch)",
+"styles": [
+"Q37853"
+],
+"countries": [
+"Q213"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q12043592": {
+"cat": "Pal\u00e1c La\u017eansk\u00fdch (Mal\u00e1 Strana)",
+"styles": [
+"Q236122",
+"Q840829"
+],
+"countries": [
+"Q213"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q4504808": {
+"cat": "Cathedral of the Immaculate Conception of the Blessed Virgin Mary, Ternopil",
+"styles": [
+"Q37853"
+],
+"countries": [
+"Q212"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q2083068": {
+"cat": "Concathedral of the Assumption of the Virgin Mary",
+"styles": [
+"Q176483",
+"Q840829"
+],
+"countries": [
+"Q213"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q9167792": {
+"cat": "Saints Philip Neri and John the Baptist Basilica in Po\u015bwi\u0119tne",
+"styles": [
+"Q37853"
+],
+"countries": [
+"Q36"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q1167729": {
+"cat": "Paulustor (Fulda)",
+"styles": [
+"Q37853"
+],
+"countries": [
+"Q183"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q3669365": {
+"cat": "Maria Santissima della Croce (Francavilla Fontana)",
+"styles": [
+"Q840829"
+],
+"countries": [
+"Q38"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q251468": {
+"cat": "Mariahilfer Kirche",
+"styles": [
+"Q840829"
+],
+"countries": [
+"Q40"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q531466": {
+"cat": "Kloster Waldsassen",
+"styles": [
+"Q840829"
+],
+"countries": [
+"Q183"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q3561833": {
+"cat": "Town hall in Olomouc",
+"styles": [
+"Q176483",
+"Q186363",
+"Q236122",
+"Q840829"
+],
+"countries": [
+"Q213"
+],
+"proposed": "baroque",
+"extra": 10
+},
+"Q3696032": {
+"cat": "Kentucky State Capitol",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q4711758": {
+"cat": "Alberta Legislature Building",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q16"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q7258437": {
+"cat": "Pueblo County Courthouse",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 12
+},
+"Q5452672": {
+"cat": "First Church of Christ, Scientist (Cleveland)",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q7886112": {
+"cat": "Union Station (Worcester, Massachusetts)",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q134296241": {
+"cat": "Historic Dekalb County Courthouse, Georgia",
+"styles": [
+"Q54111",
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q7886102": {
+"cat": "Union Station (Seattle)",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q6818274": {
+"cat": "Mercer County Courthouse (Pennsylvania)",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q5644898": {
+"cat": "Hamilton County Memorial Building",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q21197553": {
+"cat": "Cleveland Trust Company Building",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q17514655": {
+"cat": "Central Public Library (Washington, D.C.)",
+"styles": [
+"Q1268134"
+],
+"countries": [
+"Q30"
+],
+"proposed": "beaux_arts",
+"extra": 10
+},
+"Q100893892": {
+"cat": "Fachhochschulgeb\u00e4ude am Alten Markt",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q183"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q3137221": {
+"cat": "University of Toronto Scarborough",
+"styles": [
+"Q245188",
+"Q994776"
+],
+"countries": [
+"Q16"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q3925902": {
+"cat": "Purcell Room",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q145"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q99762318": {
+"cat": "Complejo Administrativo del Sector P\u00fablico Pesquero",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q419"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q37927929": {
+"cat": "WIFI St. P\u00f6lten",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q40"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q60673820": {
+"cat": "Razvitak (Mostar)",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q225"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q18633211": {
+"cat": "Deutsche Bundesbank Headquarters",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q183"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q16058561": {
+"cat": "Friedenskirche (Monheim-Baumberg)",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q183"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q19362531": {
+"cat": "Congress Center, Biel/Bienne",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q39"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q804926": {
+"cat": "Balfron Tower",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q145"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q7352508": {
+"cat": "Robin Hood Gardens",
+"styles": [
+"Q994776"
+],
+"countries": [
+"Q145"
+],
+"proposed": "brutalist",
+"extra": 10
+},
+"Q23792746": {
+"cat": "Cathedral of the Dormition, Balta",
+"styles": [
+"Q2026876"
+],
+"countries": [
+"Q212"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q136556968": {
+"cat": "Agia Sofia (Timi)",
+"styles": [
+"Q47591"
+],
+"countries": [
+"Q229"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q17043776": {
+"cat": "Orthodox Church of the Transfiguration, Novaja My\u0161",
+"styles": [
+"Q2026876"
+],
+"countries": [
+"Q184"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q4507626": {
+"cat": "Chapel of Saint Catherine, Yekaterinburg",
+"styles": [
+"Q2026876"
+],
+"countries": [
+"Q159"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q197094": {
+"cat": "Zeyrek Mosque",
+"styles": [
+"Q47591",
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q110048599": {
+"cat": "Church of the Blessed Virgin Mary in Banstol",
+"styles": [
+"Q2026876"
+],
+"countries": [
+"Q403"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q19698447": {
+"cat": "St. Nicetas Church (Gornjane)",
+"styles": [
+"Q47591"
+],
+"countries": [
+"Q221"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q1072826": {
+"cat": "Russian Orthodox church in Florence",
+"styles": [
+"Q2026876",
+"Q4401046"
+],
+"countries": [
+"Q38"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q4504622": {
+"cat": "Church of the Nativity of Christ in Chernevo",
+"styles": [
+"Q2026876"
+],
+"countries": [
+"Q159"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q7590658": {
+"cat": "St. Michael church in Berat",
+"styles": [
+"Q47591"
+],
+"countries": [
+"Q222"
+],
+"proposed": "byzantine_orthodox",
+"extra": 10
+},
+"Q10934599": {
+"cat": "Tin Hau Temple, Tai Po Kau Hui",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q15915239": {
+"cat": "Sacred Heart of Jesus Cathedral, Cangzhou",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 14
+},
+"Q130267773": {
+"cat": "Nanyue Temple (Dengfeng)",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q55698215": {
+"cat": "Sun Moon Lake Longfeng Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q489820": {
+"cat": "Seokguram",
+"styles": [],
+"countries": [
+"Q884"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q67932070": {
+"cat": "Niujiao Wulinggong Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q65680111": {
+"cat": "Banqiao Zenwu Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q19852510": {
+"cat": "Yanqing Guan",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q12615757": {
+"cat": "Jeongsusa at Ganghwa",
+"styles": [],
+"countries": [
+"Q884"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q11173756": {
+"cat": "Fengshan Tiangong Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q4370342": {
+"cat": "Tin Hau Temple, Joss House Bay",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q15933540": {
+"cat": "Mount Jiuhua Kshitigarbha Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q10931667": {
+"cat": "Shoushanyan Guanyin Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q65052413": {
+"cat": "Xian'an Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q28061047": {
+"cat": "Chiayi Ciji Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q63982794": {
+"cat": "St. Nicholas church in Zaton (Harbin)",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 12
+},
+"Q12582686": {
+"cat": "Gapsa",
+"styles": [],
+"countries": [
+"Q884"
+],
+"proposed": "east_asian",
+"extra": 11
+},
+"Q15903307": {
+"cat": "Tiexianqiao Tongji Temple",
+"styles": [],
+"countries": [
+"Q865"
+],
+"proposed": "east_asian",
+"extra": 13
+},
+"Q98931381": {
+"cat": "Chao Pho Ta Ka Khao shrine",
+"styles": [],
+"countries": [
+"Q869"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q11092604": {
+"cat": "Northern Chaoyang Pagoda",
+"styles": [],
+"countries": [
+"Q148"
+],
+"proposed": "east_asian",
+"extra": 10
+},
+"Q3306353": {
+"cat": "Merchant's House Museum",
+"styles": [
+"Q1400086"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q18153985": {
+"cat": "Main Library (University of Illinois Urbana-Champaign)",
+"styles": [
+"Q5148367"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q15223853": {
+"cat": "Hickleton Hall",
+"styles": [
+"Q1125300"
+],
+"countries": [
+"Q145"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q4783499": {
+"cat": "Araby (Masons Springs, Maryland)",
+"styles": [
+"Q1400086"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 11
+},
+"Q25303435": {
+"cat": "Fox Stand Inn",
+"styles": [
+"Q1400086"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 15
+},
+"Q7241162": {
+"cat": "MacLean House (Princeton University)",
+"styles": [
+"Q1125300"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q16981573": {
+"cat": "Thomas Gainsborough's house, Sudbury, Suffolk",
+"styles": [
+"Q1125300"
+],
+"countries": [
+"Q145"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q1031925": {
+"cat": "Dover House",
+"styles": [
+"Q1125300"
+],
+"countries": [
+"Q145"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q1093592": {
+"cat": "Carpenters' Hall",
+"styles": [
+"Q1125300"
+],
+"countries": [
+"Q30"
+],
+"proposed": "georgian",
+"extra": 10
+},
+"Q60789069": {
+"cat": "Streatham Cemetery",
+"styles": [
+"Q46825"
+],
+"countries": [
+"Q145"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q9167783": {
+"cat": "Church of the Holy Trinity in Che\u0142m\u017ca",
+"styles": [
+"Q176483"
+],
+"countries": [
+"Q36"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q9304412": {
+"cat": "Town hall in Kamie\u0144 Pomorski",
+"styles": [
+"Q46825"
+],
+"countries": [
+"Q36"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q291014": {
+"cat": "K\u00f6lner Kartause",
+"styles": [
+"Q176483"
+],
+"countries": [
+"Q183"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q390150": {
+"cat": "Salisbury Cathedral",
+"styles": [
+"Q176483"
+],
+"countries": [
+"Q145"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q48623": {
+"cat": "Azerbaijan State Academic Opera and Ballet Theater",
+"styles": [
+"Q176483",
+"Q1295040"
+],
+"countries": [
+"Q227"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q60856099": {
+"cat": "Saints Peter and Paul church in Puck",
+"styles": [
+"Q46825"
+],
+"countries": [
+"Q36"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q11745707": {
+"cat": "Exaltation of the Holy Cross church in Sulech\u00f3w",
+"styles": [
+"Q46825"
+],
+"countries": [
+"Q36"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q435519": {
+"cat": "Dorfkirche Kleinmachnow",
+"styles": [
+"Q176483"
+],
+"countries": [
+"Q183"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q24578089": {
+"cat": "Church of the Immaculate Heart of Mary in Barciany",
+"styles": [
+"Q46825"
+],
+"countries": [
+"Q36"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q458821": {
+"cat": "Stadtkirche (Wittenberg)",
+"styles": [
+"Q176483"
+],
+"countries": [
+"Q183"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q493133": {
+"cat": "Matthias Church (Budapest)",
+"styles": [
+"Q176483",
+"Q186363"
+],
+"countries": [
+"Q28"
+],
+"proposed": "gothic",
+"extra": 10
+},
+"Q4805940": {
+"cat": "Ashtalakshmi Temple, Chennai",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q5313281": {
+"cat": "DulhaDeo Temple Khajuraho",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q3437182": {
+"cat": "Airavatesvara Temple",
+"styles": [
+"Q80706"
+],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q12421894": {
+"cat": "Khajrana",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q115486911": {
+"cat": "Rudra temple, Onakona",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q118218217": {
+"cat": "Shiva temple, Thanegaon Gadchiroli",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q6958786": {
+"cat": "Nagesvara Temple, Bhubaneswar",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 15
+},
+"Q7585814": {
+"cat": "Devaadi Raja Perumal Temple",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q16726744": {
+"cat": "Brahma Jinalaya Temple, Lakkundi",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q7918143": {
+"cat": "Veerabhadra Temple, Lepakshi",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q17284847": {
+"cat": "Sri Prasanna Venkateswara Swamy Temple, Appalayagunta",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 10
+},
+"Q7785342": {
+"cat": "Thirumanimadam",
+"styles": [
+"Q171309"
+],
+"countries": [
+"Q668"
+],
+"proposed": "hindu_temple",
+"extra": 11
+},
+"Q14706254": {
+"cat": "Edward A. Rath County Office Building",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q30"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q1676687": {
+"cat": "270 Park Avenue (1960\u20132021)",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q30"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q2454624": {
+"cat": "Tsentrosoyuz building",
+"styles": [
+"Q47942",
+"Q162324",
+"Q245188"
+],
+"countries": [
+"Q159"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q7185427": {
+"cat": "Engel House",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q801"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q9019849": {
+"cat": "Lafayette Hotel, San Diego",
+"styles": [
+"Q245188",
+"Q5148367"
+],
+"countries": [
+"Q30"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q14541500": {
+"cat": "Pfarrkirche Heiliger Geist (Linz)",
+"styles": [
+"Q245188"
+],
+"countries": [
+"Q40"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q141900561": {
+"cat": "HTK Architects Office Building",
+"styles": [
+"Q162324",
+"Q245188"
+],
+"countries": [
+"Q30"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q18150053": {
+"cat": "Fifth Third Center (Cincinnati, Ohio)",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q30"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q279303": {
+"cat": "Abtei St. Bonifaz (M\u00fcnchen)",
+"styles": [
+"Q245188",
+"Q744373"
+],
+"countries": [
+"Q183"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q2389056": {
+"cat": "Euston Tower",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q145"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q6936755": {
+"cat": "Citrus House",
+"styles": [
+"Q162324"
+],
+"countries": [
+"Q801"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q701538": {
+"cat": "Deutsche Bank Headquarters",
+"styles": [
+"Q245188"
+],
+"countries": [
+"Q183"
+],
+"proposed": "intl_modern",
+"extra": 10
+},
+"Q11571746": {
+"cat": "Sayama-jinja",
+"styles": [
+"Q3503635"
+],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q106836734": {
+"cat": "H\u014dshin-ji (Hong\u014d, Bunkyo)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q97220118": {
+"cat": "Nakaragi-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q17221438": {
+"cat": "Yasaka-jinja (Katori)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 12
+},
+"Q85876838": {
+"cat": "Oizumi Yasaka jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 14
+},
+"Q107020446": {
+"cat": "Kasuga Hall, Enjoji",
+"styles": [
+"Q3193781"
+],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 15
+},
+"Q11489022": {
+"cat": "Mieido, Taiseki-ji",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 12
+},
+"Q195714": {
+"cat": "Sasamuta-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11580782": {
+"cat": "Kudara-ji (Koryo)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 15
+},
+"Q24869172": {
+"cat": "Saigan-ji (Shimoaburakake-cho, Fushimi-ku, Kyoto)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q113668565": {
+"cat": "Jorin-ji (Chichibu, Saitama)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11595542": {
+"cat": "Akitaken-Gokoku-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q18336959": {
+"cat": "Saifukuji (Uonuma)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q110824932": {
+"cat": "J\u014dju-in (Higashi-Ueno, Taito)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11633323": {
+"cat": "Toyohara Kitajima-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q97196000": {
+"cat": "H\u014dshu-in (Naka-Rokug\u014d, Ota)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 11
+},
+"Q11607011": {
+"cat": "Keish\u014d-ji (Matsusaka)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 15
+},
+"Q24951043": {
+"cat": "Sesonji (Oyodo, Nara)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q1756307": {
+"cat": "Mii-dera",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q12742788": {
+"cat": "Uji-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 11
+},
+"Q134592497": {
+"cat": "Yamabuki-jiz\u014d (Otsu, Shiga)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 14
+},
+"Q113378022": {
+"cat": "Shiota Hachiman Shrine (Kobe, Hyogo prefecture)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11621703": {
+"cat": "Renshoji (Saijo)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q106852383": {
+"cat": "Onikoshi-S\u014dzen-jinja",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 14
+},
+"Q1537312": {
+"cat": "Ikegami Honmonji",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11436877": {
+"cat": "Oe-jinja (Osaka, Osaka)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q11405176": {
+"cat": "Jurin-ji (Takasago)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q3179206": {
+"cat": "Jindai-ji (Sakura)",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 10
+},
+"Q38278452": {
+"cat": "Suikanji, Mii-dera",
+"styles": [],
+"countries": [
+"Q17"
+],
+"proposed": "japanese",
+"extra": 12
+},
+"Q6272754": {
+"cat": "Jonathan Child House & Brewster\u2013Burke House Historic District",
+"styles": [
+"Q74156",
+"Q502163",
+"Q1513688"
+],
+"countries": [
+"Q30"
+],
+"proposed": "moorish",
+"extra": 12
+},
+"Q22694128": {
+"cat": "Alte Synagoge, Aachen",
+"styles": [
+"Q74156"
+],
+"countries": [
+"Q183"
+],
+"proposed": "moorish",
+"extra": 13
+},
+"Q535631": {
+"cat": "New York City Center",
+"styles": [
+"Q74156"
+],
+"countries": [
+"Q30"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q3507988": {
+"cat": "Keren Yechoua Synagogue",
+"styles": [
+"Q74156"
+],
+"countries": [
+"Q948"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q47069701": {
+"cat": "Alhambra Palace Hotel",
+"styles": [
+"Q74156"
+],
+"countries": [
+"Q29"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q97645169": {
+"cat": "Palacio de los Marqueses de La Algaba",
+"styles": [
+"Q2860353"
+],
+"countries": [
+"Q29"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q5912347": {
+"cat": "Iglesia de la Asunci\u00f3n de Nuestra Se\u00f1ora (Quinto)",
+"styles": [
+"Q2860353"
+],
+"countries": [
+"Q29"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q1440190": {
+"cat": "Fox Theatre (Atlanta)",
+"styles": [
+"Q74156",
+"Q384177"
+],
+"countries": [
+"Q30"
+],
+"proposed": "moorish",
+"extra": 10
+},
+"Q11914956": {
+"cat": "Bara Gumbad",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q834479": {
+"cat": "Giralda",
+"styles": [
+"Q176483",
+"Q212940",
+"Q542261",
+"Q2864591",
+"Q2864672"
+],
+"countries": [
+"Q29"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q17026167": {
+"cat": "Tomb of Asif Khan",
+"styles": [
+"Q542261"
+],
+"countries": [
+"Q843"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q7814255": {
+"cat": "Toli Masjid",
+"styles": [
+"Q825394"
+],
+"countries": [
+"Q668"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q7492519": {
+"cat": "Sheesh Mahal (Lahore Fort)",
+"styles": [
+"Q542261"
+],
+"countries": [
+"Q843"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q97585918": {
+"cat": "Mubarak Begum Mosque",
+"styles": [],
+"countries": [
+"Q668"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q30627407": {
+"cat": "Jama Masjid, Mandu",
+"styles": [
+"Q212940"
+],
+"countries": [
+"Q668"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q131605844": {
+"cat": "Shahi Masjid, Prayagraj",
+"styles": [
+"Q825394"
+],
+"countries": [
+"Q668"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q2503092": {
+"cat": "Moti Masjid (Red Fort)",
+"styles": [
+"Q542261"
+],
+"countries": [
+"Q843"
+],
+"proposed": "mughal",
+"extra": 10
+},
+"Q38282747": {
+"cat": "Agios Georgios Church (Rhodes)",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q644677": {
+"cat": "\u015eehzade Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q6089785": {
+"cat": "Bali Pa\u015fa mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 13
+},
+"Q114773680": {
+"cat": "Church-Mosque of Pylos",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q41"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q31365110": {
+"cat": "Esma Sultana Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q225"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q1572506": {
+"cat": "Hirami Ahmet Pasha Mosque",
+"styles": [
+"Q47591",
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q132134112": {
+"cat": "H\u0131z\u0131rbey Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q97142685": {
+"cat": "Kurchaloy mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q159"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q12042995": {
+"cat": "Osman-pa\u0161a Resulbegovi\u0107 mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q225"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q1572395": {
+"cat": "Sinan Pa\u015fa Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q105555389": {
+"cat": "Ghana National Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q117"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q5637873": {
+"cat": "Hadim Ibrahim Pasha Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q43"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q4542914": {
+"cat": "Arabahmet Mosque",
+"styles": [
+"Q527449"
+],
+"countries": [
+"Q229",
+"Q23681"
+],
+"proposed": "ottoman_mosque",
+"extra": 10
+},
+"Q50826657": {
+"cat": "National Garden Gate (Tehran)",
+"styles": [
+"Q5718239"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q42784391": {
+"cat": "New Ab Anbar (Sari)",
+"styles": [
+"Q5718239"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q19841964": {
+"cat": "Imamzadeh Ahmad (Kashan)",
+"styles": [
+"Q5718239",
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q6545347": {
+"cat": "Imamzadeh Yahya (Sabzevar)",
+"styles": [
+"Q5718239",
+"Q7448523"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q20109713": {
+"cat": "Iwan of Marble Throne",
+"styles": [
+"Q5679012",
+"Q5718239"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q5730585": {
+"cat": "Maranjab Caravanserai",
+"styles": [
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q6525486": {
+"cat": "Ali Qoli Agha Mosque",
+"styles": [
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q42718859": {
+"cat": "Imamzadeh Ahmad (Sonqor)",
+"styles": [
+"Q5718239",
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q102203215": {
+"cat": "Golden Dome (Imam Reza Shrine)",
+"styles": [
+"Q5957125",
+"Q7448523"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q5949390": {
+"cat": "Imamzadeh Ishaq (Saveh)",
+"styles": [
+"Q5718239",
+"Q5957125",
+"Q98399895"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q5863195": {
+"cat": "Setti Fatemeh Mausoleum (Isfahan)",
+"styles": [
+"Q5718239",
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q65197167": {
+"cat": "Jameh Mosque of Tehran",
+"styles": [
+"Q5718239",
+"Q5957125"
+],
+"countries": [
+"Q794"
+],
+"proposed": "persian_islamic",
+"extra": 10
+},
+"Q4855941": {
+"cat": "Bank Markazi Tower (Davudiyeh)",
+"styles": [
+"Q595448"
+],
+"countries": [
+"Q794"
+],
+"proposed": "postmodern",
+"extra": 10
+},
+"Q4332610": {
+"cat": "Oko (building)",
+"styles": [
+"Q595448"
+],
+"countries": [
+"Q159"
+],
+"proposed": "postmodern",
+"extra": 10
+},
+"Q66718894": {
+"cat": "Main temple of the Russian Armed Forces",
+"styles": [
+"Q595448",
+"Q2860359"
+],
+"countries": [
+"Q159"
+],
+"proposed": "postmodern",
+"extra": 10
+},
+"Q11717727": {
+"cat": "Hotel Sobieski",
+"styles": [
+"Q595448"
+],
+"countries": [
+"Q36"
+],
+"proposed": "postmodern",
+"extra": 10
+},
+"Q6708410": {
+"cat": "Lynch-O'Gorman House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 15
+},
+"Q122789794": {
+"cat": "Gov. Luther Hall House",
+"styles": [
+"Q5148367",
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q5083995": {
+"cat": "Charles and Anna Drain House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q17183790": {
+"cat": "John Calvin Owings House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 11
+},
+"Q5157686": {
+"cat": "Comstock-Harris House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q5157695": {
+"cat": "Comstock House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q138371207": {
+"cat": "Hiram W Cary Hse",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q22033386": {
+"cat": "Lyman M. Brackett House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q6217764": {
+"cat": "John A. King House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q110831232": {
+"cat": "Gosby House Inn",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q7084772": {
+"cat": "Old Post Office and Courthouse (Auburn, New York)",
+"styles": [
+"Q744373",
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q6224677": {
+"cat": "John C. Williams House",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q6773322": {
+"cat": "Marsh Hall (Yale University)",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q8023864": {
+"cat": "Winchester Town Hall (Winchester, Massachusetts)",
+"styles": [
+"Q744373",
+"Q3501297",
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q6258989": {
+"cat": "John Steinbeck House (Salinas, California)",
+"styles": [
+"Q7270218"
+],
+"countries": [
+"Q30"
+],
+"proposed": "queen_anne",
+"extra": 10
+},
+"Q2502215": {
+"cat": "Czetwerty\u0144ski-Uruski Palace in Warsaw",
+"styles": [
+"Q502163"
+],
+"countries": [
+"Q36"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q112100376": {
+"cat": "Bell tower in Str\u00e1\u017eky",
+"styles": [
+"Q236122"
+],
+"countries": [
+"Q214"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q24578624": {
+"cat": "Saint Michael Archangel church in Lewin K\u0142odzki",
+"styles": [
+"Q4692"
+],
+"countries": [
+"Q36"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q6728104": {
+"cat": "Madison Square Presbyterian Church (1906)",
+"styles": [
+"Q502163"
+],
+"countries": [
+"Q30"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q2983985": {
+"cat": "Hospital de las Cinco Llagas",
+"styles": [
+"Q236122"
+],
+"countries": [
+"Q29"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q1064212": {
+"cat": "Palacio de la Condesa de Lebrija",
+"styles": [
+"Q4692"
+],
+"countries": [
+"Q29"
+],
+"proposed": "renaissance",
+"extra": 10
+},
+"Q3585715": {
+"cat": "\u00c9glise de l'Assomption de la Vierge de Toulouges",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3584478": {
+"cat": "\u00c9glise Saint-Seurin de Gabarnac",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3603271": {
+"cat": "Abbazia di Santa Maria Assunta a Con\u00e8o",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q38"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q847628": {
+"cat": "Cath\u00e9drale Saint-\u00c9tienne de Cahors",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3583720": {
+"cat": "\u00c9glise Saint-Pierre d'Andenelle",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q31"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q52861": {
+"cat": "San Ciriaco (Ancona)",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q38"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q39054": {
+"cat": "Leaning Tower (Pisa)",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q38"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q880442": {
+"cat": "Kathedrale St. Sebastian (Magdeburg)",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q183"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q387644": {
+"cat": "\u00c9glise Saint-Andr\u00e9 de Saint-Andr\u00e9-de-B\u00e2g\u00e9",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3584195": {
+"cat": "\u00c9glise Saint-Pierre-et-Saint-Paul d'Acy-en-Multien",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q17445136": {
+"cat": "NH church Andelst",
+"styles": [
+"Q46261",
+"Q695863"
+],
+"countries": [
+"Q55"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q308201": {
+"cat": "Abdinghofkirche (Paderborn)",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q183"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3584403": {
+"cat": "\u00c9glise Saint-Saturnin de Boule-d'Amont",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3583522": {
+"cat": "\u00c9glise Saint-Philibert de Dijon",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3584341": {
+"cat": "\u00c9glise Saint-R\u00e9mi de Lascelle",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q142"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q776727": {
+"cat": "Basilica of Saint Procopius in T\u0159eb\u00ed\u010d",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q213"
+],
+"proposed": "romanesque",
+"extra": 10
+},
+"Q3904722": {
+"cat": "San Vincenti (San Vincenti, Gaiole in Chianti)",
+"styles": [
+"Q46261"
+],
+"countries": [
+"Q38"
+],
+"proposed": "romanesque",
+"extra": 11
+},
+"Q6118836": {
+"cat": "Jacob Kamm House",
+"styles": [
+"Q27958342"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q16864780": {
+"cat": "Betts House (Yale University)",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q104437477": {
+"cat": "Ohio Farm Bureau Federation Offices",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q24559": {
+"cat": "Office of the Prime Minister and the Privy Council building",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q16"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q65556099": {
+"cat": "Mu\u00f1oa jauregia",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q29"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q109050029": {
+"cat": "McGraw Hall (Cornell University)",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q5440038": {
+"cat": "Federal Building (Raleigh, North Carolina)",
+"styles": [
+"Q27958342"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 11
+},
+"Q6780317": {
+"cat": "Mary McLeod Bethune Council House National Historic Site",
+"styles": [
+"Q27958342"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q955590": {
+"cat": "Grand Hotel (New York City)",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q110831518": {
+"cat": "Sprague House (Ithaca, New York)",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q1352771": {
+"cat": "Halifax City Hall",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q16"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q1075988": {
+"cat": "Palais du Louvre",
+"styles": [
+"Q54111",
+"Q174419",
+"Q245188",
+"Q911397",
+"Q1323065",
+"Q2245347",
+"Q5501689",
+"Q6297212"
+],
+"countries": [
+"Q142"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q3278480": {
+"cat": "Roberval Town Hall",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q16"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q1151208": {
+"cat": "Montreal City Hall",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q16"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q5594854": {
+"cat": "Grand Opera House (Wilmington, Delaware)",
+"styles": [
+"Q27958342"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q7241528": {
+"cat": "Presidio County Courthouse",
+"styles": [
+"Q174419",
+"Q615196"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q55608518": {
+"cat": "Craigmiles Hall",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q7930925": {
+"cat": "Villard Hall",
+"styles": [
+"Q27958342"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q131780620": {
+"cat": "Hotel Pelham (Boston)",
+"styles": [
+"Q174419"
+],
+"countries": [
+"Q30"
+],
+"proposed": "second_empire",
+"extra": 10
+},
+"Q5149697": {
+"cat": "Columbia Gorge Hotel",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q7591007": {
+"cat": "St. Patrick Oratory (Denver, Colorado)",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 14
+},
+"Q7581250": {
+"cat": "Springville Museum of Art",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 11
+},
+"Q5912084": {
+"cat": "Hotel Venice, Venice, Florida",
+"styles": [
+"Q7937337"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 11
+},
+"Q7415102": {
+"cat": "San Pedro Chapel (Tucson, Arizona)",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q54871486": {
+"cat": "Cottle County Courthouse Historic District",
+"styles": [
+"Q2700522"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 12
+},
+"Q7591529": {
+"cat": "St. Philip's in the Hills Episcopal Church (Tucson, Arizona)",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 12
+},
+"Q5259809": {
+"cat": "Denver and Rio Grande Depot (Montrose, Colorado)",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 13
+},
+"Q5147413": {
+"cat": "Collins Waterfront Architectural District",
+"styles": [
+"Q6827366",
+"Q7937337",
+"Q12720942"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q11692360": {
+"cat": "Miami High School (Miami, Florida)",
+"styles": [
+"Q7937337"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q5453619": {
+"cat": "First Presbyterian Church (Phoenix, Arizona)",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q1026905": {
+"cat": "California State University, Channel Islands",
+"styles": [
+"Q3645460"
+],
+"countries": [
+"Q30"
+],
+"proposed": "spanish_mission",
+"extra": 10
+},
+"Q99298093": {
+"cat": "Krasnoyarsk Railway Management building",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q526847": {
+"cat": "Dom Sovetov (House of Soviets), Saint Petersburg",
+"styles": [
+"Q1134824",
+"Q4439247"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q27013750": {
+"cat": "Government building in Lipetsk",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q55431054": {
+"cat": "Kamunisty\u010dnaja Street 14, Minsk",
+"styles": [
+"Q14378",
+"Q1134824"
+],
+"countries": [
+"Q184"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q94997007": {
+"cat": "Palace of Culture, Sergiev Posad",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q12041931": {
+"cat": "Oblouk (Ostrava)",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q213"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q108196259": {
+"cat": "House of Soviets, Kirov",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q112167302": {
+"cat": "8 storey Building",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q99298015": {
+"cat": "House of the Soviets, Krasnoyarsk",
+"styles": [
+"Q1134824"
+],
+"countries": [
+"Q159"
+],
+"proposed": "stalinist",
+"extra": 10
+},
+"Q5457009": {
+"cat": "Flagstaff (Amtrak station)",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q56426541": {
+"cat": "Benbow Inn",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q7995872": {
+"cat": "Whitefish (Amtrak station)",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q7426781": {
+"cat": "Saturn Club",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q3145393": {
+"cat": "The Algonquin",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q16"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q6969068": {
+"cat": "Nathan G. Moore Residence",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q7591374": {
+"cat": "St. Peter's Episcopal Church (Perth Amboy, New Jersey)",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q5675224": {
+"cat": "Hartsdale station",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q5607571": {
+"cat": "Gresham Carnegie Library",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q5328770": {
+"cat": "East Lake Library",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q7402414": {
+"cat": "Basilica of Saints Peter and Paul (Chattanooga, Tennessee)",
+"styles": [
+"Q7851317"
+],
+"countries": [
+"Q30"
+],
+"proposed": "tudor_timber",
+"extra": 10
+},
+"Q2181901": {
+"cat": "Feodorovsky Cathedral in Tsarskoye Selo",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "byzantine_orthodox",
+"src": "commons",
+"extra": 4
+},
+"Q2047267": {
+"cat": "Palais des Beaux Arts, Vienna",
+"countries": [
+"Q40"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q1450786": {
+"cat": "Saint Gayane Church",
+"countries": [
+"Q399"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 4
+},
+"Q3096353": {
+"cat": "Davis station (California)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q7698727": {
+"cat": "Temple of Harmony",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "ionic",
+"src": "commons",
+"extra": 9
+},
+"Q3672646": {
+"cat": "Sant'Antonio Abate (San Daniele del Friuli)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 13
+},
+"Q17552173": {
+"cat": "The Georgian House, Chester",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 12
+},
+"Q5890946": {
+"cat": "Imamzadeh Ahmad (15 Khordad Boulevard, Qom)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 12
+},
+"Q17549008": {
+"cat": "Spirit, Thame",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 11
+},
+"Q5615204": {
+"cat": "Guggenheim Building",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 13
+},
+"Q105322991": {
+"cat": "Second Street Fire Hall",
+"countries": [
+"Q16"
+],
+"styles": [
+"Q174419"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 13
+},
+"Q12988157": {
+"cat": "Mela Kadambur Amirthakadeswarar Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q1294648": {
+"cat": "Etchmiadzin Cathedral",
+"countries": [
+"Q399"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 4
+},
+"Q4774852": {
+"cat": "Antiguo Casino de Puerto Rico",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q1572457": {
+"cat": "Zal Mahmud Pasha Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q7244850": {
+"cat": "Princess Theatre, Melbourne",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 4
+},
+"Q115913032": {
+"cat": "Oulu Central Library Saari",
+"countries": [
+"Q33"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q116214036": {
+"cat": "Institute of Physics and Technology of the Ural Federal University",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 4
+},
+"Q4505028": {
+"cat": "Saint Gregory the Illuminator Church, Yerevan",
+"countries": [
+"Q399"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 13
+},
+"Q15789968": {
+"cat": "Brookfield Place (Calgary)",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q16894402": {
+"cat": "Lydia Pinkham House",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q27958342"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 15
+},
+"Q3716350": {
+"cat": "Duomo (Gemona del Friuli)",
+"countries": [
+"Q38"
+],
+"styles": [
+"Q46261"
+],
+"proposed": "romanesque",
+"src": "wikidata",
+"extra": 4
+},
+"Q593199": {
+"cat": "Knox College, Toronto",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 4
+},
+"Q4879686": {
+"cat": "Beechwood (Vanderlip mansion)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 4
+},
+"Q5911993": {
+"cat": "Hotel St George",
+"countries": [
+"Q664"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q23017257": {
+"cat": "George Sutton Medical Office",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q27958342"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 13
+},
+"Q107321966": {
+"cat": "John Chisum House (Paris, Texas)",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q27958342"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 15
+},
+"Q7899087": {
+"cat": "Oppiliappan Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 7
+},
+"Q18348255": {
+"cat": "Hanlon-Osbakken House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 14
+},
+"Q7487658": {
+"cat": "Shamrock Hotel (Bendigo)",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 9
+},
+"Q4900870": {
+"cat": "Bhaktavatsala Perumal Temple, Thirunindravur",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 12
+},
+"Q111922366": {
+"cat": "Avenida Afonso Pena, n.\u00ba 2564, Belo Horizonte",
+"countries": [
+"Q155"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 10
+},
+"Q41650978": {
+"cat": "Rahim's Tomb",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q5700637": {
+"cat": "Imamzadeh Muhammad Abed (Mashhad-e Miqan)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 14
+},
+"Q97479670": {
+"cat": "Vaikunta Perumal Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q4500833": {
+"cat": "Madan Mohan Temple, Vrindavan",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q10981211": {
+"cat": "Bodaiji (Sanda)",
+"countries": [
+"Q17"
+],
+"styles": [],
+"proposed": "japanese",
+"src": "commons",
+"extra": 11
+},
+"Q13105379": {
+"cat": "Villa Clivio",
+"countries": [
+"Q32"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 11
+},
+"Q15227685": {
+"cat": "ISKCON Temple, Pune",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q1583780": {
+"cat": "La Samaritaine",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q3360463": {
+"cat": "Pagode Chua Tinh Tam",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q17531166": {
+"cat": "Grove House, Hampton",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 15
+},
+"Q124418348": {
+"cat": "Palace 6",
+"countries": [
+"Q31"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 13
+},
+"Q7586291": {
+"cat": "Srinivasa Perumal Temple, Tirukulandhai",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 7
+},
+"Q14565670": {
+"cat": "Ramanathaswamy Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q16828232": {
+"cat": "Court at 275 North Chester Avenue",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q21526507": {
+"cat": "Lala H\u00fcseyin Pasha Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 8
+},
+"Q26689780": {
+"cat": "Reformed church in Hannover",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 5
+},
+"Q5589472": {
+"cat": "Governor's House (Togus, Maine)",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q27958342"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 13
+},
+"Q113129420": {
+"cat": "IJplein (square)",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q7083411": {
+"cat": "Bacon Academy, Colchester",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 11
+},
+"Q19898660": {
+"cat": "Tomb of Ali Mardan Khan",
+"countries": [
+"Q843"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q17532001": {
+"cat": "St Peter and Paul church, Cattistock",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 4
+},
+"Q6824538": {
+"cat": "Metro Central Heights",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 6
+},
+"Q38819868": {
+"cat": "George Cinema, Portobello",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 8
+},
+"Q11325964": {
+"cat": "Hyatt Regency Fukuoka",
+"countries": [
+"Q17"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 10
+},
+"Q67660557": {
+"cat": "Shanxia Fude Temple",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 7
+},
+"Q1572472": {
+"cat": "Sokollu Mehmet Pasha Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q127788124": {
+"cat": "S\u00fcle \u00c7elebi mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q60696758": {
+"cat": "Hotel Vendome, Boston",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 4
+},
+"Q100476358": {
+"cat": "Haus Liebermann",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q17530334": {
+"cat": "Eastington Hall barn",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 12
+},
+"Q47170870": {
+"cat": "Escola d'Alts Estudis Mercantils i Escola Universit\u00e0ria d'Estudis Empresarials",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q32736348": {
+"cat": "St. Stephan (Gartz)",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 10
+},
+"Q6944168": {
+"cat": "MLC Building, Wellington",
+"countries": [
+"Q664"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q5432345": {
+"cat": "Falling Spring-Morgan's Grove",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 9
+},
+"Q7588667": {
+"cat": "St. John's Episcopal Church (Washington, D.C.)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 4
+},
+"Q5755202": {
+"cat": "Pan American Union Building",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q6354937": {
+"cat": "Kalyanasundaresar Temple, Nallur",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 12
+},
+"Q4713989": {
+"cat": "Aldrich Free Public Library",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 14
+},
+"Q17548640": {
+"cat": "Ormsby Hall",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 11
+},
+"Q26624473": {
+"cat": "The Wesley, Winchcombe",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 11
+},
+"Q5473086": {
+"cat": "Forum Theatre",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 5
+},
+"Q17529567": {
+"cat": "Davenport House, Shropshire",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 10
+},
+"Q4172238": {
+"cat": "Dulber Palace, Koreiz",
+"countries": [
+"Q212"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q29053344": {
+"cat": "13 Tu Di Gong Temple",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 6
+},
+"Q7809471": {
+"cat": "Tiruvelukkai",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 8
+},
+"Q9645436": {
+"cat": "Edif\u00edcio do Banco de Portugal em Faro",
+"countries": [
+"Q45"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q7578449": {
+"cat": "Splendid China (Florida)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 12
+},
+"Q1602700": {
+"cat": "Radcliffe Camera",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q3983167": {
+"cat": "Temple of Clitumnus",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "corinthian",
+"src": "commons",
+"extra": 4
+},
+"Q134473750": {
+"cat": "A House for Essex \u2013 Julie\u2019s House",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q24023945": {
+"cat": "2\u20133 Pavilion Buildings, Brighton",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 4
+},
+"Q101445716": {
+"cat": "Hunter House (Goderich, Ontario)",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 14
+},
+"Q17512790": {
+"cat": "Burkhart-Dibrell House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 14
+},
+"Q28413925": {
+"cat": "Neitianhou Temple",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q116943094": {
+"cat": "Palace of Child Creativity, Ufa",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 12
+},
+"Q12030640": {
+"cat": "Church of Saint Mary Magdalene (Bo\u017eanov)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q1590426": {
+"cat": "Haus Portois & Fix",
+"countries": [
+"Q40"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 9
+},
+"Q11704647": {
+"cat": "Torre de Valencia, Madrid",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 4
+},
+"Q56604109": {
+"cat": "Patios de Cafayate",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 15
+},
+"Q127418101": {
+"cat": "Ali Pasha Mosque, Istanbul",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q7945475": {
+"cat": "W. E. B. Du Bois Library",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q2751142": {
+"cat": "Tudor Castle (Bruges)",
+"countries": [
+"Q31"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 7
+},
+"Q3983222": {
+"cat": "Temple of Artemis in Sardis",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ionic",
+"src": "commons",
+"extra": 6
+},
+"Q99383826": {
+"cat": "Hedmark fylkeshus",
+"countries": [
+"Q20"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 11
+},
+"Q114243246": {
+"cat": "Xinpu Zhang Family Ancestral Temple",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 12
+},
+"Q38108445": {
+"cat": "Oblatenkloster St. Paul",
+"countries": [
+"Q40"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 13
+},
+"Q4012091": {
+"cat": "Villa I Collazzi",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q16953755": {
+"cat": "Brighton Town Hall",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 4
+},
+"Q11076341": {
+"cat": "Chengtian Temple (Quanzhou)",
+"countries": [
+"Q148"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q134283252": {
+"cat": "Clos Pegase Winery",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 10
+},
+"Q112626415": {
+"cat": "Doran-Marshall Residence",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 13
+},
+"Q27045005": {
+"cat": "Che Sui Khor Pagoda",
+"countries": [
+"Q833"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q1982271": {
+"cat": "Korniakt Palace",
+"countries": [
+"Q212",
+"Q28513",
+"Q131964"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q132199084": {
+"cat": "Jacinto Courthouse",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 14
+},
+"Q5338052": {
+"cat": "Edificio La Nacional (Sears Ave. Ju\u00e1rez, Mexico City)",
+"countries": [
+"Q96"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q5117240": {
+"cat": "Church of St. John Nepomucene, New York City",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 11
+},
+"Q136955336": {
+"cat": "Russian Embassy building in Havana",
+"countries": [
+"Q241"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q1139071": {
+"cat": "New York City Police Museum",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q122238145": {
+"cat": "7a Vitovskoho Street, Lviv",
+"countries": [
+"Q212"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q7397120": {
+"cat": "Sacred Heart Catholic Church (Alamosa, Colorado)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 12
+},
+"Q748910": {
+"cat": "Assumption Cathedral in Moscow",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 5
+},
+"Q28178989": {
+"cat": "Claustro de D. Jo\u00e3o III, Convento de Cristo",
+"countries": [
+"Q45"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q13640980": {
+"cat": "Grand Hotel Kaohsiung",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 4
+},
+"Q3983259": {
+"cat": "Temple of Jupiter Stator (Rome)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "corinthian",
+"src": "commons",
+"extra": 5
+},
+"Q4680503": {
+"cat": "Adamson House (Malibu, California)",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q74156",
+"Q3645460",
+"Q7937337"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 4
+},
+"Q3862171": {
+"cat": "Monte di Piet\u00e0 vecchio (Brescia)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q1165856": {
+"cat": "Church of Saint Francis of Assisi (Prague)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q142173267": {
+"cat": "Saint John's Episcopal Church (North Adams, Massachusetts)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 15
+},
+"Q42897008": {
+"cat": "Presidio Theatre (Presidio of San Francisco)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 12
+},
+"Q5712327": {
+"cat": "Jameh Mosque of Shushtar",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 4
+},
+"Q136803763": {
+"cat": "The Greyhound, Lately Common",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 11
+},
+"Q20313278": {
+"cat": "Bhimeshvara Temple, Nilagunda",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 6
+},
+"Q7809429": {
+"cat": "Tiruththanka",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q4243": {
+"cat": "Sheikh Safi al-Din Kh\u0101neg\u0101h and Shrine Ensemble",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 4
+},
+"Q5881224": {
+"cat": "Haji Hammam (Rasht)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 4
+},
+"Q11947008": {
+"cat": "Sant Esteve de Sallent",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 6
+},
+"Q3604733": {
+"cat": "Caldaccoli Aqueduct",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 11
+},
+"Q2581142": {
+"cat": "Brooks House (Forney, Texas)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 14
+},
+"Q2859224": {
+"cat": "Aqueduct of N\u00eemes",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q28868368": {
+"cat": "Ermita del Cristo de la Vega, Toledo",
+"countries": [
+"Q29"
+],
+"styles": [
+"Q2860353"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 4
+},
+"Q2320348": {
+"cat": "Union Station (St. Louis)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q127788092": {
+"cat": "\u015eiti \u015eah Sultan Cami",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q2402059": {
+"cat": "Plaza de toros de Santamar\u00eda",
+"countries": [
+"Q739"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q14706347": {
+"cat": "Henry T. Sloane House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q139791481": {
+"cat": "Elischer Studio",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 14
+},
+"Q62091504": {
+"cat": "Villa Linda (Baba)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 14
+},
+"Q7988406": {
+"cat": "Old Western Union Telegraph Building (Manhattan)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 5
+},
+"Q19706412": {
+"cat": "Edif\u00edcio Jo\u00e3o Br\u00edcola",
+"countries": [
+"Q155"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q684072": {
+"cat": "Garni Temple",
+"countries": [
+"Q399"
+],
+"styles": [],
+"proposed": "ionic",
+"src": "commons",
+"extra": 6
+},
+"Q3854866": {
+"cat": "Mercato ortofrutticolo di Novoli",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 5
+},
+"Q7084034": {
+"cat": "Old Fort Pierce Post Office",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 9
+},
+"Q107020411": {
+"cat": "Kannon Hall, Kouon-ji",
+"countries": [
+"Q17"
+],
+"styles": [],
+"proposed": "japanese",
+"src": "commons",
+"extra": 14
+},
+"Q60772053": {
+"cat": "Ertel Funeral Home",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 15
+},
+"Q21852990": {
+"cat": "Armenian Catholic church in Dumbr\u0103veni",
+"countries": [
+"Q218"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 4
+},
+"Q6353763": {
+"cat": "Kalleshwara Temple, Hire Hadagali",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 7
+},
+"Q134984118": {
+"cat": "Austrian Embassy building in Berlin",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q5935130": {
+"cat": "Khalvat-e Karimkhani",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 4
+},
+"Q16826695": {
+"cat": "Christ Church Cathedral (Springfield, Massachusetts)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 4
+},
+"Q3501799": {
+"cat": "Church of Saint Mary Magdalene (Karlovy Vary)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q2881835": {
+"cat": "Monastery of Santa Mar\u00eda de Cogullada",
+"countries": [
+"Q29"
+],
+"styles": [
+"Q2860353"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 4
+},
+"Q46996855": {
+"cat": "Darbar Mahal, Bahawalpur",
+"countries": [
+"Q843"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q16902199": {
+"cat": "James C. Twiss House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 13
+},
+"Q1407367": {
+"cat": "Postgeb\u00e4ude Schl\u00fcterstra\u00dfe (Hamburg)",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 4
+},
+"Q2065252": {
+"cat": "Statendam (Rotterdam)",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q17548176": {
+"cat": "St Mary's Almshouses and Chapel, Godstone",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 4
+},
+"Q112087197": {
+"cat": "\u0160af\u00e1rikovo n\u00e1mestie 2, Bratislava",
+"countries": [
+"Q214"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 5
+},
+"Q12072491": {
+"cat": "Edif\u00edcio Alexandre Mackenzie",
+"countries": [
+"Q155"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q28529609": {
+"cat": "Emir of Bukhara House (Zheleznovodsk)",
+"countries": [
+"Q159"
+],
+"styles": [
+"Q74156",
+"Q1295040",
+"Q2479493"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 4
+},
+"Q204583": {
+"cat": "New York Hippodrome",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q64518137": {
+"cat": "Karla Marksa Street 14, Minsk",
+"countries": [
+"Q184"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 11
+},
+"Q26258033": {
+"cat": "San Michele all'Arco (Bergamo)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 8
+},
+"Q965645": {
+"cat": "Museo Superior de Bellas Artes Evita Palacio Ferreyra",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q118143373": {
+"cat": "Caserne Vion",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q5932259": {
+"cat": "Imamzadeh Hadi (Aran va Bidgol)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 11
+},
+"Q21206307": {
+"cat": "Sant Miquel de Lillet",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 4
+},
+"Q25205872": {
+"cat": "Harker House (Storm Lake, Iowa)",
+"countries": [
+"Q30"
+],
+"styles": [
+"Q174419"
+],
+"proposed": "second_empire",
+"src": "wikidata",
+"extra": 13
+},
+"Q47163915": {
+"cat": "Church of Saint Francis Xavier (Opa\u0159any)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 5
+},
+"Q5894278": {
+"cat": "Imamzadeh Abdullah and Ameneh Khatun",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 9
+},
+"Q882013": {
+"cat": "Monastery Unser Lieben Frauen Magdeburg",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 4
+},
+"Q3672882": {
+"cat": "Sant'Urbano alla Caffarella",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "corinthian",
+"src": "commons",
+"extra": 4
+},
+"Q26288872": {
+"cat": "The Greyhound, Lavenham",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 7
+},
+"Q135110371": {
+"cat": "Yokomuki Jiz\u014d-d\u014d",
+"countries": [
+"Q17"
+],
+"styles": [],
+"proposed": "japanese",
+"src": "commons",
+"extra": 14
+},
+"Q100552345": {
+"cat": "Zhongxing Pagoda",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 8
+},
+"Q3407649": {
+"cat": "Propylaea",
+"countries": [
+"Q41"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 4
+},
+"Q126910970": {
+"cat": "Sphinx Hill, Oxfordshire",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 12
+},
+"Q5449829": {
+"cat": "Finchcocks",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 4
+},
+"Q16238541": {
+"cat": "Walsh-McLean Mansion",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q17550324": {
+"cat": "Twickenham House, Abingdon",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 11
+},
+"Q61638119": {
+"cat": "Alai Gate",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q25476544": {
+"cat": "Basmane \u00c7orakkap\u0131 Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 9
+},
+"Q60055197": {
+"cat": "Mutual Life & Citizens' Building",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q28485845": {
+"cat": "La Bourse/De Beurs",
+"countries": [
+"Q31"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 6
+},
+"Q7419521": {
+"cat": "Santa Fe Depot (Rail Runner station)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q7586539": {
+"cat": "Srivilliputhur Divya Desam",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q5063204": {
+"cat": "Century Theatre (Central Park West)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q93986367": {
+"cat": "New York Victory Arch",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q60389190": {
+"cat": "\u00c9glise Saint-Melaine (Brain-sur-Vilaine)",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 10
+},
+"Q8076866": {
+"cat": "Museo Municipal de Arte (Jun\u00edn)",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q1576016": {
+"cat": "Potocki Palace, Lviv",
+"countries": [
+"Q212",
+"Q28513"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 4
+},
+"Q19987607": {
+"cat": "Pleasant Retreat Academy",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 12
+},
+"Q7338490": {
+"cat": "Fox Performing Arts Center",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 13
+},
+"Q7401960": {
+"cat": "Saint Nikolai Cathedral, Yerevan",
+"countries": [
+"Q399"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 11
+},
+"Q140521156": {
+"cat": "Temple of Gens Septimia",
+"countries": [
+"Q262"
+],
+"styles": [],
+"proposed": "corinthian",
+"src": "commons",
+"extra": 4
+},
+"Q7291011": {
+"cat": "Rancho Joaquina House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q13220453": {
+"cat": "Ch\u00e2teau d'Eguisheim",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 4
+},
+"Q138412081": {
+"cat": "Edificio Guardia Real",
+"countries": [
+"Q419"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q27087294": {
+"cat": "Dunboyne Road Estate",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 13
+},
+"Q142091484": {
+"cat": "Trinity Cathedral, Monrovia",
+"countries": [
+"Q1014"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 12
+},
+"Q141572456": {
+"cat": "Central Fire Station, Auckland",
+"countries": [
+"Q664"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 8
+},
+"Q14684372": {
+"cat": "Chadbourn Spanish Gospel Mission",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q3827019": {
+"cat": "Teatro El C\u00edrculo",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q499527": {
+"cat": "Shalimar Gardens (Lahore)",
+"countries": [
+"Q843"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q14683594": {
+"cat": "Padua Hills Theatre (Claremont, California)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q138821732": {
+"cat": "Queen of Peace Catholic Church (Mesa, Arizona)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q25935210": {
+"cat": "Parroquia Nuestra Se\u00f1ora de la Concepci\u00f3n (Quintana)",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 7
+},
+"Q17550634": {
+"cat": "Former County Court House, Gainsborough",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 13
+},
+"Q132133873": {
+"cat": "Mehmet Pasha Mosque, Amasya",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q18812619": {
+"cat": "Church of Saint George in Valyncy",
+"countries": [
+"Q184"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q5873360": {
+"cat": "Imamzadeh Ahmad (Isfahan)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 4
+},
+"Q17553340": {
+"cat": "Chieveley House",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 15
+},
+"Q56705856": {
+"cat": "Edificio Apot",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 13
+},
+"Q1052475": {
+"cat": "First Canadian Place",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q6036919": {
+"cat": "NH City & Tower Hotel",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 6
+},
+"Q105692723": {
+"cat": "Sint-Martinuskerk (Sint-Martens-Latem)",
+"countries": [
+"Q31"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 4
+},
+"Q2051932": {
+"cat": "Leeuwenburg, Amsterdam",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q7811209": {
+"cat": "Bullring Real de San Carlos",
+"countries": [
+"Q77"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q79302969": {
+"cat": "National Tobacco Company Building",
+"countries": [
+"Q664"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 5
+},
+"Q135893818": {
+"cat": "Padiglione delle Feste (Castrocaro Terme)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q6045782": {
+"cat": "\u0130skender Pasha Mosque (Fatih)",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 5
+},
+"Q21287168": {
+"cat": "St. Nshan church, Beirut",
+"countries": [
+"Q822"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 12
+},
+"Q810076": {
+"cat": "Santa Maria Assunta (Carignano, Genoa)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q48814756": {
+"cat": "Paul Laurence Dunbar School (Tucson, Arizona)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 11
+},
+"Q7587821": {
+"cat": "St. Elie and St. Gregory the Illuminator Armenian Catholic Cathedral",
+"countries": [
+"Q822"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 4
+},
+"Q4861949": {
+"cat": "Barnstable County Courthouse",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 7
+},
+"Q1457658": {
+"cat": "Capelrig House",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 14
+},
+"Q54820889": {
+"cat": "Church of San Andr\u00e9s, Astorga",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 14
+},
+"Q137701730": {
+"cat": "Forum du Conseil d\u00e9partemental (Lille)",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 11
+},
+"Q5902772": {
+"cat": "Jameh Mosque of Chaleshtar",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 14
+},
+"Q5911647": {
+"cat": "Church of Santa Mar\u00eda la Real (Aranda de Duero)",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 11
+},
+"Q42758015": {
+"cat": "Bridge over the Oued Cherchira",
+"countries": [
+"Q948"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 9
+},
+"Q4500895": {
+"cat": "ISKCON Temple, Tirupati",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 7
+},
+"Q5096950": {
+"cat": "Chief Vann House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 4
+},
+"Q113554992": {
+"cat": "Eastern Star Home (Los Angeles)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q97119504": {
+"cat": "Sun Temple, Galta Hill",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 8
+},
+"Q65117314": {
+"cat": "Hotel del Ming",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q3508094": {
+"cat": "Synagogue of Turin",
+"countries": [
+"Q38"
+],
+"styles": [
+"Q74156"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 8
+},
+"Q5948708": {
+"cat": "Red Mosque (Saveh)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 11
+},
+"Q13130350": {
+"cat": "Nantclwyd y Dre",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 4
+},
+"Q2942734": {
+"cat": "Cathedral of Monz\u00f3n",
+"countries": [
+"Q29"
+],
+"styles": [
+"Q2860353"
+],
+"proposed": "moorish",
+"src": "wikidata",
+"extra": 4
+},
+"Q26494982": {
+"cat": "Manor Farm, West Challow",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 13
+},
+"Q119819494": {
+"cat": "The Greyhound, Bury St Edmunds",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 12
+},
+"Q3849166": {
+"cat": "Museum of Saint Januarius' Treasure (Naples)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 5
+},
+"Q6423625": {
+"cat": "Knox United Church (Saskatoon)",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 12
+},
+"Q106067769": {
+"cat": "Porta del Moll",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 10
+},
+"Q109664046": {
+"cat": "Katip Sinan Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 8
+},
+"Q26533250": {
+"cat": "Royal Cinema, Faversham",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 4
+},
+"Q337871": {
+"cat": "Szczecin Cathedral",
+"countries": [
+"Q36"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 4
+},
+"Q6166541": {
+"cat": "Jay Dayton Smith House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 15
+},
+"Q133884593": {
+"cat": "Federal Home Loan Bank Board Building (FHLBB)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 12
+},
+"Q2595999": {
+"cat": "Church of Saint Nicholas in Old Town, Prague",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q5909668": {
+"cat": "Iglesia de Nuestra Se\u00f1ora de los \u00c1ngeles (Zaragoza)",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 13
+},
+"Q804208": {
+"cat": "Bajrakli Mosque",
+"countries": [
+"Q403"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q743255": {
+"cat": "Barbegal aqueduct",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q37342707": {
+"cat": "Chapel of Saint Florian in Kladno",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q5911546": {
+"cat": "Church of Santa Cristina, Madrid",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q4986642": {
+"cat": "375\u2013379 Flatbush Avenue and 185\u2013187 Sterling Place",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 13
+},
+"Q3815023": {
+"cat": "Khusro Bagh",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q40758760": {
+"cat": "Elephant and Rhinoceros Pavilion (London Zoo)",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 9
+},
+"Q122583113": {
+"cat": "Cinema \"Ukraine\" in Sevastopol",
+"countries": [
+"Q212"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 5
+},
+"Q654904": {
+"cat": "St. James's Cathedral, Riga",
+"countries": [
+"Q211"
+],
+"styles": [
+"Q46261"
+],
+"proposed": "romanesque",
+"src": "wikidata",
+"extra": 4
+},
+"Q2766581": {
+"cat": "Wassenaarseweg 80",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 4
+},
+"Q20476544": {
+"cat": "Saray Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 9
+},
+"Q7567934": {
+"cat": "South Melbourne Town Hall",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 10
+},
+"Q8020102": {
+"cat": "William Watts Sherman House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "queen_anne",
+"src": "commons",
+"extra": 4
+},
+"Q102218372": {
+"cat": "Picov Electric Building",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 9
+},
+"Q3585034": {
+"cat": "\u00c9glise Sainte-Eulalie (Millas)",
+"countries": [
+"Q142"
+],
+"styles": [
+"Q46261"
+],
+"proposed": "romanesque",
+"src": "wikidata",
+"extra": 11
+},
+"Q136002681": {
+"cat": "Zaitsev House, Vologda",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 10
+},
+"Q7131967": {
+"cat": "Panum Building",
+"countries": [
+"Q35"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q17555056": {
+"cat": "The Red Lion, High Street, Southampton",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 10
+},
+"Q2357415": {
+"cat": "Leng Buai Ia Shrine",
+"countries": [
+"Q869"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 13
+},
+"Q1046564": {
+"cat": "Casa de las Conchas (Salamanca)",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "gothic",
+"src": "commons",
+"extra": 10
+},
+"Q126856316": {
+"cat": "Post Office (Celebration, Florida)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 11
+},
+"Q37454204": {
+"cat": "Church of Saint Wenceslaus in Led\u010dice",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 4
+},
+"Q11689701": {
+"cat": "Greek Catholic Church in Jaros\u0142aw",
+"countries": [
+"Q36"
+],
+"styles": [],
+"proposed": "byzantine_orthodox",
+"src": "commons",
+"extra": 4
+},
+"Q15713840": {
+"cat": "Villa dall'Ava",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 13
+},
+"Q559620": {
+"cat": "National Academic Theatre of Opera and Ballet of Mongolia",
+"countries": [
+"Q711"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 4
+},
+"Q6353761": {
+"cat": "Kalleshvara Temple, Bagali",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q26580587": {
+"cat": "Islington Central Library",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q139686": {
+"cat": "Zacherl Factory",
+"countries": [
+"Q40"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q7598774": {
+"cat": "Stanford Mausoleum",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "temple_front",
+"src": "commons",
+"extra": 5
+},
+"Q14866881": {
+"cat": "Guest House of Imperial Envoys",
+"countries": [
+"Q865"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q16707009": {
+"cat": "Yablokov trade house",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q806199": {
+"cat": "Banco de Londres, Buenos Aires",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 4
+},
+"Q15639916": {
+"cat": "Church of Saint Adalbert in Old Town (Prague)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 15
+},
+"Q130470465": {
+"cat": "Palacio de la Embajada Argentina en Lima",
+"countries": [
+"Q419"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 4
+},
+"Q141715999": {
+"cat": "Serbian Pavilion at the Exposition Universelle (1900)",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "byzantine_orthodox",
+"src": "commons",
+"extra": 8
+},
+"Q15803091": {
+"cat": "Triumphal arch in Maladzie\u010dna",
+"countries": [
+"Q184"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 5
+},
+"Q118379638": {
+"cat": "Boyac\u0131 Hasan A\u011fa Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 4
+},
+"Q2091322": {
+"cat": "Melbourne Town Hall",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "second_empire",
+"src": "commons",
+"extra": 4
+},
+"Q77650137": {
+"cat": "San Giovanni Battista (Telgate)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 14
+},
+"Q245347": {
+"cat": "India Gate",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q131150926": {
+"cat": "St. Hakob church, Beirut",
+"countries": [
+"Q822"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 15
+},
+"Q19817575": {
+"cat": "Hilliard Towers Apartments",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 4
+},
+"Q2317912": {
+"cat": "St. Cyriak (Sulzburg)",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 4
+},
+"Q19970490": {
+"cat": "Church of Saints Peter and Paul (B\u0159ezno)",
+"countries": [
+"Q213"
+],
+"styles": [],
+"proposed": "baroque",
+"src": "commons",
+"extra": 13
+},
+"Q115917667": {
+"cat": "Mosque Veli Pasha (Rethymno)",
+"countries": [
+"Q41"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 10
+},
+"Q54820857": {
+"cat": "Pr\u00e9dio na Avenida da Liberdade, 226 e 228",
+"countries": [
+"Q45"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 5
+},
+"Q2281305": {
+"cat": "The Pyramids (Amsterdam)",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q97440452": {
+"cat": "Andu Masjid",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q7285614": {
+"cat": "Rajagiri Fort",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q26383817": {
+"cat": "George Inn, Winchcombe",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 14
+},
+"Q14716470": {
+"cat": "Hull\u2013Wolcott House",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 11
+},
+"Q5885146": {
+"cat": "Church of the Holy Cross, Aleppo",
+"countries": [
+"Q858"
+],
+"styles": [],
+"proposed": "armenian",
+"src": "commons",
+"extra": 13
+},
+"Q115412850": {
+"cat": "De Colonel (Maastricht)",
+"countries": [
+"Q55"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 4
+},
+"Q126721617": {
+"cat": "Belgenny Building",
+"countries": [
+"Q408"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 5
+},
+"Q11047227": {
+"cat": "Peniarth",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 7
+},
+"Q12584964": {
+"cat": "\uad00\ud6c8\ub3d9 \ubbfc\uc528 \uac00\uc625",
+"countries": [
+"Q884"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q16093913": {
+"cat": "Mucheomdang",
+"countries": [
+"Q884"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 6
+},
+"Q21188750": {
+"cat": "Princes' Gates",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q4165403": {
+"cat": "Kalmykia State University main building (Elista)",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 12
+},
+"Q18695871": {
+"cat": "Can Figueres (Besal\u00fa)",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "romanesque",
+"src": "commons",
+"extra": 6
+},
+"Q7084195": {
+"cat": "Old Hendry County Courthouse",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 5
+},
+"Q124668745": {
+"cat": "\u015eehitlik Mosque (\u0130zmir)",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 14
+},
+"Q18110330": {
+"cat": "Bajra Shahi Mosque",
+"countries": [
+"Q902"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q3095569": {
+"cat": "Union Station (Winnipeg)",
+"countries": [
+"Q16"
+],
+"styles": [],
+"proposed": "beaux_arts",
+"src": "commons",
+"extra": 4
+},
+"Q25052986": {
+"cat": "San Ponziano (Lucca)",
+"countries": [
+"Q38"
+],
+"styles": [
+"Q46261"
+],
+"proposed": "romanesque",
+"src": "wikidata",
+"extra": 4
+},
+"Q124031823": {
+"cat": "Fachwerkscheune (Radel\u00fcbbe)",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "tudor_timber",
+"src": "commons",
+"extra": 15
+},
+"Q25048426": {
+"cat": "Saint Cecilia's Hall, St. Scholastica's College",
+"countries": [
+"Q928"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q5912477": {
+"cat": "Bas\u00edlica de la Merced (Tucum\u00e1n)",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 5
+},
+"Q26707765": {
+"cat": "Edificio Caracas, Madrid",
+"countries": [
+"Q29"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 12
+},
+"Q14708693": {
+"cat": "Union Station (Oklahoma City, Oklahoma)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 12
+},
+"Q28668663": {
+"cat": "Santa Maria delle Grazie (Milan) - Cloister",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q109483155": {
+"cat": "Khan Madrasa (Jahrom)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 7
+},
+"Q16096281": {
+"cat": "Dongchundang",
+"countries": [
+"Q884"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q5895612": {
+"cat": "Arsenal Gate (Tehran)",
+"countries": [
+"Q794"
+],
+"styles": [],
+"proposed": "persian_islamic",
+"src": "commons",
+"extra": 5
+},
+"Q701162": {
+"cat": "Pyongyang Station",
+"countries": [
+"Q423"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 4
+},
+"Q113669017": {
+"cat": "Russian State Library building",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "stalinist",
+"src": "commons",
+"extra": 4
+},
+"Q300706": {
+"cat": "Aachen Hauptbahnhof",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 4
+},
+"Q4501094": {
+"cat": "Temple of Jupiter in Split",
+"countries": [
+"Q224"
+],
+"styles": [],
+"proposed": "corinthian",
+"src": "commons",
+"extra": 4
+},
+"Q6437519": {
+"cat": "Krishnagiri Fort",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q148612": {
+"cat": "Manzushir Monastery",
+"countries": [
+"Q711"
+],
+"styles": [],
+"proposed": "east_asian",
+"src": "commons",
+"extra": 4
+},
+"Q1359548": {
+"cat": "Porte de Paris (Lille)",
+"countries": [
+"Q142"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 4
+},
+"Q16612715": {
+"cat": "Tempio dell'Annunziata (Camerino)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q6727567": {
+"cat": "Madhuvaneswarar Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q3584552": {
+"cat": "San Sebastiano (Mantua)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "renaissance",
+"src": "commons",
+"extra": 4
+},
+"Q6402072": {
+"cat": "Khokari Tombs",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "mughal",
+"src": "commons",
+"extra": 4
+},
+"Q115766476": {
+"cat": "Azov-Don Commercial Bank Building (Astrakhan)",
+"countries": [
+"Q159"
+],
+"styles": [],
+"proposed": "art_nouveau",
+"src": "commons",
+"extra": 9
+},
+"Q134838020": {
+"cat": "Ancient Roman aqueduct (Vicenza)",
+"countries": [
+"Q38"
+],
+"styles": [],
+"proposed": "roman_arch",
+"src": "commons",
+"extra": 15
+},
+"Q13375072": {
+"cat": "Turkish House (Rijeka)",
+"countries": [
+"Q224"
+],
+"styles": [],
+"proposed": "moorish",
+"src": "commons",
+"extra": 4
+},
+"Q11140758": {
+"cat": "Sassoon House",
+"countries": [
+"Q148"
+],
+"styles": [],
+"proposed": "art_deco",
+"src": "commons",
+"extra": 4
+},
+"Q18006601": {
+"cat": "Sant Andreu de Cal Pallot",
+"countries": [
+"Q29"
+],
+"styles": [
+"Q46261"
+],
+"proposed": "romanesque",
+"src": "wikidata",
+"extra": 10
+},
+"Q61767614": {
+"cat": "Sch\u00f6neberger Stra\u00dfe 5, 5A, 6, 6A, Berlin-Kreuzberg",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 10
+},
+"Q135629199": {
+"cat": "Huzur Mosque",
+"countries": [
+"Q43"
+],
+"styles": [],
+"proposed": "ottoman_mosque",
+"src": "commons",
+"extra": 14
+},
+"Q68168648": {
+"cat": "Al Zaqura Building",
+"countries": [
+"Q796"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 14
+},
+"Q3066964": {
+"cat": "Farmington (Louisville, Kentucky)",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 13
+},
+"Q5818252": {
+"cat": "Edificio Petroper\u00fa",
+"countries": [
+"Q419"
+],
+"styles": [],
+"proposed": "brutalist",
+"src": "commons",
+"extra": 10
+},
+"Q1776057": {
+"cat": "Kloster Springiersbach",
+"countries": [
+"Q183"
+],
+"styles": [],
+"proposed": "intl_modern",
+"src": "commons",
+"extra": 4
+},
+"Q24951399": {
+"cat": "Raghunathji Temple, Devprayag",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 6
+},
+"Q5012678": {
+"cat": "CLA Building",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 9
+},
+"Q119217920": {
+"cat": "Parroquia San Isidro Labrador, Saavedra",
+"countries": [
+"Q414"
+],
+"styles": [],
+"proposed": "spanish_mission",
+"src": "commons",
+"extra": 14
+},
+"Q12990757": {
+"cat": "Ratnalayam Venkateswara Temple",
+"countries": [
+"Q668"
+],
+"styles": [],
+"proposed": "hindu_temple",
+"src": "commons",
+"extra": 4
+},
+"Q3329587": {
+"cat": "Museum of Contemporary Art San Diego",
+"countries": [
+"Q30"
+],
+"styles": [],
+"proposed": "postmodern",
+"src": "commons",
+"extra": 9
+},
+"Q17742142": {
+"cat": "Great House, Laugharne",
+"countries": [
+"Q145"
+],
+"styles": [],
+"proposed": "georgian",
+"src": "commons",
+"extra": 13
+}
+}

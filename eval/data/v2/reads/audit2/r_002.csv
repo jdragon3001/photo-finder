@@ -1,0 +1,101 @@
+photo_id,label,confidence,why
+u-00101,persian_islamic,high,turquoise tiled bulbous dome pointed iwan arches patterned brick courtyard
+u-00102,ionic,high,ancient temple with fluted columns and volute capitals
+u-00103,unclear,high,street corner of several buildings none dominating
+u-00104,art_deco,high,stylised fluted piers geometric ornament flat stucco facade
+u-00105,japanese,high,unpainted wooden shrine shimenawa rope bell deep tiled roof
+u-00106,stalinist,medium,massive curved block giant columns rusticated granite base heavy cornice
+u-00107,spanish_mission,high,cream stucco red barrel tile roofs arched bell tower
+u-00108,notbuilding,high,portrait of a couple on steps building barely visible
+u-00109,armenian,high,conical domes on cylindrical drum tuff stone blocks belfry
+u-00110,romanesque,high,round arched windows Lombard bands blind arcading square tower
+u-00111,unclear,high,cropped plain stucco wall fragment with vertical slots
+u-00112,stalinist,high,massive symmetrical block giant pilaster colonnade sculpted frieze coat of arms
+u-00113,temple_front,medium,pediment on free-standing columns courthouse with clock tower
+u-00114,byzantine_orthodox,high,onion cupolas with Orthodox crosses on drums wooden church
+u-00115,gothic,high,pointed arched portal buttresses traceried pointed window
+u-00116,mughal,medium,huge bulbous dome domed corner towers pointed arches Indo-Islamic tomb
+u-00117,baroque,medium,curved volute gable and bulbous tower cap on church distant
+u-00118,unclear,medium,distant landscape with elevated highway and far town
+u-00119,unclear,medium,fisheye distorted tall masonry office block class ambiguous
+u-00120,notbuilding,medium,inscribed Roman altars and stones displayed as objects
+u-00121,doric,high,ancient temple baseless fluted columns cushion capitals entablature
+u-00122,renaissance,medium,calm brick church with stone pilasters pedimented windows lantern
+u-00123,unclear,medium,brick church gable with round arched window style ambiguous
+u-00124,interior,medium,underground metro station vault with lit advertisement
+u-00125,notbuilding,medium,memorial column with gilded urn among buildings
+u-00126,temple_front,high,dentilled pediment on free-standing Ionic columns of later villa
+u-00127,east_asian,medium,Chinese temples with upswept swallowtail ridges dragon roof ornament
+u-00128,japanese,high,wooden temple hall grey tile roof deep eaves raised veranda
+u-00129,second_empire,high,mansard roof dormers central tower iron cresting bracketed cornice
+u-00130,unclear,medium,airport terminal partly seen beyond aircraft wing
+u-00131,second_empire,high,slate mansard roof with pedimented dormers bracketed cornice bay
+u-00132,notbuilding,high,railway track and container train no building subject
+u-00133,queen_anne,high,round turret shingled walls wraparound porch varied gables
+u-00134,east_asian,high,upswept swallowtail ridge glazed tiles dragon columns red lanterns
+u-00135,art_nouveau,high,Secession gilded leaf dome plant ornament flat white planes
+u-00136,byzantine_orthodox,medium,cluster of gilded onion domes with Orthodox crosses zakomara gables
+u-00137,baroque,medium,giant engaged Corinthian columns segmental pediment portal sculpted niches
+u-00138,unclear,high,ruined foundations and wall courses among trees
+u-00139,mughal,medium,red sandstone ribbed bulbous dome finial cusped arches
+u-00140,temple_front,high,pediment on four free-standing columns Soviet emblem public hall
+u-00141,persian_islamic,medium,Qajar pavilion glazed polychrome tile panels tiled pediment iwan-like loggia
+u-00142,other,medium,stone and stucco office block wide overhanging eaves fits no class
+u-00143,gothic,high,brick tower pointed lancet windows pinnacles tall spire
+u-00144,art_nouveau,high,tiled facade flowing floral whiplash ornament sculpted lion masks
+u-00145,unclear,medium,looking up into portal vault with muqarnas pendentives only
+u-00146,japanese,medium,shrine hall grey tiled deep roofs gable ornament stone lanterns
+u-00147,temple_front,high,pediment on six free-standing Ionic columns intact later hotel
+u-00148,other,medium,medieval castle keep and curtain wall ruins fits no class
+u-00149,stalinist,medium,massive symmetrical apartment block classical pilasters rusticated granite base
+u-00150,armenian,high,conical dome on cylindrical drum dark tuff blocks compact church
+u-00151,notbuilding,high,close view of carved relief stone with animals
+u-00152,corinthian,high,ancient temple portico with acanthus Corinthian capitals pediment
+u-00153,mughal,high,red sandstone gateway iwan with white marble chhatris and domed kiosks
+u-00154,unclear,medium,stuccoed corner house engaged pilaster tower style ambiguous
+u-00155,tudor_timber,high,exposed timber frame steep tiled gables turrets jettied bays
+u-00156,notbuilding,medium,forest path between mossy stone retaining walls landscape
+u-00157,unclear,medium,night oblique view of plain balconied block with sign
+u-00158,unclear,high,detail of two round-arched doors in stone wall only
+u-00159,mughal,medium,Indo-Islamic tomb large dome chhatris pointed arched recesses
+u-00160,armenian,high,umbrella dome on tall drum orange tuff stone belfry
+u-00161,art_deco,medium,interwar tower strong vertical piers recessed spandrels smooth stone rounded corner
+u-00162,unclear,medium,plain balconied tenement in row of buildings no class features
+u-00163,ottoman_mosque,high,lead-grey domes pencil-thin minaret with conical cap and balcony
+u-00164,persian_islamic,high,patterned brickwork tiled muqarnas portal iwan cylindrical towers
+u-00165,art_nouveau,high,Secession facade curved balcony stylised floral beehive ornament
+u-00166,baroque,medium,richly sculpted portals bulbous tower caps pinnacles carved wooden balconies
+u-00167,stalinist,medium,massive symmetrical government block giant columns emblem heavy granite base
+u-00168,unclear,high,street procession with shophouses and temple roofs in distance
+u-00169,interior,high,ornate meeting hall with pilasters chandeliers coffered ceiling
+u-00170,second_empire,medium,slate mansard roof with arched dormers on brick and stone villa
+u-00171,beaux_arts,medium,giant columns over rusticated arched base grand bank facade at night
+u-00172,ottoman_mosque,high,lead-grey dome thin striped minaret with conical cap and balcony
+u-00173,art_deco,medium,stepped setback exhibition palace vertical piers crowning statues
+u-00174,corinthian,high,ancient temple portico with Corinthian capitals on monolithic columns
+u-00175,art_deco,high,stepped zigzag crown vertical fins sunburst reliefs gilded figure
+u-00176,hindu_temple,high,stepped gopuram gateway densely carved with figures temple courtyard
+u-00177,tudor_timber,high,black timber frame white infill steep gables jettied upper floor
+u-00178,unclear,medium,Ottoman striped stone brick gate facade pointed arch no dome or minaret
+u-00179,queen_anne,medium,asymmetric brick house steep gables decorative gable trusses porch turret
+u-00180,stalinist,medium,symmetrical Soviet palace Corinthian colonnades flanking wings Lenin statue
+u-00181,hindu_temple,medium,pillared stone mandapa with carved stepped vimana tower behind
+u-00182,intl_modern,high,flat roof white cantilevered balcony slabs plain stucco box no ornament
+u-00183,japanese,high,unpainted wooden shrine deep curved roof raised veranda steps
+u-00184,notbuilding,medium,single free-standing column monument topped by winged lion
+u-00185,queen_anne,high,wraparound porch with brackets several gables patterned shingles roof walk
+u-00186,unclear,medium,ancient ruin arch on columns capitals too worn to read order
+u-00187,temple_front,high,pediment on free-standing columns portico on intact later building
+u-00188,unclear,medium,close detail of broken-tile mosaic railing crescent and star
+u-00189,baroque,medium,photo postcard abbey with bulbous onion tower caps banded pilasters
+u-00190,tudor_timber,high,exposed timber frame steep gables jettied upper floor tall chimneys
+u-00191,mughal,medium,red sandstone mosque cusped arch portal chhatris white domes minarets
+u-00192,spanish_mission,high,curvilinear Mission parapet round-arched arcade porch bell tower
+u-00193,postmodern,medium,playful coloured facade arched cutouts jagged opening contrasting concrete
+u-00194,notbuilding,medium,close view of sculpted female figure corbel
+u-00195,japanese,high,stone torii before vermilion shrine hall with curved tiled roof
+u-00196,beaux_arts,medium,grand symmetrical library engaged columns rusticated base cartouche heavy cornice
+u-00197,byzantine_orthodox,medium,gilded domes on drums with Orthodox crosses large cathedral
+u-00198,unclear,medium,brick courtyard wall terracotta window frames oculi style ambiguous
+u-00199,notbuilding,high,statue on top of single column monument
+u-00200,stalinist,high,massive symmetrical block central columned bay crowning worker statue relief

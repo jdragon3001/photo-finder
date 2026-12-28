@@ -1,0 +1,10 @@
+Loading weights:   0%|          | 0/439 [00:00<?, ?it/s]Loading weights: 100%|██████████| 439/439 [00:00<00:00, 8670.41it/s]
+  dinov2-l 0/7749
+  dinov2-l 1280/7749
+  dinov2-l 2560/7749
+  dinov2-l 3840/7749
+  dinov2-l 5120/7749
+  dinov2-l 6400/7749
+  dinov2-l 7680/7749
+**Styles under 0.90 top-20 precision (strict) in at least one shape: 15 of 16**: Art Deco, Baroque, Beaux-Arts, Brutalist, Byzantine, Colonial Revival, Federal, Gothic Revival, Modern, Ottoman, Postmodern, Queen Anne (US), Renaissance Revival, Romanesque Revival, Tudor Revival
+mean strict P@20 over 16 styles x 3 shapes: 0.6074; per-shape: {'A': 0.5188, 'B': 0.6063, 'C': 0.6972}

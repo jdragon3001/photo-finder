@@ -1,0 +1,15 @@
+model dinov2-b, method protodiff, execution provider webgpu
+embedding parity on 50 photos: min cosine 0.99659, mean 0.99976 (bar 0.995)
+per region: whole-photo CLS min 0.99659; lowest single region 0.99659
+lowest: 0.99659 data/thumbs/Q13053707/909d7d9b5033a1.jpg | 0.99907 data/thumbs/Q105819880/68f4b100de8adb.jpg | 0.99929 data/thumbs/Q124618040/ecc0b2097d05c7.jpg
+art_deco trial 0 shape A: top 20 shares 20/20 with the harness; 15/20 right by the labels
+art_deco trial 0 shape B: top 20 shares 20/20 with the harness; 13/20 right by the labels
+art_deco trial 0 shape C: top 20 shares 20/20 with the harness; 20/20 right by the labels
+art_deco trial 1 shape A: top 20 shares 20/20 with the harness; 18/20 right by the labels
+art_deco trial 1 shape B: top 20 shares 20/20 with the harness; 17/20 right by the labels
+art_deco trial 1 shape C: top 20 shares 20/20 with the harness; 20/20 right by the labels
+art_deco trial 2 shape A: top 20 shares 19/20 with the harness; 16/20 right by the labels
+art_deco trial 2 shape B: top 20 shares 20/20 with the harness; 17/20 right by the labels
+art_deco trial 2 shape C: top 20 shares 20/20 with the harness; 19/20 right by the labels
+PASS
+exit 0

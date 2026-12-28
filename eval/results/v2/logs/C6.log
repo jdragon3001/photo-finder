@@ -1,0 +1,13 @@
+
+Running 1 test using 1 worker
+
+A: top 20 shares 20 with the harness; 18 right by the labels
+marked 5 yes and 5 no; "no" photos still in the top 20: 0
+after feedback 20 of the top 20 are right
+C: top 20 shares 20 with the harness; 20 right
+scans after reload: Scanned folders… | art-deco_01 (3000)
+131 requests to hosts: 127.0.0.1:51651, cdn.jsdelivr.net; disallowed: 0
+  ✓  1 buildings.spec.ts:13:1 › building style finder, end to end (1.9m)
+
+  1 passed (2.0m)
+exit 0

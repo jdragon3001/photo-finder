@@ -1,0 +1,12 @@
+photo_id,label,confidence
+t2-05801,mughal,high
+t2-05802,georgian,medium
+t2-05803,unclear,medium
+t2-05804,japanese,high
+t2-05805,ionic,medium
+t2-05806,other,low
+t2-05807,ottoman_mosque,high
+t2-05808,ottoman_mosque,medium
+t2-05809,brutalist,medium
+t2-05810,roman_arch,medium
+t2-05811,brutalist,high

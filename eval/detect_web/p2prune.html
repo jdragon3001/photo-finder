@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>pass 2 pruned graphs</title><pre id="out">starting</pre><script type="module">
+// SAM 3 with onnxruntime-web graph capture (record the GPU commands once, replay them for every photo) against the page's sessions,
+// on the same photos in the same browser: are pred_logits, pred_boxes and presence_logits bit-identical, and how long does each take?
+// Every input and output of a captured session lives in a fixed GPU buffer. Posts {id, ident, t: {base, cap}} per photo to /result.
+const ort = await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs');
+const qs = new URLSearchParams(location.search);
+// The page's SAM 3 sessions against the same weights with the graph cut to what the boxes need (cache/prune: vision -> features_72 only,
+// detector -> pred_logits, pred_boxes, presence_logits). Same photos, same browser: bit-identical outputs? time of each?
+const vs = await ort.InferenceSession.create('/w/vision_fp16.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const ds = await ort.InferenceSession.create('/w/detector.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }], preferredOutputLocation: { pred_masks: 'gpu-buffer', semantic_seg: 'gpu-buffer' } });
+const vp = await ort.InferenceSession.create('/p/vision_f72.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'vision_fp16.onnx.data', data: '/w/vision_fp16.onnx.data' }], preferredOutputLocation: 'gpu-buffer' });
+const dp = await ort.InferenceSession.create('/p/detector_boxes.onnx', { executionProviders: ['webgpu'], externalData: [{ path: 'detector.onnx.data', data: '/w/detector.onnx.data' }] });
+const tf = new ort.Tensor('float32', new Float32Array(await (await fetch('/c/sam3_text_building.f32')).arrayBuffer()), [1, 32, 256]);
+const am = new ort.Tensor('int64', new BigInt64Array(await (await fetch('/c/sam3_mask_building.i64')).arrayBuffer()), [1, 32]);
+const ids = await (await fetch('/list.json')).json();
+const cv = new OffscreenCanvas(1008, 1008), cx = cv.getContext('2d', { willReadFrequently: true });
+const same = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+const out = document.getElementById('out');
+let buf = [];
+const flush = async () => { if (!buf.length) return; const b = buf; buf = []; await fetch('/result', { method: 'POST', body: JSON.stringify(b) }); };
+for (let k = 0; k < ids.length; k++) {
+  const id = ids[k], bmp = await createImageBitmap(await (await fetch('/img/' + encodeURIComponent(id))).blob(), { colorSpaceConversion: 'none' });
+  cx.drawImage(bmp, 0, 0, 1008, 1008); bmp.close();
+  const px = cx.getImageData(0, 0, 1008, 1008).data, x = new Float32Array(3 * 1008 * 1008), N = 1008 * 1008;
+  for (let i = 0; i < N; i++) { x[i] = px[4 * i] / 127.5 - 1; x[N + i] = px[4 * i + 1] / 127.5 - 1; x[2 * N + i] = px[4 * i + 2] / 127.5 - 1; }
+  const t = {};
+  const go = async (v, d, name, full) => {
+    const a = performance.now();
+    const o = await v.run({ pixel_values: new ort.Tensor('float32', x, [1, 3, 1008, 1008]) });
+    const f72 = Float32Array.from(await o.features_72.getData());
+    t[name + 'V'] = +(performance.now() - a).toFixed(1);
+    const b = performance.now();
+    const feeds = full ? { features_288: o.features_288, features_144: o.features_144, features_72: o.features_72, text_features: tf, text_mask: am } : { features_72: o.features_72, text_features: tf, text_mask: am };
+    const r = await d.run(feeds);
+    const res = { f72, lg: Float32Array.from(await r.pred_logits.getData()), bx: Float32Array.from(await r.pred_boxes.getData()), pr: Float32Array.from(await r.presence_logits.getData()) };
+    for (const q in o) o[q].dispose(); for (const q in r) if (r[q].location === 'gpu-buffer') r[q].dispose();
+    t[name + 'D'] = +(performance.now() - b).toFixed(1); return res;
+  };
+  let A, B;
+  if (k % 2) { B = await go(vp, dp, 'cut', false); A = await go(vs, ds, 'base', true); } else { A = await go(vs, ds, 'base', true); B = await go(vp, dp, 'cut', false); }
+  const ident = same(A.lg, B.lg) && same(A.bx, B.bx) && same(A.pr, B.pr), identF = same(A.f72, B.f72);
+  let maxd = 0; for (let i = 0; i < 200; i++) maxd = Math.max(maxd, Math.abs(A.lg[i] - B.lg[i]));
+  buf.push({ id, ident, identF, maxd, t, nb: 1 });
+  if (buf.length >= 8) await flush();
+  out.textContent = `${k + 1}/${ids.length}`;
+}
+await flush();
+window.__done = true;
+</script>

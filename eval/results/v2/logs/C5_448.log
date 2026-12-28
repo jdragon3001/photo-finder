@@ -1,0 +1,14 @@
+model R-dinov2-b-448, method regdiff_0.5, execution provider webgpu
+embedding parity on 50 photos: min cosine 0.99414, mean 0.99950 (bar 0.995)
+FAIL: embedding parity
+art_deco trial 0 shape A: top 20 shares 20/20 with the harness; 16/20 right by the labels
+art_deco trial 0 shape B: top 20 shares 19/20 with the harness; 13/20 right by the labels
+art_deco trial 0 shape C: top 20 shares 20/20 with the harness; 19/20 right by the labels
+art_deco trial 1 shape A: top 20 shares 19/20 with the harness; 20/20 right by the labels
+art_deco trial 1 shape B: top 20 shares 20/20 with the harness; 19/20 right by the labels
+art_deco trial 1 shape C: top 20 shares 20/20 with the harness; 20/20 right by the labels
+art_deco trial 2 shape A: top 20 shares 19/20 with the harness; 13/20 right by the labels
+art_deco trial 2 shape B: top 20 shares 19/20 with the harness; 19/20 right by the labels
+art_deco trial 2 shape C: top 20 shares 20/20 with the harness; 20/20 right by the labels
+FAIL
+exit 1

@@ -1,0 +1,206 @@
+{
+ "rev": "HEAD",
+ "profiles": {
+  "ab corinthian tight 00": {
+   "photos": 1293,
+   "detail": true,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab corinthian tight 00 marked": {
+   "photos": 1292,
+   "detail": true,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab ionic columns 00": {
+   "photos": 1293,
+   "detail": true,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab ionic columns 00 marked": {
+   "photos": 1292,
+   "detail": true,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab hindu_temple tight 00": {
+   "photos": 1293,
+   "detail": true,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab hindu_temple tight 00 marked": {
+   "photos": 1292,
+   "detail": true,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab doric loose 00": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab doric loose 00 marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab romanesque group 00": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab romanesque group 00 marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab queen_anne loose 00": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab queen_anne loose 00 marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab mughal loose 00": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab mughal loose 00 marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab art_nouveau loose 00": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab art_nouveau loose 00 marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab queen_anne photos": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab queen_anne photos marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab romanesque photos": {
+   "photos": 1293,
+   "detail": false,
+   "marks": {
+    "yes": 0,
+    "no": 0
+   },
+   "identical": true,
+   "oldRepeatable": true
+  },
+  "ab romanesque photos marked": {
+   "photos": 1292,
+   "detail": false,
+   "marks": {
+    "yes": 2,
+    "no": 1
+   },
+   "identical": true,
+   "oldRepeatable": true
+  }
+ },
+ "pass": true
+}
