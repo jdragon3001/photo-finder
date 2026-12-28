@@ -173,3 +173,72 @@ top 20 for Gothic queries, while detail matching on windows pulls fresh Gothic p
 
 **Verdict:** the automatic weight passes on a fresh, untouched set: column searches gain almost as much as with the fixed weight,
 style and street searches are unchanged. Proposed for the page.
+
+## 2026-12-27 (later): hand-cropped examples in the page
+
+**Question.** The core use case is a researcher uploading crops of a column or a few columns. The rule above was tuned with a hand crop
+counted as one detail filling the photo (share 1). In the page, SAM 3 draws its own boxes inside the crop, so the share and capital score
+of real crops were never measured. Does the rule turn on for them, and are the results then good?
+
+**How it was tested (dev data only).**
+- Crops (handcrop_build.py): 744 crops in 248 sets of three, cut from 1920 px Commons copies of dev photos at stored SAM 3 boxes widened by
+  set margins. Columns (Doric, Ionic, Corinthian order-dev photos, dev part): tight capital, one column, two or three columns, loose with
+  wall. Other details (Art Nouveau, Romanesque, Mughal, Queen Anne, Hindu temple; Gothic is a held-out class and was not used): tight,
+  a row of two or three, loose. Short side at least 112 px, no slivers, the source box at most a quarter of its photo, three different
+  buildings per set. Contact sheet: results/v2/handcrop_dev_sheet.jpg.
+- Folder: 1,293 dev photos (order-dev photos of the three orders and "no order", the five classes, other dev classes). No building in the
+  folder gave a crop.
+- Blind check of every crop (handcrop_check.py, asked by the owner's side after looking at the sheet): some crops took their label from the
+  source photo but showed no style (a pole, bare wall, plain modern windows, a clock). An Opus reader saw numbered grids of six crops and
+  answered per crop "does this crop show a detail that is distinctive of <style>?". 537 of 744 passed (Ionic and Corinthian 94-100%;
+  Doric 35 of 60; Art Nouveau, Queen Anne and Romanesque tight crops under a third: plain windows). Results are given both ways; the
+  decision rests on the passing crops, regrouped into 168 new sets (handcrop_regroup.py). results/v2/handcrop_dev_opus_check.json.
+- Measured in the real page (handcrop_page.mjs): the page scanned the folder and ran pass 2 (57 min), then each set was added as the
+  examples. The page's own capital score, detail share and rule choice were recorded, and the top 20 three ways: the page's choice, detail
+  matching forced off, forced on. The force was a patch to app.js made only inside the test browser; web/buildings is unchanged.
+  results/v2/handcrop_dev_page.json, handcrop_dev_passed_page.json; scores by handcrop_score.py.
+
+**What SAM 3 sees in a hand crop.** The share is far from 1: median largest-detail share 0.73 for tight Corinthian capitals, 0.32 for
+tight Ionic, about 0.1 for column, columns and loose crops. Capital score: median 0.75-0.86 when the crop shows the capital with some
+context (column, columns, loose), but only 0.32 for a tight capital crop (SAM 3 rarely calls a frame-filling capital a "capital", as on
+dev close-ups). So tight crops trigger through the share, wider crops through the capital score.
+
+**Trigger rate and top-20 precision** (top-20 precision of the asked-for order or class in this folder; mean over sets):
+
+| | sets | rule on | off | always on | rule |
+|---|---|---|---|---|---|
+| columns, all crops | 116 | 85% | 0.506 | 0.669 | 0.640 |
+| columns, passing crops | 95 | 89% | 0.539 | 0.721 | **0.708** |
+| other details, all crops | 132 | 23% | 0.883 | 0.892 | 0.893 |
+| other details, passing crops | 73 | 14% | 0.926 | 0.919 | **0.929** |
+
+Passing crops by column crop style (rule on / off / always on / rule): tight 88% 0.565 0.688 0.679; one column 87% 0.487 0.661 0.652;
+two or three columns 100% 0.560 0.819 0.819; loose 85% 0.546 0.726 0.694. Per order: Corinthian and Ionic two-or-three-column and Corinthian tight
+sets are on in every set. The misses: Ionic tight (on in 75% of sets, 0.554 vs 0.571 always on), Ionic one column (70%), Doric loose
+(60%; Doric has few sets). One crop alone (a researcher uploading a single example) turns the rule on for 78% of passing column crops,
+but only 61% of tight capital crops: the weak spot the earlier section named for Ionic close-ups is real, and it is the tight single crop.
+
+For the other details, detail matching does not help (always on 0.919 vs off 0.926 on passing crops), so the rule staying off for loose
+and row crops is the right call; it turns on for tight window crops through the share.
+
+**Is a fix worth it?** The rule keeps 93% of the always-on gain on passing column crops (0.708 of 0.721; 82% with all crops). Simple
+changes that would turn it on more often, scored on the page outputs and on the dev bars (auto_policy.py, which reproduces the dev table
+above exactly):
+
+| rule | hand-crop columns (passing) | other details | dev 15-class | wide hits@20 (bar: within 0.05 of 3.592) |
+|---|---|---|---|---|
+| shipped (mean capital >= 0.5 or mean share >= 0.3) | 0.708 | 0.929 | 0.9052 | 3.552 |
+| mean capital >= 0.4 | 0.716 | 0.929 | 0.9052 | 3.542 (on the bar) |
+| half the examples with capital >= 0.5 | 0.710 | 0.929 | 0.9039 | 3.533 (fails) |
+| any example with capital >= 0.5 | 0.716 | 0.929 | 0.8986 | 3.479 (fails) |
+| mean share >= 0.2 | - | - | 0.9047 | 3.538 (fails) |
+
+The best change buys +0.008 on hand-cropped columns and costs street searches up to or past the bar. **No rule change**, so nothing in
+web/buildings changed and no new test set was needed (the spent splits were not scored).
+
+**Not overfitting.** Dev photos only; Gothic (held out) not used; crops cut by fixed margins written down before any score; the blind
+Opus check removed crops that do not show their style, decided per crop without seeing any score; no threshold was tuned on these crops.
+
+**Uncertain.** Crops start from SAM 3's own boxes, which may favour crops SAM 3 re-detects (a researcher's framing may differ). Doric has
+only 10 passing sets. The folder is easier than the trial pools (precision for other details is near 1), so small differences there mean
+little. Strict labels undercount: right buildings with unclear labels count as wrong for every variant alike.

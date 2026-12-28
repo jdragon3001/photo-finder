@@ -192,3 +192,25 @@ searches the page's top 20 agrees with the harness's 19 or 20 of 20, and where t
 Cost: the detailed scan goes from 23 to about 39 minutes per 1,000 photos; the quick scan is unchanged at 35 seconds. The
 progress display says what the detailed scan now does, a new line under the examples says whether they are matched by their
 details, and the time left (measured, so it follows the new speed) stayed within about 5% of the truth in a filmed scan.
+
+## 2026-12-27 Hand-cropped columns: does the automatic detail matching switch on?
+
+The core use case is a researcher uploading a crop of a column or a few columns. The automatic rule had been tuned as if such a crop were
+one detail filling the whole photo, but in the page the detector draws its own boxes inside the crop. So we tested real crops in the
+real page.
+
+What was tested: 744 crops cut from dev photos the way a researcher would (a tight capital, one column, two or three columns, a loose crop
+with some wall; and windows and ornament for Art Nouveau, Romanesque, Mughal, Queen Anne and Hindu temples), scored in the page against a
+1,293-photo folder with no building in common. An Opus reader then checked every crop blind ("does it show a detail typical of the
+style?"), because some crops showed only a pole or a plain window; 537 passed and the decision rests on those.
+
+What was found: the detector sees a tight capital as filling a third to three quarters of the crop, not all of it, and rarely calls a
+frame-filling capital a "capital". Even so, the rule switched on for 89% of the column searches, and their top-20 precision rose from 0.54
+to 0.71 (detail matching always on: 0.72). For the other styles detail matching did not help, and the rule mostly stayed off, which is
+right. The weak spot is one tight capital crop on its own: it switches the rule on only 61% of the time.
+
+Looser rules would catch a few more column searches (+0.008 at best) but cost street searches at or past the agreed limit, so the rule
+stays as it is and the page did not change.
+
+How overfitting was avoided: dev photos only, held-out styles untouched, crop margins fixed before any score, the blind check made without
+seeing results, and no threshold tuned on these crops.
