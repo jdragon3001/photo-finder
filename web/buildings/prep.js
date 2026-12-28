@@ -31,7 +31,12 @@ async function readAll(res, onBytes) {
     chunks.push(value);
     onBytes(value.length);
   }
-  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+  // Joined in place, not through a Blob: Chrome may page a large Blob to disk and then fail to read it back ("The requested file could
+  // not be read"), which stopped the building finder from loading in some visits. The bytes are the same.
+  const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
 }
 
 // PIL-style bicubic resize of one axis (Keys kernel a=-0.5, support scaled when shrinking), the same arithmetic as eval/embed.py.
