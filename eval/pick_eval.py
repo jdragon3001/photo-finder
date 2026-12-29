@@ -1,9 +1,10 @@
 """Choosing a building in an example photo, scored on dev data only (wide set, dev part).
 
-  uv run pick_eval.py <outline.jsonl> <oracle.json> [--half A|B|all] [--k 1,3]
+  uv run pick_eval.py <outline.jsonl> <labels.json> [--half A|B|all] [--k 1,3]
 
-Example photos are dev city photos (2+ buildings for both readers) with a style both readers agreed on and an accepted oracle pick
-(pick_oracle.py). Each example is used as:
+Example photos are dev city photos (2+ buildings for both readers) with a style both readers agreed on, where the building of that style
+was picked by eye among the buildings the page found (labels.json: {"photo|style": building index, or null when that building was not
+found or could not be told}; made on pick_sheet.py sheets before any score was seen). Each example is used as:
   whole    the whole photo (what the page does today)
   largest  the square crop of the photo's largest building (a control: choosing without knowing which building is meant)
   rect     the square crop of the picked building, exactly as the folder's building crops
@@ -51,7 +52,10 @@ def main():
     f = P.scorer(U, o)
     rows = {r["path"]: r for r in csv.DictReader(open("data/v2/wide/photos.csv"))}
     group = {p: r["group"] for p, r in rows.items()}
-    oracle = json.load(open(orc))
+    oracle = defaultdict(dict)
+    for key, k in json.load(open(orc)).items():
+        p, st = key.rsplit("|", 1)
+        oracle[p][st] = {"pick": k, "ok": k is not None}
     outl = {}
     for line in open(src):
         r = json.loads(line)
@@ -91,7 +95,7 @@ def main():
                     acc[m]["p20"].append(right[order[:20]].mean())
                     acc[m]["ap"].append(score.average_precision(order, right))
             if acc:
-                res.setdefault(f"k{k}", {})[st] = {m: {k2: float(np.mean(x)) for k2, x in d.items()} | {"n": len(d["p20"])} for m, d in acc.items()}
+                res.setdefault(f"k{k}", {})[st] = {m: {k2: float(np.mean(x)) for k2, x in d.items()} | {"n": len(d["p20"]), "sets": [float(x) for x in d["p20"]]} for m, d in acc.items()}
     out = {"half": half, "res": res}
     for kk, per in res.items():
         print(f"\n{kk} ({half}): {len(per)} styles, {sum(next(iter(d.values()))['n'] for d in per.values())} example sets")
@@ -104,6 +108,15 @@ def main():
             better = sum(d[m]["p20"] > d["whole"]["p20"] + 1e-9 for d in per.values()); worse = sum(d[m]["p20"] < d["whole"]["p20"] - 1e-9 for d in per.values())
             print(f"  {m} vs whole: p20 better in {better} styles, worse in {worse}")
         out.setdefault("mean", {})[kk] = mean
+    # paired bootstrap over example sets, resampled within each style (styles weighted equally, as the means above): 95% interval
+    rng = np.random.default_rng(0)
+    for kk, per in res.items():
+        for a, b in [("rect", "whole"), ("gray", "whole"), ("blur", "whole"), ("largest", "whole"), ("gray", "rect"), ("blur", "rect")]:
+            diffs = [np.array(d[a]["sets"]) - np.array(d[b]["sets"]) for d in per.values()]
+            bs = [np.mean([x[rng.integers(0, len(x), len(x))].mean() for x in diffs]) for _ in range(2000)]
+            m = np.mean([x.mean() for x in diffs])
+            print(f"  {kk} {a} - {b}: {m:+.3f} (95% {np.percentile(bs, 2.5):+.3f} to {np.percentile(bs, 97.5):+.3f})")
+            out.setdefault("diff", {})[f"{kk} {a}-{b}"] = [float(m), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
     if "--out" in opt:
         json.dump(out, open(opt["--out"], "w"), indent=1)
 
