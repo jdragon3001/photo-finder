@@ -40,6 +40,16 @@ test('building style finder, end to end', async () => {
   const A = entry('A', 0);
   await page.setInputFiles('[data-testid=example-input]', A.examples.map((p: string) => path.resolve(p)));
   await expect(page.getByTestId('example')).toHaveCount(4, { timeout: 60000 });
+  // the first example asks before the 1.2 GB building finder downloads, and nothing of it is fetched until the user agrees
+  await expect(page.getByTestId('consent')).toBeVisible();
+  const finderFiles = () => requests.filter(r => /huggingface\.co\/.*\/sam3\//.test(r.url)).length;
+  expect(finderFiles()).toBe(0);
+  await page.getByTestId('consent-download').click();
+  await expect(page.getByTestId('consent')).toBeHidden();
+  await expect.poll(finderFiles, { timeout: 60000 }).toBeGreaterThan(0);
+  // after a reload before the download has finished, the page asks again on the next example: agree, as this user did
+  const agreeIfAsked = async () => { if (await page.getByTestId('consent').waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+    await page.getByTestId('consent-download').click(); await expect(page.getByTestId('consent')).toBeHidden(); } };
   await page.getByTestId('profile-name').fill('Trial A building');
   await page.getByTestId('profile-save').click();
   await expect(page.getByTestId('profile-select').locator('option')).toHaveCount(2);
@@ -84,6 +94,7 @@ test('building style finder, end to end', async () => {
   await expect(page.getByTestId('scan-info')).toContainText('3,000 photos scanned', { timeout: 60000 });
   await page.setInputFiles('[data-testid=example-input]', C.examples.map((p: string) => path.resolve(p)));
   await expect(page.getByTestId('example')).toHaveCount(4, { timeout: 60000 });
+  await agreeIfAsked();
   await page.getByTestId('profile-name').fill('Trial C four buildings');
   await page.getByTestId('profile-save').click();
   await expect(page.getByTestId('profile-select').locator('option')).toHaveCount(3);
@@ -111,6 +122,7 @@ test('building style finder, end to end', async () => {
   expect(scans.filter(s => s.includes('(3000)')).length).toBeGreaterThanOrEqual(1);
   await page.getByTestId('scan-select').selectOption({ index: 1 });
   await page.getByTestId('profile-select').selectOption('Trial A building');
+  await agreeIfAsked();
   const A2 = path.basename(A.folder);
   await expect(page.getByTestId('result').first()).toBeVisible({ timeout: 30000 });
   await page.screenshot({ path: `${FILM}/after-reload.png` });

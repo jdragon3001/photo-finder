@@ -233,3 +233,18 @@ tall photos, on a desktop and a phone-sized screen, and on photos whose camera s
 
 Along the way a real bug turned up: in fresh visits the detailed scan often failed to start ("the requested file could not be read").
 The way the page assembled the 1.2 GB model let Chrome park it on disk and then fail to read it back. A five-line change fixed it.
+
+## 2026-12-28 Asking before the big download
+
+The detailed scan needs a 1.2 GB model, the building finder, and until now the page simply started downloading it. That is a lot to
+take without asking, so now the page asks. As soon as you add your first example photo, or choose a folder, a short box explains what
+the building finder does (it finds each building and details like column tops, which makes the results much more accurate), that it
+is 1.2 GB, and that it downloads once and then stays in the browser. You choose "Download the building finder" or "Not now".
+
+Saying "Not now" costs nothing but accuracy: the quick scan and search work as before, matching each photo as a whole, and the
+detailed scan says plainly that it is waiting, with the same download button right there. Anyone who already downloaded it on an
+earlier visit is never asked; the page checks the browser's own model store first. The smaller style model (170 MB), which every
+search needs, still loads by itself, and its banner now says what it is downloading.
+
+Tested in a fresh browser (no download request until the click) and in one with the model saved (no question and not a single
+request to the model host). The results are the same as before: every earlier check still passes.
