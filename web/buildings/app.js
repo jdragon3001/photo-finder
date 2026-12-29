@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { cached, DETECTOR_FILES, STYLE_FILE } from './prep.js';
+import { cached, inMask, region, DETECTOR_FILES, STYLE_FILE } from './prep.js';
 
 const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
@@ -40,7 +40,7 @@ function startDetector() {
   detector = new Worker('detect-worker.js', { type: 'module' });
   detReady = new Promise((res, rej) => {
     detector.onmessage = ({ data }) => {
-      if (data.type === 'ready') res();
+      if (data.type === 'ready') { res(); outlineExamples(); }
       else if (data.type === 'loading') {
         const p = data.progress, el = (performance.now() - (loadT0 ||= performance.now())) / 1000, mb = n => Math.round(n * 1205).toLocaleString();
         const left = p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : '';
@@ -86,7 +86,7 @@ function allowDownload() {
   consentUI();
   // A quick scan running now is never slowed: the detailed scan right after it starts the download.
   finderNote(scanning || pass2Active ? '' : 'Starting the download of the building finder.', 0);
-  if (!scanning) { startDetector().catch(() => {}); detectExamples(); }
+  if (!scanning) { startDetector().catch(() => {}); detectExamples(); outlineExamples(); }
 }
 // The banner under the style model's: the choice to download after "Not now", then the download's progress while no detailed scan
 // row shows it.
@@ -134,7 +134,8 @@ async function embedFiles(files, wantThumb, onProgress) {
 }
 
 // ---------- state ----------
-let examples = [];      // { id, name, thumb(blob), emb, file, det: { cap, share, embs } once the detail boxes are found }
+let examples = [];      // { id, name, thumb(blob), emb, file, det: { cap, share, embs } once the detail boxes are found,
+                        //   whole: the whole photo's fingerprint, outline: the buildings found in it, pick: the chosen ones (none = whole photo) }
 let marks = { yes: new Map(), no: new Map() };   // photo key -> { emb }
 let profileName = '';
 let scan = null;        // { id, name, keys[], embs: Float32Array, meta: [{path, size, thumb}], crops: [Float32Array|null] (pass 2),
@@ -203,14 +204,14 @@ function diffuse(rows, s0, TOP = 500, K = 20, POWER = 8, ALPHA = 0.9, ITERS = 10
 // ranking is exactly the one without details. Folders checked before details existed have no detail crops, so they stay as they were.
 function examplesQualify() {
   if (!examples.length || examples.some(e => !e.det)) return false;
-  const avg = k => examples.reduce((a, e) => a + e.det[k], 0) / examples.length;
+  const avg = k => examples.reduce((a, e) => a + exDet(e)[k], 0) / examples.length;
   return avg('cap') >= D_CAP || avg('share') >= D_SHARE;
 }
 function detailQuery() {
   if (!scan?.detN || !examplesQualify()) return null;
   const Q = [], qo = [];
-  examples.forEach((e, k) => { Q.push(e.emb); qo.push(k); for (let u = 0; u < e.det.embs.length / DIM; u++) { Q.push(e.det.embs.subarray(u * DIM, (u + 1) * DIM)); qo.push(k); } });
-  return { Q, qo, key: examples.map(e => e.id).join() };
+  examples.forEach((e, k) => { const d = exDet(e); Q.push(e.emb); qo.push(k); for (let u = 0; u < d.embs.length / DIM; u++) { Q.push(d.embs.subarray(u * DIM, (u + 1) * DIM)); qo.push(k); } });
+  return { Q, qo, key: examples.map(e => e.id + (e.pick?.length ? ':' + e.pick.join('.') : '')).join() };
 }
 // M[q] for photo i: the best cosine of query unit q among the photo's units (its whole photo and its detail crops), kept per photo
 // until the examples or that photo's details change.
@@ -255,13 +256,13 @@ function rank() {
   order = []; winBuilding = new Map(); detWeights = null;
   if (!scan || !examples.length) return;
   const q = queryVector();
-  const exEmbs = examples.map(e => e.emb);
+  const exEmbs = examples.map(e => e.emb), selfEmbs = examples.map(e => e.whole || e.emb);
   const idx = [], rows = [];
   for (let i = 0; i < scan.keys.length; i++) {
     const key = scan.keys[i];
     if (marks.no.has(key)) continue;                                  // marked "no": leaves the results
     const row = scan.embs.subarray(i * DIM, (i + 1) * DIM);
-    if (exEmbs.some(e => dot(e, row) >= 0.995)) continue;              // an example photo itself is never a result
+    if (selfEmbs.some(e => dot(e, row) >= 0.995)) continue;            // an example photo itself is never a result
     idx.push(i); rows.push(row);
   }
   // First ranking: examples' prototype + diffusion. After marking (mirrors feedback_scores in eval/run.py): half that ranking,
@@ -344,11 +345,20 @@ function renderExamples() {
     const d = document.createElement('div');
     d.className = 'ref'; d.dataset.testid = 'example';
     d.innerHTML = `<img alt=""><button title="Remove" data-testid="example-remove">×</button>`;
-    d.querySelector('img').src = urlOf(e.thumb);
-    d.querySelector('button').onclick = () => { examples = examples.filter(x => x !== e); renderExamples(); refresh(true); };
+    const img = d.querySelector('img'), n = e.outline?.boxes.length, chosen = e.pick?.length;
+    img.src = urlOf(chosen ? e.outline.previews[e.pick[0]] : e.thumb);
+    if (e.outline) {   // the buildings are found: the photo opens the chooser, and a tag says what the search uses
+      img.classList.add('pickable'); img.title = 'Choose the building you mean in this photo';
+      img.onclick = () => openPicker(e);
+      const t = document.createElement('span'); t.className = 'tag' + (chosen ? ' on' : ''); t.dataset.testid = 'example-tag';
+      t.textContent = chosen ? (chosen === 1 ? 'Chosen building' : `${chosen} chosen buildings`) : n ? 'Whole photo' : 'No building found';
+      d.append(t);
+    }
+    d.querySelector('button').onclick = () => { examples = examples.filter(x => x !== e); if (pickFor === e) closePicker(false); renderExamples(); refresh(true); };
     box.insertBefore(d, $('drop'));
   });
   $('saveProfile').disabled = !examples.length;
+  pickNote();
 }
 
 function renderResults(reset) {
@@ -416,6 +426,150 @@ async function detectExamples() {
   refresh(true);
 }
 
+// ---------- choosing the building meant in an example photo ----------
+// When the building finder is in this browser, each example photo is checked for buildings by a second copy of the detection worker that
+// also makes each building's outline (detect-worker.js 'outline'; the folder's detailed scan never uses it, so it runs exactly as before).
+// The user can then tap the building they mean: the example's fingerprint becomes that building alone, with everything outside its outline
+// replaced by a plain colour (FILL, chosen on dev data: eval/results/v2/per-building.md). Without a choice the example is the whole photo,
+// exactly as before. The second worker is closed when idle, so it holds no graphics memory while it is not needed.
+const FILL = 'gray';
+let outliner = null, outlinerIdle = 0;
+const outWaiting = new Map();
+function getOutliner() {
+  clearTimeout(outlinerIdle);
+  if (outliner) return outliner;
+  outliner = new Worker('detect-worker.js', { type: 'module' });
+  outliner.onmessage = ({ data }) => {
+    if (data.type === 'outline') outWaiting.get(data.id)?.(data);
+    else if (data.type === 'error') [...outWaiting.values()].forEach(f => f({ failed: true }));   // could not load: the examples stay whole photos
+  };
+  return outliner;
+}
+async function outlineExamples() {
+  const todo = examples.filter(e => e.file && !e.outline && !e.outlining && !e.outlineFailed);
+  if (!PASS2 || !allowed || scanning || !todo.length) return;   // a quick scan running now is never slowed: called again when it ends
+  if (!(await finderCached) && !detReady) return;                 // the download has not started: called again when the finder is ready
+  todo.forEach(e => { e.outlining = true; }); pickNote();
+  if (!(await finderCached)) { try { await detReady; } catch { todo.forEach(e => { e.outlining = false; }); pickNote(); return; } }
+  const w = getOutliner();
+  await Promise.all(todo.map(e => new Promise(res => {
+    const id = ++jobId;
+    outWaiting.set(id, r => { outWaiting.delete(id); e.outlining = false;
+      if (r.failed) e.outlineFailed = true; else e.outline = { W: r.W, H: r.H, boxes: r.boxes, masks: r.masks, embs: r.embs[FILL], previews: r.previews };
+      if (examples.includes(e)) { renderExamples(); offerPicker(); }
+      res(); });
+    w.postMessage({ type: 'outline', jobs: [{ id, file: e.file }], fills: [FILL] });
+  })));
+  outlinerIdle = setTimeout(() => { if (!outWaiting.size && outliner) { outliner.terminate(); outliner = null; } }, 20000);
+  persistProfile();
+}
+function pickNote() {
+  const busy = examples.some(e => e.outlining), el = $('pickNote');
+  el.textContent = busy ? 'Finding the buildings in your example photos, so you can choose the one you mean.' : '';
+  el.hidden = !busy;
+}
+// The example's fingerprint: the mean of its chosen buildings' fingerprints, or the whole photo when none is chosen
+function setPick(e, pick) {
+  e.whole ||= e.emb;   // a fingerprint saved before this change keeps its whole photo here
+  e.pick = pick;
+  e.emb = pick.length ? normalize(mean(pick.map(k => e.outline.embs.subarray(k * DIM, (k + 1) * DIM)))) : e.whole;
+}
+// The example's details for the automatic detail weight: with a chosen building, only the details inside its outline count, and a
+// detail's share is of the chosen building's square (the part of the photo its fingerprint sees), as the share of a whole photo before.
+function exDet(e) {
+  if (!e.det || !e.pick?.length || !e.outline) return e.det;
+  const { W, H, boxes, masks } = e.outline, kb = [], shares = [], embs = [];
+  e.det.boxes.forEach((b, u) => {
+    const k = e.pick.find(k => inMask(masks[k], (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, W, H));
+    if (k === undefined) return;
+    const [x0, y0, x1, y1] = region(boxes[k], W, H);
+    kb.push(b); shares.push((b[2] - b[0]) * (b[3] - b[1]) / ((x1 - x0) * (y1 - y0))); embs.push(e.det.embs.subarray(u * DIM, (u + 1) * DIM));
+  });
+  const out = new Float32Array(embs.length * DIM); embs.forEach((v, j) => out.set(v, j * DIM));
+  return { cap: Math.max(0, ...kb.filter(b => b[5] === 0).map(b => b[4])), share: Math.max(0, ...shares), boxes: kb, embs: out };
+}
+// The chooser opens by itself for a photo with two or more buildings, once; any example photo opens it when clicked.
+let pickFor = null, pickLabels = null, pickEdges = null, pickHover = -1;
+function offerPicker() {
+  if (pickFor) return;
+  const e = examples.find(e => e.outline?.boxes.length >= 2 && !e.offered);
+  if (e) openPicker(e);
+}
+function openPicker(e) {
+  pickFor = e; e.offered = true; pickLabels = null; pickHover = -1;
+  const img = $('pickImg');
+  img.onload = () => drawPicker();
+  img.src = urlOf(e.file);
+  $('picker').hidden = false;
+  pickTexts();
+}
+function closePicker(next = true) {
+  pickFor = null; pickLabels = null;
+  $('picker').hidden = true;
+  if (next) { persistProfile(); offerPicker(); }
+}
+function pickTexts() {
+  const e = pickFor, n = e.outline.boxes.length, c = e.pick?.length || 0;
+  $('pickTitle').textContent = n ? 'Which building do you mean?' : 'No separate building was found';
+  $('pickText').textContent = !n ? 'The building finder found no separate building in this photo, so the search uses the whole photo.'
+    : c ? `The search now uses only the ${c === 1 ? 'chosen building' : `${c} chosen buildings`}, cut out from the rest of the photo. Tap a building to add it or take it away, or use the whole photo again.`
+    : n === 1 ? 'The building finder found one building in this photo, outlined below. Tap it to search with that building alone, without the sky, the street or anything around it.'
+    : `The building finder found ${n} buildings in this photo, outlined below. Tap the building you are looking for, and the search will use only that building. You can choose more than one.`;
+  $('pickUseText').textContent = c ? 'The search uses:' : 'The search uses the whole photo:';
+  const use = $('pickUse'); use.textContent = '';
+  for (const b of c ? e.pick.map(k => e.outline.previews[k]) : [e.thumb]) { const i = document.createElement('img'); i.alt = ''; i.src = urlOf(b); use.append(i); }
+  $('pickWhole').hidden = !c;
+}
+// Each pixel of the drawn photo gets the building it belongs to (the smallest outline that holds it, so a building in front of a larger
+// one can be tapped), computed once per size; the outlines are the edges between those regions.
+function drawPicker() {
+  const e = pickFor; if (!e) return;
+  const img = $('pickImg'), cv = $('pickCanvas'), dpr = window.devicePixelRatio || 1;
+  const cw = Math.max(1, Math.round(img.clientWidth * dpr)), ch = Math.max(1, Math.round(img.clientHeight * dpr));
+  const { W, H, boxes, masks } = e.outline;
+  if (!pickLabels || cv.width !== cw || cv.height !== ch) {
+    cv.width = cw; cv.height = ch;
+    const order = boxes.map((b, k) => k).sort((a, b) => masks[a].reduce((t, v) => t + v, 0) - masks[b].reduce((t, v) => t + v, 0));
+    pickLabels = new Int8Array(cw * ch).fill(-1);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const px = (x + 0.5) * W / cw, py = (y + 0.5) * H / ch;
+      for (const k of order) if (inMask(masks[k], px, py, W, H)) { pickLabels[y * cw + x] = k; break; }
+    }
+    const L = pickLabels, r = Math.max(1, Math.round(1.5 * dpr));
+    pickEdges = new Uint8Array(cw * ch);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const k = L[y * cw + x];
+      if (k >= 0) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= cw || yy >= ch || L[yy * cw + xx] !== k) { pickEdges[y * cw + x] = 1; dy = r + 1; break; }
+      }
+    }
+  }
+  const L = pickLabels, pick = e.pick || [], any = pick.length > 0, im = new ImageData(cw, ch), d = im.data;
+  for (let i = 0; i < cw * ch; i++) {
+    const k = L[i], on = k >= 0 && pick.includes(k), o = i * 4;
+    if (pickEdges[i]) { if (on) { d[o] = 251; d[o + 1] = 191; d[o + 2] = 36; d[o + 3] = 255; } else { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = 230; } }
+    else if (any && !on) d[o + 3] = 120;                                                  // outside the chosen buildings: dimmed
+    else if (k >= 0 && !on) { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = k === pickHover ? 90 : 40; }   // a building that can be chosen
+  }
+  cv.getContext('2d').putImageData(im, 0, 0);
+}
+const labelAt = ev => { const cv = $('pickCanvas'), b = cv.getBoundingClientRect();
+  const x = Math.floor((ev.clientX - b.left) / b.width * cv.width), y = Math.floor((ev.clientY - b.top) / b.height * cv.height);
+  return pickLabels && x >= 0 && y >= 0 && x < cv.width && y < cv.height ? pickLabels[y * cv.width + x] : -1; };
+$('pickCanvas').onclick = ev => {
+  const k = labelAt(ev), e = pickFor;
+  if (!e || k < 0) return;
+  const pick = e.pick?.includes(k) ? e.pick.filter(x => x !== k) : [...(e.pick || []), k].sort((a, b) => a - b);
+  setPick(e, pick); drawPicker(); pickTexts(); renderExamples(); refresh(true);
+};
+$('pickCanvas').onmousemove = ev => { const k = labelAt(ev); if (k !== pickHover) { pickHover = k; drawPicker(); } };
+$('pickCanvas').onmouseleave = () => { pickHover = -1; drawPicker(); };
+$('pickWhole').onclick = () => { setPick(pickFor, []); renderExamples(); refresh(true); closePicker(); };
+$('pickDone').onclick = () => closePicker();
+$('pickClose').onclick = () => closePicker();
+new ResizeObserver(() => { if (pickFor) drawPicker(); }).observe($('pickImg'));
+
 function mark(key, i, kind) {
   const emb = scan.embs.slice(i * DIM, (i + 1) * DIM);
   const other = kind === 'yes' ? 'no' : 'yes';
@@ -454,9 +608,10 @@ async function addExamples(files) {
   if (!files.length) return;
   askToDownload();
   const res = await embedFiles(files, true);
-  files.forEach((f, i) => { if (res[i]) examples.push({ id: crypto.randomUUID(), name: f.name, thumb: res[i].thumb, emb: res[i].emb, file: f }); });
+  files.forEach((f, i) => { if (res[i]) examples.push({ id: crypto.randomUUID(), name: f.name, thumb: res[i].thumb, emb: res[i].emb, whole: res[i].emb, file: f, pick: [] }); });
   renderExamples(); refresh(true);
   detectExamples();
+  outlineExamples();
 }
 $('refInput').onchange = e => { addExamples(e.target.files); e.target.value = ''; };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
@@ -466,7 +621,7 @@ $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over')
 // ---------- profiles (saved in this browser only) ----------
 async function persistProfile() {
   if (!profileName) return;
-  await store.put('profiles', profileName, { name: profileName, examples: examples.map(({ detecting, ...e }) => e), yes: [...marks.yes].map(([k, v]) => [k, v.emb]), no: [...marks.no].map(([k, v]) => [k, v.emb]), updated: Date.now() });
+  await store.put('profiles', profileName, { name: profileName, examples: examples.map(({ detecting, outlining, ...e }) => e), yes: [...marks.yes].map(([k, v]) => [k, v.emb]), no: [...marks.no].map(([k, v]) => [k, v.emb]), updated: Date.now() });
 }
 async function refreshProfiles(select) {
   const all = await store.all('profiles');
@@ -494,12 +649,13 @@ $('profileSelect').onchange = async e => {
   renderExamples(); refresh(true);
   if (examples.length) askToDownload();
   detectExamples();   // a fingerprint saved before its examples' details were found
+  closePicker(false); outlineExamples();
 };
 $('deleteProfile').onclick = async () => {
   const name = $('profileSelect').value;
   if (!name) return;
   await store.del('profiles', name);
-  if (profileName === name) { profileName = ''; examples = []; marks = { yes: new Map(), no: new Map() }; $('profileName').value = ''; renderExamples(); refresh(true); }
+  if (profileName === name) { profileName = ''; examples = []; closePicker(false); marks = { yes: new Map(), no: new Map() }; $('profileName').value = ''; renderExamples(); refresh(true); }
   await refreshProfiles();
   toast(`Deleted “${name}”`);
 };
@@ -534,6 +690,7 @@ async function scanFiles(name, items) {
   const secs = (performance.now() - t0) / 1000;
   scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
   scanning = false;
+  outlineExamples();
   items.forEach(it => liveFiles.set(keyOf(it), it.file));
   await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now() });
   await refreshScans(scanId);
@@ -664,7 +821,17 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
   if (scans.size === 1) { const id = [...scans.keys()][0]; $('scanSelect').value = id; await useScan(id); }
   window.__app = { ready: modelReady, embedFiles: async fs => (await embedFiles(fs, false)).map(r => r && Array.from(r.emb)), crops: names => Object.fromEntries(names.map(n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? scan.crops[i] : null;
     return [n, c ? Array.from({ length: c.length / DIM }, (_, k) => Array.from(c.subarray(k * DIM, (k + 1) * DIM))) : []]; })), boxes: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null; return [n, c ? c.boxes : null]; }))), state: () => ({ examples: examples.length, order: order.map(i => scan.meta[i].path), marks: { yes: marks.yes.size, no: marks.no.size }, scan: scan?.name, provider, detail: detailOn,
-      exampleDetails: examples.map(e => e.det ? { cap: e.det.cap, share: e.det.share, boxes: e.det.boxes } : null), detN: scan?.detN ?? 0 }),
+      exampleDetails: examples.map(e => e.det ? { cap: e.det.cap, share: e.det.share, boxes: e.det.boxes } : null), detN: scan?.detN ?? 0,
+      exampleDetailsUsed: examples.map(e => { const d = exDet(e); return d ? { cap: d.cap, share: d.share, n: d.boxes.length } : null; }),
+      outlines: examples.map(e => e.outline ? { n: e.outline.boxes.length, boxes: e.outline.boxes, W: e.outline.W, H: e.outline.H, pick: e.pick || [] } : null),
+      outlining: examples.some(e => e.outlining), picker: pickFor ? examples.indexOf(pickFor) : -1 }),
+    // a point on the screen inside building k of the open chooser (the label pixel nearest the middle of that building's region)
+    pickPoint: k => { const cv = $('pickCanvas'), b = cv.getBoundingClientRect(), w = cv.width, h = cv.height; let sx = 0, sy = 0, n = 0;
+      for (let i = 0; i < w * h; i++) if (pickLabels[i] === k) { sx += i % w; sy += Math.floor(i / w); n++; }
+      if (!n) return null; let best = -1, bd = Infinity; const mx = sx / n, my = sy / n;
+      for (let i = 0; i < w * h; i++) if (pickLabels[i] === k && !pickEdges[i]) { const d = (i % w - mx) ** 2 + (Math.floor(i / w) - my) ** 2; if (d < bd) { bd = d; best = i; } }
+      return { x: b.left + (best % w + 0.5) / w * b.width, y: b.top + (Math.floor(best / w) + 0.5) / h * b.height }; },
+    examples: () => examples.map(e => ({ emb: Array.from(e.emb), whole: Array.from(e.whole || e.emb) })),
     folder: () => scan.meta.map(m => m.path),
     why: n => order.slice(0, n).map(i => ({ path: scan.meta[i].path, ...matchOf(i) })),
     details: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null;
