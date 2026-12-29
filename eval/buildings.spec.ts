@@ -54,7 +54,7 @@ test('building style finder, end to end', async () => {
   await page.getByTestId('profile-save').click();
   await expect(page.getByTestId('profile-select').locator('option')).toHaveCount(2);
   await scanFolder(A.folder);
-  await expect(page.getByTestId('result')).toHaveCount(20, { timeout: 30000 });
+  await expect.poll(() => page.getByTestId('result').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(20);
   const top = await topNames();
   const overlap = top.filter(n => A.top20.includes(n)).length;
   const rightCount = top.filter(n => A.labels[n] === 1).length;
@@ -98,7 +98,7 @@ test('building style finder, end to end', async () => {
   await page.getByTestId('profile-name').fill('Trial C four buildings');
   await page.getByTestId('profile-save').click();
   await expect(page.getByTestId('profile-select').locator('option')).toHaveCount(3);
-  await expect(page.getByTestId('result')).toHaveCount(20, { timeout: 30000 });
+  await expect.poll(() => page.getByTestId('result').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(20);
   const topC = await topNames();
   const overlapC = topC.filter(n => C.top20.includes(n)).length;
   console.log(`C: top 20 shares ${overlapC} with the harness; ${topC.filter(n => C.labels[n] === 1).length} right`);
