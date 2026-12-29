@@ -8,6 +8,18 @@ const CACHE = 'building-models-v1';
 // Where both workers load the models from: public on Hugging Face, no sign-in, pinned to one commit (as the face models in ../faces.js)
 // so a cached model always matches this code.
 export const MODELS = 'https://huggingface.co/hubber3001/find-buildings-models/resolve/c901c5400e9f640e480bc4c8292374b35ed57e93/';
+export const STYLE_FILE = 'dinov2-b.w16.onnx';
+// The building finder's files (detect-worker.js): SAM 3 and the same DINOv2 for the crops, 1.2 GB together
+export const DETECTOR_FILES = { vision: 'sam3/vision_fp16.onnx', visionData: 'sam3/vision_fp16.onnx.data', det: 'sam3/detector.onnx', detData: 'sam3/detector.onnx.data',
+  text: 'sam3/text_building.f32', mask: 'sam3/mask_building.i64', dino: STYLE_FILE };
+
+// True when every file is already in this browser's model cache. fetchModel stores a file only once its whole download has arrived
+// (cache.put of the response), so a file found here is complete and loads without touching the network.
+export async function cached(files) {
+  if (!self.caches) return false;
+  const cache = await caches.open(CACHE);
+  return (await Promise.all(files.map(f => cache.match(MODELS + f)))).every(Boolean);
+}
 
 export async function fetchModel(url, onBytes) {
   const cache = await caches.open(CACHE);

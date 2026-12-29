@@ -4,11 +4,10 @@
 // On the same image features it also finds details with three more prompts (capital, window, architectural detail) and fingerprints
 // them the same way: eval/detect_web/details.html, details_crops.py and details_eval.py (eval/results/v2/details.md, auto-detail.md).
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs';
-import { tensorFromRegion, fetchModel, DIM, SIDE, BOX, MODELS } from './prep.js';
+import { tensorFromRegion, fetchModel, DIM, SIDE, BOX, MODELS, DETECTOR_FILES } from './prep.js';
 
 const M = MODELS;
-const FILES = { vision: 'sam3/vision_fp16.onnx', visionData: 'sam3/vision_fp16.onnx.data', det: 'sam3/detector.onnx', detData: 'sam3/detector.onnx.data',
-  text: 'sam3/text_building.f32', mask: 'sam3/mask_building.i64', dino: 'dinov2-b.w16.onnx' };
+const FILES = DETECTOR_FILES;
 const BYTES = 1_205_086_915;   // the seven files together, for the progress bar
 let vs, ds, dino, tf, am;
 const DETAILS = ['capital', 'window', 'architectural_detail'];   // index 0 is the one the automatic detail weight reads

@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import { cached, DETECTOR_FILES, STYLE_FILE } from './prep.js';
 
 const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
@@ -27,6 +28,8 @@ worker.onmessage = ({ data }) => {
   else if (data.type === 'error') { $('loading').textContent = `The style model could not load (${data.message}).`; $('loading').dataset.state = 'error'; }
 };
 worker.postMessage({ type: 'load' });
+cached([STYLE_FILE]).then(c => { if (!$('loading').dataset.state) $('loadText').textContent = c ? 'Loading the style model from this browser.'
+  : 'Downloading the style model, about 170 MB. It compares each photo as a whole and is needed for every search. This happens once; after that it loads from this browser.'; });
 
 // ---------- pass 2: building finder (SAM 3 + DINOv2 crops), started only after pass 1 so it never slows the first scan ----------
 const PASS2 = new URLSearchParams(location.search).get('pass2') !== 'off';   // tests of pass 1 alone turn it off
@@ -43,19 +46,70 @@ function startDetector() {
         const left = p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : '';
         if (pass2Active) scanRow(2, { state: `Loading the building finder. ${mb(p)} of ${mb(1)} MB are loaded. ${left}`.trim(), pct: p,
           help: 'The first time, this downloads 1.2 GB. After that it loads from this browser in a few seconds. You can search while you wait.', mode: '' });
-        else exampleNote(`Loading the building finder to look for details in your examples. ${mb(p)} of ${mb(1)} MB are loaded. ${left}`.trim());
+        else finderNote(`Loading the building finder. ${mb(p)} of ${mb(1)} MB are loaded. ${left} You can keep working while it loads.`.replace('  ', ' '), p);
       }
       else if (data.type === 'preparing') {
         if (pass2Active) scanRow(2, { state: 'Setting up the building finder on the graphics card. The scan starts in a few seconds.', pct: 0, help: 'This step takes a few seconds on every visit. You can search while you wait.', mode: '' });
-        else exampleNote('Setting up the building finder on the graphics card. It looks for details in your examples in a few seconds.');
+        else finderNote('Setting up the building finder on the graphics card. It is ready in a few seconds.', 1);
       }
       else if (data.type === 'boxes') detWaiting.get(data.id)?.(data);
-      else if (data.type === 'error') { scanRow(2, { state: 'The detailed scan could not run.', pct: 0, help: `Something went wrong (${data.message}). The results from the quick scan still work.`, mode: 'wait' }); rej(new Error(data.message)); }
+      else if (data.type === 'error') {
+        if (pass2Active || !$('scans').hidden) scanRow(2, { state: 'The detailed scan could not run.', pct: 0, help: `Something went wrong (${data.message}). The results from the quick scan still work.`, mode: 'wait' });
+        else finderNote(`The building finder could not load (${data.message}). The quick scan and search still work.`);
+        rej(new Error(data.message));
+      }
+      if (pass2Active && ['loading', 'preparing', 'ready'].includes(data.type)) finderNote('');   // the detailed scan's row shows it
+      else if (data.type === 'ready') finderNote('The building finder is ready. This browser keeps it for next time.', 1, 'done');
     };
   });
   detector.postMessage({ type: 'load' });
   return detReady;
 }
+
+// ---------- asking before the building finder downloads ----------
+// The building finder is 1.2 GB, so it downloads only after the user agrees. It is asked once a visit, as soon as the first example
+// photo or a folder is added. When an earlier visit downloaded it, it is in this browser's cache and loads from there without asking.
+// Without it the quick scan and search work fully and every photo is matched as a whole. This changes only when the download starts.
+const finderCached = PASS2 ? cached(Object.values(DETECTOR_FILES)) : Promise.resolve(false);
+let allowed = false, asked = false, pass2Waiting = 0, allow;
+const allowedP = new Promise(r => (allow = r));
+finderCached.then(c => { if (c) { allowed = true; allow(); } });
+async function askToDownload() {
+  if (!PASS2 || asked || allowed || await finderCached || allowed) return;
+  asked = true;
+  $('consent').showModal();
+}
+function allowDownload() {
+  if (allowed) return;
+  allowed = true; allow();
+  if ($('consent').open) $('consent').close();
+  consentUI();
+  // A quick scan running now is never slowed: the detailed scan right after it starts the download.
+  finderNote(scanning || pass2Active ? '' : 'Starting the download of the building finder.', 0);
+  if (!scanning) { startDetector().catch(() => {}); detectExamples(); }
+}
+// The banner under the style model's: the choice to download after "Not now", then the download's progress while no detailed scan
+// row shows it.
+function finderNote(text, pct, state = '') {
+  const b = $('finderStatus');
+  b.hidden = !text; b.dataset.state = state;
+  $('finderText').textContent = text || '';
+  $('finderDownload').hidden = true;
+  $('finderBarWrap').hidden = pct === undefined;
+  if (pct !== undefined) $('finderBar').style.width = `${Math.round(pct * 100)}%`;
+}
+function consentUI() {
+  $('p2Download').hidden = allowed || !pass2Waiting;
+  if (allowed) return;
+  const offer = asked && !$('consent').open && !pass2Waiting;
+  finderNote(offer ? 'The building finder is not downloaded, so for now each photo is matched as a whole.' : '');
+  $('finderDownload').hidden = !offer;
+}
+$('consentYes').onclick = allowDownload;
+$('consentNo').onclick = () => $('consent').close();
+$('consent').onclose = consentUI;
+$('finderDownload').onclick = allowDownload;
+$('p2Download').onclick = allowDownload;
 
 let jobId = 0;
 // Embed a list of [file] and return [{emb, thumb}|null] in order.
@@ -351,7 +405,7 @@ const summarize = r => { const area = r.W * r.H, kb = r.det.boxes;
   return { cap: Math.max(0, ...kb.filter(b => b[5] === 0).map(b => b[4])), share: Math.max(0, ...kb.map(b => (b[2] - b[0]) * (b[3] - b[1]) / area)), embs: r.det.embs, boxes: kb }; };
 async function detectExamples() {
   const todo = examples.filter(e => !e.det && e.file && !e.detecting);
-  if (!todo.length || (!detector && !pass2Active && (scanning || !scan?.detN))) return;   // no folder to use them on yet: they are found with pass 2
+  if (!todo.length || !allowed || (!detector && !pass2Active && (scanning || !scan?.detN))) return;   // no folder to use them on yet: they are found with pass 2
   todo.forEach(e => { e.detecting = true; }); exampleNote();
   try { await startDetector(); } catch { todo.forEach(e => { e.detecting = false; }); exampleNote(); return; }
   const jobs = todo.map(e => ({ id: ++jobId, file: e.file, e }));
@@ -391,6 +445,7 @@ $('lightbox').onclick = () => $('lightbox').classList.remove('open');
 async function addExamples(files) {
   files = [...files].filter(f => EXTS.test(f.name) || f.type.startsWith('image/'));
   if (!files.length) return;
+  askToDownload();
   const res = await embedFiles(files, true);
   files.forEach((f, i) => { if (res[i]) examples.push({ id: crypto.randomUUID(), name: f.name, thumb: res[i].thumb, emb: res[i].emb, file: f }); });
   renderExamples(); refresh(true);
@@ -430,6 +485,7 @@ $('profileSelect').onchange = async e => {
   examples = p.examples; marks = { yes: new Map(p.yes), no: new Map(p.no) };
   [...marks.yes].forEach(([k, v]) => marks.yes.set(k, { emb: v })); [...marks.no].forEach(([k, v]) => marks.no.set(k, { emb: v }));
   renderExamples(); refresh(true);
+  if (examples.length) askToDownload();
   detectExamples();   // a fingerprint saved before its examples' details were found
 };
 $('deleteProfile').onclick = async () => {
@@ -450,6 +506,7 @@ async function walk(dir, prefix, out) {
 }
 
 async function scanFiles(name, items) {
+  askToDownload();
   await modelReady;
   scanning = true;
   const scanId = name;
@@ -489,6 +546,15 @@ async function pass2(scanId, items) {
   if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: DONE_HELP, mode: 'done' }); detectExamples(); return; }
   scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street photo with one matching building, or a photo with matching column tops, can move up once this scan reaches it. You can search while it runs.', mode: '' });
   pass2Active = true;
+  if (!allowed) {   // the user has not agreed to the download yet: wait here, with the same button in this row
+    pass2Waiting++;
+    scanRow(2, { state: 'Waiting for the building finder download.', pct: 0, help: 'This scan needs the building finder, a 1.2 GB download that this browser keeps for next time. Until it runs, every photo is matched as a whole.', mode: 'wait' });
+    consentUI();
+    await allowedP;
+    pass2Waiting--; consentUI();
+    if (run !== pass2Run) return;
+    scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street photo with one matching building, or a photo with matching column tops, can move up once this scan reaches it. You can search while it runs.', mode: '' });
+  }
   detectExamples();   // called first, so the examples' photos are queued in the worker ahead of the folder's
   try { await startDetector(); } catch { pass2Active = false; return; }
   const t0 = performance.now(), N = todo.length;
