@@ -588,3 +588,41 @@ with the page before and after: every photo in the same place (closeness_ab.json
 
 Screenshots (pixel ratio 2, 1280 px and 390 px): film/near-1-top-* and film/near-2-divider-* (closeness_film.mjs: three photos of the
 Tribune Tower against the owner-like album, quick scan only).
+
+## Follow-ups: graphics memory, the divider, and how far to trust the labels (2026-12-29)
+
+**Graphics memory** (pick_memory.mjs: the browser's GPU process sampled every half second, models served locally):
+
+| | peak |
+|---|---|
+| before: the example outliner beside the loaded detector | 7.75 GB |
+| low-memory mode: they take turns (the idle detector is closed first) | 6.43 GB |
+| the detailed scan of a folder, for comparison | 7.36 GB |
+
+The owner does not want the fast path slowed for small machines, so both stay loaded where there is memory (nothing reloads). Only
+when the browser reports under 8 GB of memory (navigator.deviceMemory, or ?lowmem=1) do they take turns, which costs a few seconds of
+reloading the finder later. Failures fall back gracefully, tested by forcing them: with the graphics card destroyed inside the outliner,
+and with the outliner failing to start, the example stays the whole photo (fingerprint equal bit for bit), the page says "The buildings
+in one example photo could not be outlined on this computer, so it is searched as a whole photo.", and a folder scanned afterwards
+finishes its detailed scan. A job with no answer in two minutes counts as failed too.
+
+**The divider** now sits only between full rows, at the row end nearest to where the very similar results end, and moves when the
+number of columns changes; it says "The photos above look most like your examples. Below this line they look less alike."
+
+**How far to trust the labels** (closeness.py check; "right" = the searched style by the dataset's labels):
+
+| searches | "very similar" right (top 50) | "somewhat similar" right (top 50) | "less similar" right (all) |
+|---|---|---|---|
+| dev, 4 examples | 85% (89%) | 51% (74%) | 1% |
+| dev, 1 example | 80% (86%) | 49% (68%) | 1% |
+| realistic, owner's case, 3 examples | 67%, 10% look-alikes, the rest unlabelled views such as skylines with the tower | 6% | 0% |
+
+"Very similar" and "less similar" are reliable as statements about how alike photos look; "somewhat similar" is close to a coin toss,
+which is what the words say. The skyline views marked "very similar" in the Tribune screenshot are photos from the tower's own Commons
+category that show it among other towers, so they do look like the examples; a neo-Gothic tower marked "somewhat" is a real miss of the
+look-based scale. The labels never claim a style.
+
+Checks re-run once on this code: frozen 36/36 OK; ranking against main identical in 20/20 saved searches; C5 min cosine 1.00000,
+9/9 trials 20/20; C8 39.2 s per 1,000; pass2.mjs rank 34 -> 9, 259/259 same box; details_top20 6/6 rules, top 20 20,19,20,20,20,20;
+C6 passes (A 20/20 with the harness, 18 right, 20 right after marks, C 20/20, 0 disallowed hosts); pick_film and pick_memory pass;
+closeness_film: one divider at a full-row end. Screenshots: film/near-1-top-*, film/near-2-divider-*, film/pick-*.
