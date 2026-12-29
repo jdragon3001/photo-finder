@@ -436,3 +436,26 @@ failed 4 of 5 starts, with the new one 0 of 2, then 0 in every run since.
 - With column crops as examples and detail matching on, almost every top result is "Matched on this detail" (36-39 of the top 40); for
   street and building searches about half are a building and half the whole photo (top 40 of 10 sets: cache/explain/why.json).
 - Edge slivers are now easy to spot: an outline hugging the photo's edge around a thin slice of a neighbouring building.
+
+## The building finder downloads only after the user agrees (2026-12-28)
+
+The owner asked that the 1.2 GB building finder (SAM 3 and the crop model) never download on its own. Now the first example photo or
+folder of a visit opens a question: what the building finder is, why it makes the results more accurate, its size, and the buttons
+"Download the building finder (1.2 GB)" and "Not now". After "Not now" the quick scan and search work as before; a banner (before a
+folder is scanned) or the detailed scan row ("Waiting for the building finder download.") holds the same button. A browser whose model
+cache already holds all seven files (prep.js cached(); fetchModel stores a file only after its whole download) is never asked. If a
+download is cut off, the next visit asks again and fetches only the files still missing. A click during a quick scan starts the
+download when that scan ends, so the quick scan is never slowed. The style model (170 MB, needed for every search) still loads by
+itself; its banner now says it downloads about 170 MB once. Only the start of the download changed; the ranking code did not.
+
+| check | bar | result | met |
+|---|---|---|---|
+| consent.mjs, fresh browser | question on the first example; no Hugging Face request for SAM 3 files before the click; after "Not now" search works and the detailed scan waits with the button; the click starts the download | all 12 checks pass | yes |
+| consent.mjs, cached browser (copy of cache/handcrop_profile, port 61365) | no question after examples or a folder; detailed scan runs; no request to Hugging Face | all 4 checks pass, 0 requests to Hugging Face | yes |
+| pass2.mjs (agrees through launch.mjs allowDownloads) | street photo in top 20; crop parity | rank 34 -> 9; 259/259 same box; lowest crop cosine 1.0000 | yes |
+| C5 page parity (parity.mjs) | min cosine >= 0.995, top 20 >= 19/20 | min cosine 1.00000; 9/9 trials 20/20 | yes |
+| C8 pass 1 speed (speed.mjs) | <= 60 s / 1,000 | 35.6 s | yes |
+| C6 end to end, filmed (buildings.spec.ts; asserts the question and 0 SAM 3 requests before the click) | its own bars | A 20/20 with the harness, 18 right; after 5 yes and 5 no marks 20/20 right; C 20/20; 0 disallowed hosts | yes |
+
+Screenshots (pixel ratio 2, 1280 px and 390 px): film/consent-ask-*, consent-declined-*, consent-declined-folder-*,
+consent-downloading-*, consent-cached-*.

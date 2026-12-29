@@ -84,6 +84,14 @@
   .how p { margin: 0 0 10px; }
   .how p.mute { color: var(--mute); font-size: 13px; }
   .how button { float: right; margin: -6px -8px 0 8px; border: none; background: none; font-size: 18px; color: var(--mute); padding: 2px 8px; }
+  .consent { max-width: min(520px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 16px 48px rgba(0,0,0,.22); line-height: 1.55; }
+  .consent::backdrop { background: rgba(0,0,0,.35); }
+  .consent h3 { margin: 0 0 10px; font-size: 17px; }
+  .consent p { margin: 0 0 10px; }
+  .consent p.mute { color: var(--mute); font-size: 13px; margin: 14px 0 0; }
+  .consent .row { margin-top: 16px; gap: 10px; }
+  .banner .row { margin-top: 8px; }
+  .banner[data-state=done] { color: var(--good); }
   footer { color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; }
   footer a { color: inherit; }
   [hidden] { display: none !important; }
@@ -94,7 +102,10 @@
   <nav><a href="../">&larr; Photo Finder (faces)</a><a href="https://github.com/jdragon3001/photo-finder">Open source</a></nav>
   <h1>Building Style Finder</h1>
   <p class="sub">Add a few photos of a building style, from one building at several angles or from several buildings. Choose a folder and see other buildings in the same style, best first. Everything runs in this browser and nothing is uploaded.</p>
-  <div class="banner" id="loading" data-testid="model-status">Loading the model…<div class="bar"><div id="loadBar"></div></div></div>
+  <div class="banner" id="loading" data-testid="model-status"><span id="loadText">Loading the style model.</span><div class="bar"><div id="loadBar"></div></div></div>
+  <div class="banner" id="finderStatus" data-testid="finder-status" hidden><span id="finderText"></span>
+    <div class="row"><button class="primary" id="finderDownload" data-testid="finder-download" hidden>Download the building finder (1.2 GB)</button></div>
+    <div class="bar" id="finderBarWrap" hidden><div id="finderBar"></div></div></div>
   <div class="banner" id="slowNote" hidden>This browser has no GPU access for web pages, so scanning will be slower. Chrome or Edge on a desktop is fastest.</div>
 
   <section id="s-examples">
@@ -131,6 +142,7 @@
         <p class="note" style="margin:2px 0 0">Finds each building and its details, such as column tops and windows, in every photo. It runs in the background after the quick scan.</p>
         <div class="bar"><div id="p2Bar"></div></div>
         <p class="note" id="p2Help" data-testid="scan2-help"></p>
+        <button class="primary" id="p2Download" data-testid="scan2-download" hidden style="margin-top:8px">Download the building finder (1.2 GB)</button>
       </div>
       <div class="scanrow" style="padding:8px 0 10px"><button class="howbtn" popovertarget="how" data-testid="how-open">Why are there two scans?</button></div>
     </div>
@@ -151,11 +163,21 @@
   <button popovertarget="how" popovertargetaction="hide" title="Close">×</button>
   <h3>Why there are two scans</h3>
   <p>The <b>quick scan</b> looks at each photo as a whole. It takes about half a minute per 1,000 photos, and when it ends you can search straight away.</p>
-  <p>The <b>detailed scan</b> starts by itself when the quick scan ends. It finds every building inside each photo and compares them one at a time with your examples, so a street or skyline photo with one matching building can move up the list.</p>
+  <p>The <b>detailed scan</b> starts when the quick scan ends, once the building finder is in this browser. It finds every building inside each photo and compares them one at a time with your examples, so a street or skyline photo with one matching building can move up the list.</p>
   <p>It also finds details in each photo and in your examples, such as column tops and windows. When your examples show clear column tops, or are close-ups of one detail, the results are also matched detail by detail. Other searches are ranked by whole buildings.</p>
-  <p>The detailed scan is much slower. It takes about 40 minutes per 1,000 photos on a fast computer, and the first time it downloads a 1.2 GB building finder, which this browser keeps for next time. The results update as it goes, and you can search and mark photos the whole time.</p>
+  <p>The detailed scan is much slower. It takes about 40 minutes per 1,000 photos on a fast computer. It also needs the building finder, a 1.2 GB download. The page asks before downloading it, and this browser keeps it, so you are asked only once. The results update as it goes, and you can search and mark photos the whole time.</p>
   <p class="mute">Keep this tab open while it runs. If you close it, choose the same folder again later and it carries on where it stopped. Nothing leaves your computer.</p>
 </div>
+<dialog class="consent" id="consent" data-testid="consent">
+  <h3>Download the building finder?</h3>
+  <p>To match your examples building by building, and by details such as column tops and windows, this page uses a second model, the building finder. It finds each building and its details in every photo, which makes the results much more accurate, most of all for street photos and close-ups.</p>
+  <p>It is a 1.2 GB download from Hugging Face. It downloads once, and after that it loads from this browser in a few seconds. Your photos are never uploaded.</p>
+  <div class="row">
+    <button class="primary" id="consentYes" data-testid="consent-download">Download the building finder (1.2 GB)</button>
+    <button id="consentNo" data-testid="consent-later">Not now</button>
+  </div>
+  <p class="mute">Without it, the quick scan and search still work, and each photo is matched as a whole. You can download it later.</p>
+</dialog>
 <div class="lightbox" id="lightbox"><figure><div class="lightwrap"><img id="lightImg" alt=""><div class="cause" id="lightCause" hidden></div></div><figcaption id="lightCap" data-testid="light-caption"></figcaption></figure></div>
 <div class="toast" id="toast"></div>
 <script type="module" src="app.js"></script>
