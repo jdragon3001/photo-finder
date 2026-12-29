@@ -40,3 +40,12 @@ eval/data/v2/street/pool/
 eval/data/v2/wide/img/
 eval/data/v2/sheets/wa/
 eval/data/v2/sheets/wb/
+node_modules/
+eval/data/v2/fresh/img/
+eval/data/v2/handcrop/
+eval/data/v2/sheets/
+eval/data/v2/orders/cat_up.json
+eval/data/v2/orders/file_cats.json
+eval/data/v2/orders/listed.json
+eval/data/v2/orders/raw_listed.json
+eval/data/v2/wide/*.log
