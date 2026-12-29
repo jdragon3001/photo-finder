@@ -426,6 +426,13 @@ function mark(key, i, kind) {
 }
 
 $('more').onclick = () => renderResults(false);
+// The button stays as a fallback; scrolling near it loads the next page on its own.
+// The observer fires only when the button crosses the margin, so keep loading while it is still near after a page.
+const nearMore = () => !$('more').hidden && $('more').getBoundingClientRect().top < innerHeight + 800;
+new IntersectionObserver(es => {
+  if (!es[0].isIntersecting) return;
+  for (let n = 0; n < 10 && nearMore(); n++) renderResults(false);
+}, { rootMargin: '800px 0px' }).observe($('more'));
 
 // ---------- lightbox ----------
 async function openLight(key) {
