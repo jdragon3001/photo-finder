@@ -351,7 +351,8 @@ function renderExamples() {
       img.classList.add('pickable'); img.title = 'Choose the building you mean in this photo';
       img.onclick = () => openPicker(e);
       const t = document.createElement('span'); t.className = 'tag' + (chosen ? ' on' : ''); t.dataset.testid = 'example-tag';
-      t.textContent = chosen ? (chosen === 1 ? 'Chosen building' : `${chosen} chosen buildings`) : n ? 'Whole photo' : 'No building found';
+      t.textContent = chosen ? (chosen === 1 ? 'One building' : `${chosen} buildings`) : n ? 'Whole photo' : 'No buildings';
+      t.title = chosen ? 'The search uses only the chosen building' + (chosen === 1 ? '' : 's') : 'The search uses the whole photo';
       d.append(t);
     }
     d.querySelector('button').onclick = () => { examples = examples.filter(x => x !== e); if (pickFor === e) closePicker(false); renderExamples(); refresh(true); };
@@ -447,7 +448,7 @@ function getOutliner() {
 }
 async function outlineExamples() {
   const todo = examples.filter(e => e.file && !e.outline && !e.outlining && !e.outlineFailed);
-  if (!PASS2 || !allowed || scanning || !todo.length) return;   // a quick scan running now is never slowed: called again when it ends
+  if (!PASS2 || !allowed || scanning || pass2Active || !todo.length) { pickNote(); return; }   // a scan running now is never slowed: called again when it ends
   if (!(await finderCached) && !detReady) return;                 // the download has not started: called again when the finder is ready
   todo.forEach(e => { e.outlining = true; }); pickNote();
   if (!(await finderCached)) { try { await detReady; } catch { todo.forEach(e => { e.outlining = false; }); pickNote(); return; } }
@@ -465,8 +466,10 @@ async function outlineExamples() {
 }
 function pickNote() {
   const busy = examples.some(e => e.outlining), el = $('pickNote');
-  el.textContent = busy ? 'Finding the buildings in your example photos, so you can choose the one you mean.' : '';
-  el.hidden = !busy;
+  const later = !busy && PASS2 && allowed && pass2Active && examples.some(e => e.file && !e.outline && !e.outlineFailed);
+  el.textContent = busy ? 'Finding the buildings in your example photos, so you can choose the one you mean.'
+    : later ? 'When the detailed scan finishes, the buildings in your example photos are outlined, so you can choose the one you mean.' : '';
+  el.hidden = !el.textContent;
 }
 // The example's fingerprint: the mean of its chosen buildings' fingerprints, or the whole photo when none is chosen
 function setPick(e, pick) {
@@ -690,7 +693,6 @@ async function scanFiles(name, items) {
   const secs = (performance.now() - t0) / 1000;
   scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
   scanning = false;
-  outlineExamples();
   items.forEach(it => liveFiles.set(keyOf(it), it.file));
   await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now() });
   await refreshScans(scanId);
@@ -704,10 +706,11 @@ async function scanFiles(name, items) {
 let pass2Run = 0;
 async function pass2(scanId, items) {
   const run = ++pass2Run;
+  pass2Active = true;   // set at once, so the example outlines (outlineExamples) wait for this scan
   const todo = [];
   for (const it of items) if (!(await store.get('crops', it.key))) todo.push(it);
   window.__pass2 = { done: 0, total: todo.length, secs: 0, finished: !todo.length };
-  if (!todo.length) { scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: DONE_HELP, mode: 'done' }); detectExamples(); return; }
+  if (!todo.length) { pass2Active = false; scanRow(2, { state: `All ${items.length.toLocaleString()} photos were checked on an earlier visit.`, pct: 1, help: DONE_HELP, mode: 'done' }); detectExamples(); outlineExamples(); return; }
   scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street photo with one matching building, or a photo with matching column tops, can move up once this scan reaches it. You can search while it runs.', mode: '' });
   pass2Active = true;
   if (!allowed) {   // the user has not agreed to the download yet: wait here, with the same button in this row
@@ -720,7 +723,7 @@ async function pass2(scanId, items) {
     scanRow(2, { state: 'Getting ready to start.', pct: 0, help: 'A street photo with one matching building, or a photo with matching column tops, can move up once this scan reaches it. You can search while it runs.', mode: '' });
   }
   detectExamples();   // called first, so the examples' photos are queued in the worker ahead of the folder's
-  try { await startDetector(); } catch { pass2Active = false; return; }
+  try { await startDetector(); } catch { pass2Active = false; outlineExamples(); return; }
   const t0 = performance.now(), N = todo.length;
   scanRow(2, { state: `Starting on ${N.toLocaleString()} photos. Working out how long this will take.`, pct: 0, help: 'The results update as it goes, and you can search and mark photos while it runs. Keep this tab open.', mode: '' });
   // The worker queues what it is sent, so two batches stay in flight and it never waits for this thread. Each photo is saved and
@@ -738,7 +741,7 @@ async function pass2(scanId, items) {
     if (done === 1) t1 = now;
     const rate = done > 1 ? (now - t1) / 1000 / (done - 1) : 0;
     if (done < N) scanRow(2, { state: `Checked ${done.toLocaleString()} of ${N.toLocaleString()} photos. ${done > 8 ? fmtLeft((N - done) * rate) : 'Working out how long the rest will take.'}`, pct: done / N });
-    else { scanRow(2, { state: `Finished ${N.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: DONE_HELP, mode: 'done' }); pass2Active = false; }
+    else { scanRow(2, { state: `Finished ${N.toLocaleString()} photos in ${fmtTook(secs)}.`, pct: 1, help: DONE_HELP, mode: 'done' }); pass2Active = false; outlineExamples(); }
     window.__pass2 = { done, total: N, secs, finished: done >= N };
     if (scan?.id === scanId && (sinceRank >= 64 || done >= N)) { sinceRank = 0; refresh(true); }
   };

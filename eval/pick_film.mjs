@@ -6,6 +6,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { startServer } from './serve.mjs';
 import { launch, allowDownloads } from './launch.mjs';
 
@@ -13,6 +14,10 @@ const say = (...a) => process.stdout.write(a.join(' ') + '\n');
 const FILM = 'results/v2/film', LOCAL = process.env.MODELS_DIR || path.resolve('../../../../web/buildings/models');
 const EX = process.argv[2] || 'data/v2/wide/img/009db35fe02ef4.jpg', K = +(process.argv[3] || 0), FOLDER = process.argv[4] || 'data/v2/folders/pass2';
 let ok = true;
+// memory of this test browser's GPU process (macOS footprint: what it holds in memory, graphics buffers included), in MB
+const gpuMB = () => { try { const pids = execSync(`pgrep -f 'ms-playwright.*--type=gpu-process'`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+  return pids.map(pid => { const m = execSync(`footprint -p ${pid} 2>/dev/null | grep -i 'phys_footprint:' || true`, { encoding: 'utf8' }).match(/([\d.]+)\s*([KMG])B/);
+    return m ? +m[1] * { K: 1 / 1024, M: 1, G: 1024 }[m[2]] : 0; }).reduce((a, b) => a + b, 0).toFixed(0); } catch { return '?'; } };
 const check = (cond, what) => { say(`${cond ? 'ok  ' : 'FAIL'} ${what}`); if (!cond) ok = false; };
 const models = http.createServer((req, res) => {
   const f = path.join(LOCAL, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -43,6 +48,7 @@ try {
   page.on('console', m => { if (m.type() === 'error' && !/onnxruntime|W:onnx/.test(m.text())) say('  console:', m.text().slice(0, 300)); });
   await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
+  say(`graphics process memory before the example: ${gpuMB()} MB`);
   await page.setInputFiles('[data-testid=example-input]', [path.resolve(EX)]);
   await page.waitForFunction(() => window.__app.state().examples === 1, null, { timeout: 60000 });
   await page.waitForFunction(() => window.__app.state().outlining, null, { timeout: 120000 }).catch(() => {});
@@ -51,6 +57,14 @@ try {
   const t0 = Date.now();
   await page.waitForFunction(() => window.__app.state().outlines[0], null, { timeout: 600000 });
   say(`outlines found ${((Date.now() - t0) / 1000).toFixed(1)} s after the note appeared (includes loading the finder from the cache)`);
+  say(`graphics process memory with the outline worker loaded: ${gpuMB()} MB`);
+  const t1 = Date.now();
+  await page.setInputFiles('[data-testid=example-input]', [path.resolve(EX)]);   // the same photo again: the worker is warm now
+  await page.waitForFunction(() => window.__app.state().outlines[1], null, { timeout: 600000 });
+  say(`a second example outlined in ${((Date.now() - t1) / 1000).toFixed(1)} s with the worker loaded (includes its fingerprint)`);
+  await page.locator('[data-testid=example-remove]').nth(1).click();
+  await page.waitForTimeout(25000);
+  say(`graphics process memory 25 s later, after the idle outline worker is closed: ${gpuMB()} MB`);
   const st = await page.evaluate(() => window.__app.state());
   check(st.outlines[0].n >= 1, `buildings found in the example: ${st.outlines[0].n}`);
   if (st.outlines[0].n >= 2) check(st.picker === 0, 'the chooser opened by itself for a photo with two or more buildings');
@@ -82,7 +96,8 @@ try {
   await page.getByTestId('pick-done').click();
   await page.waitForTimeout(500);
   check(await page.getByTestId('picker').isHidden(), 'Done closes the chooser');
-  await shots(page, '3-results', 'examples');
+  await shots(page, '3-examples', 'examples');
+  await shots(page, '4-results', 'count');
   // back to the whole photo: the fingerprint and the ranking are exactly the first ones again
   await page.locator('[data-testid=example] img').first().click();
   await page.waitForTimeout(500);
