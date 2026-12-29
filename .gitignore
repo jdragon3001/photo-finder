@@ -49,3 +49,5 @@ eval/data/v2/orders/file_cats.json
 eval/data/v2/orders/listed.json
 eval/data/v2/orders/raw_listed.json
 eval/data/v2/wide/*.log
+reports/
+research_notes/
