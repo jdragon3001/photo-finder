@@ -56,7 +56,12 @@ try {
   say(`labels of the first 40: ${tiles.slice(0, 40).map(t => t.near).join('')}  (2 very similar, 1 somewhat, 0 less)`);
   say(`divider: ${JSON.stringify(div)}`);
   check(tiles.length >= 20 && tiles.every(t => [0, 1, 2].includes(t.near)), `every shown result has a closeness label (${tiles.length} shown)`);
-  check(div.length === 1 && +div[0].before === last + 2, 'one divider, after the last "very similar" result before five in a row that are not');
+  const cols = await page.$eval('[data-testid=grid]', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+  const at = last + 1 === 0 ? 0 : Math.max(cols, Math.round((last + 1) / cols) * cols);
+  check(div.length === 1 && +div[0].before === at + 1 && at % cols === 0, `one divider, at the row end (${cols} columns) nearest to the end of the very similar results (after ${last + 1})`);
+  const rowsOk = await page.$eval('[data-testid=near-divider]', d => { const a = d.previousElementSibling?.getBoundingClientRect(), b = d.nextElementSibling?.getBoundingClientRect();
+    return !!a && !!b && b.top > d.getBoundingClientRect().bottom - 1 && a.bottom < d.getBoundingClientRect().top + 1; });
+  check(rowsOk, 'the rows above and below the divider are full rows (no tile beside it)');
   check(!errors.length, `no page errors ${errors.join(' | ')}`);
   await shots(page, '1-top', '[data-testid=result]');
   await shots(page, '2-divider', '[data-testid=near-divider]');

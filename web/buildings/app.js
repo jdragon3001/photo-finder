@@ -33,14 +33,20 @@ cached([STYLE_FILE]).then(c => { if (!$('loading').dataset.state) $('loadText').
 
 // ---------- pass 2: building finder (SAM 3 + DINOv2 crops), started only after pass 1 so it never slows the first scan ----------
 const PASS2 = new URLSearchParams(location.search).get('pass2') !== 'off';   // tests of pass 1 alone turn it off
-let detector = null, detReady = null, loadT0 = 0;
+let detector = null, detReady = null, detIsReady = false, detStarting = null, finderHere = false, loadT0 = 0;
 const detWaiting = new Map();
+// The detector and the example outliner (below) each hold the building finder on the graphics card, a few GB each. Both stay loaded
+// where there is memory for it, so nothing reloads. On a computer with little memory (the browser reports under 8 GB, or ?lowmem=1)
+// they take turns instead: starting the detector waits for the outliner's jobs and closes it, and the outliner closes an idle detector.
+const LOW_MEMORY = (navigator.deviceMemory || 8) < 8 || new URLSearchParams(location.search).has('lowmem');
 function startDetector() {
   if (detector) return detReady;
+  if (outliner && LOW_MEMORY) return detStarting ||= closeOutliner().then(() => { detStarting = null; return startDetector(); });
+  detIsReady = false;
   detector = new Worker('detect-worker.js', { type: 'module' });
   detReady = new Promise((res, rej) => {
     detector.onmessage = ({ data }) => {
-      if (data.type === 'ready') { res(); outlineExamples(); }
+      if (data.type === 'ready') { detIsReady = finderHere = true; res(); outlineExamples(); }
       else if (data.type === 'loading') {
         const p = data.progress, el = (performance.now() - (loadT0 ||= performance.now())) / 1000, mb = n => Math.round(n * 1205).toLocaleString();
         const left = p >= 0.05 && p < 1 ? fmtLeft(el * (1 - p) / p) : '';
@@ -388,17 +394,25 @@ function renderExamples() {
   pickNote();
 }
 
-function nearCount(r) {
-  const n = order.slice(0, r).filter(i => near.get(i) === 2).length;
-  return n === r ? (n === 1 ? 'one photo' : `all ${n} photos`) : `${n} of the ${r} photos`;
-}
-function divider(r) {
+// The divider sits between two full rows, at the row end nearest to where the very similar results end, so the grid keeps its shape;
+// it moves when the number of columns changes
+function placeDivider() {
+  const grid = $('grid');
+  grid.querySelector('.nearline')?.remove();
+  if (nearEnd < 0 || !order.length) return;
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+  const at = nearEnd === 0 ? 0 : Math.max(cols, Math.round(nearEnd / cols) * cols);
+  if (at >= order.length) return;
+  const before = grid.querySelector(`[data-testid=result][data-rank="${at + 1}"]`);
+  if (!before) return;   // not shown yet: placed when that row is rendered
   const el = document.createElement('div');
-  el.className = 'nearline'; el.dataset.testid = 'near-divider';
-  el.textContent = r === 0 ? 'No photo in this folder looks very similar to your examples. The closest ones come first.'
-    : `Above this line, ${nearCount(r)} look${nearCount(r) === 'one photo' ? 's' : ''} very similar to your examples. Below it, few photos do.`;
-  return el;
+  el.className = 'nearline'; el.dataset.testid = 'near-divider'; el.dataset.at = at;
+  el.textContent = at === 0 ? 'No photo in this folder looks very similar to your examples. The closest ones come first.'
+    : 'The photos above look most like your examples. Below this line they look less alike.';
+  before.before(el);
 }
+new ResizeObserver(() => { const g = $('grid'), n = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+  if (n !== placeDivider.cols) { placeDivider.cols = n; placeDivider(); } }).observe($('grid'));
 function renderResults(reset) {
   const grid = $('grid');
   if (reset) { grid.textContent = ''; shown = 0; }
@@ -417,7 +431,6 @@ function renderResults(reset) {
     const lv = near.get(i) ?? 0, nl = document.createElement('span');
     nl.className = 'near n' + lv; nl.dataset.testid = 'closeness'; nl.textContent = NEAR.find(x => x[1] === lv)[2]; t.append(nl);
     t.dataset.near = lv;
-    if (r === nearEnd) grid.append(divider(r));
     const m = matchOf(i);
     if (m) {
       t.dataset.match = m.kind;
@@ -434,6 +447,7 @@ function renderResults(reset) {
     grid.append(t);
   }
   shown = end;
+  placeDivider();
   $('more').hidden = !(ready && shown < order.length);
 }
 
@@ -474,42 +488,64 @@ async function detectExamples() {
 // The user can then tap the building they mean: the example's fingerprint becomes that building alone, with everything outside its outline
 // replaced by a plain colour (FILL, chosen on dev data: eval/results/v2/per-building.md). Without a choice the example is the whole photo,
 // exactly as before. The second worker is closed when idle, so it holds no graphics memory while it is not needed.
-const FILL = 'gray';
-let outliner = null, outlinerIdle = 0;
+const FILL = 'gray', OUTLINE_WAIT = 120000;   // a job not answered in two minutes (the worker or the graphics card stopped) has failed
+let outliner = null, outlinerIdle = 0, outlineFail = null;
 const outWaiting = new Map();
+finderCached.then(c => { finderHere ||= c; });
 function getOutliner() {
   clearTimeout(outlinerIdle);
   if (outliner) return outliner;
   outliner = new Worker('detect-worker.js', { type: 'module' });
+  const failAll = () => { [...outWaiting.values()].forEach(f => f({ failed: true })); outliner?.terminate(); outliner = null; };
   outliner.onmessage = ({ data }) => {
     if (data.type === 'outline') outWaiting.get(data.id)?.(data);
-    else if (data.type === 'error') [...outWaiting.values()].forEach(f => f({ failed: true }));   // could not load: the examples stay whole photos
+    else if (data.type === 'error') failAll();   // could not load (for example, too little graphics memory): the examples stay whole photos
   };
+  outliner.onerror = failAll;
   return outliner;
+}
+// Frees the outliner's graphics memory once its jobs are done
+function closeOutliner() {
+  return new Promise(res => { const tick = () => { if (outWaiting.size) return setTimeout(tick, 200); clearTimeout(outlinerIdle); outliner?.terminate(); outliner = null; res(); }; tick(); });
+}
+// Closes the detector while it has nothing to do, so the outliner has the graphics card to itself; false when a scan needs it
+function freeDetector() {
+  return new Promise(res => { const tick = () => {
+    if (scanning || pass2Active || detStarting) return res(false);
+    if (detWaiting.size || (detector && !detIsReady)) return setTimeout(tick, 200);
+    if (detector) { detector.terminate(); detector = null; detReady = null; }
+    res(true); }; tick(); });
 }
 async function outlineExamples() {
   const todo = examples.filter(e => e.file && !e.outline && !e.outlining && !e.outlineFailed);
   if (!PASS2 || !allowed || scanning || pass2Active || !todo.length) { pickNote(); return; }   // a scan running now is never slowed: called again when it ends
-  if (!(await finderCached) && !detReady) return;                 // the download has not started: called again when the finder is ready
+  await finderCached;
+  if (!finderHere && !detReady) return;                           // the download has not started: called again when the finder is ready
   todo.forEach(e => { e.outlining = true; }); pickNote();
-  if (!(await finderCached)) { try { await detReady; } catch { todo.forEach(e => { e.outlining = false; }); pickNote(); return; } }
+  const stop = () => { todo.forEach(e => { e.outlining = false; }); pickNote(); };
+  if (!finderHere) { try { await detReady; } catch { return stop(); } }
+  if (LOW_MEMORY && !(await freeDetector())) return stop();       // a scan started: called again when it ends
   const w = getOutliner();
   await Promise.all(todo.map(e => new Promise(res => {
     const id = ++jobId;
-    outWaiting.set(id, r => { outWaiting.delete(id); e.outlining = false;
+    const late = setTimeout(() => outWaiting.get(id)?.({ failed: true }), OUTLINE_WAIT);
+    outWaiting.set(id, r => { clearTimeout(late); outWaiting.delete(id); e.outlining = false;
       if (r.failed) e.outlineFailed = true; else e.outline = { W: r.W, H: r.H, boxes: r.boxes, masks: r.masks, embs: r.embs[FILL], previews: r.previews };
       if (examples.includes(e)) { renderExamples(); offerPicker(); }
       res(); });
-    w.postMessage({ type: 'outline', jobs: [{ id, file: e.file }], fills: [FILL] });
+    w.postMessage({ type: 'outline', jobs: [{ id, file: e.file }], fills: [FILL], fail: outlineFail });
   })));
+  if (todo.some(e => e.outlineFailed)) { outliner?.terminate(); outliner = null; }   // after a failure, start clean next time
   outlinerIdle = setTimeout(() => { if (!outWaiting.size && outliner) { outliner.terminate(); outliner = null; } }, 20000);
   persistProfile();
 }
 function pickNote() {
   const busy = examples.some(e => e.outlining), el = $('pickNote');
   const later = !busy && PASS2 && allowed && pass2Active && examples.some(e => e.file && !e.outline && !e.outlineFailed);
+  const failed = examples.filter(e => e.outlineFailed).length;
   el.textContent = busy ? 'Finding the buildings in your example photos, so you can choose the one you mean.'
-    : later ? 'When the detailed scan finishes, the buildings in your example photos are outlined, so you can choose the one you mean.' : '';
+    : later ? 'When the detailed scan finishes, the buildings in your example photos are outlined, so you can choose the one you mean.'
+    : failed ? `The buildings in ${failed === 1 ? 'one example photo' : `${failed} example photos`} could not be outlined on this computer, so ${failed === 1 ? 'it is' : 'they are'} searched as ${failed === 1 ? 'a whole photo' : 'whole photos'}.` : '';
   el.hidden = !el.textContent;
 }
 // The example's fingerprint: the mean of its chosen buildings' fingerprints, or the whole photo when none is chosen
@@ -863,7 +899,7 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
   await refreshScans();
   const scans = await store.all('scans');
   if (scans.size === 1) { const id = [...scans.keys()][0]; $('scanSelect').value = id; await useScan(id); }
-  window.__app = { ready: modelReady, embedFiles: async fs => (await embedFiles(fs, false)).map(r => r && Array.from(r.emb)), crops: names => Object.fromEntries(names.map(n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? scan.crops[i] : null;
+  window.__app = { ready: modelReady, failOutline: k => { outlineFail = k; }, embedFiles: async fs => (await embedFiles(fs, false)).map(r => r && Array.from(r.emb)), crops: names => Object.fromEntries(names.map(n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? scan.crops[i] : null;
     return [n, c ? Array.from({ length: c.length / DIM }, (_, k) => Array.from(c.subarray(k * DIM, (k + 1) * DIM))) : []]; })), boxes: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null; return [n, c ? c.boxes : null]; }))), state: () => ({ examples: examples.length, order: order.map(i => scan.meta[i].path), marks: { yes: marks.yes.size, no: marks.no.size }, scan: scan?.name, provider, detail: detailOn,
       exampleDetails: examples.map(e => e.det ? { cap: e.det.cap, share: e.det.share, boxes: e.det.boxes } : null), detN: scan?.detN ?? 0,
       exampleDetailsUsed: examples.map(e => { const d = exDet(e); return d ? { cap: d.cap, share: d.share, n: d.boxes.length } : null; }),

@@ -129,11 +129,15 @@ def check(U, D, rule="z"):
         a = im.agreement(U, ex) if len(ex) > 1 else A1
         L = RULES[rule](info["s0"], a)
         top = o[:20]
-        for lv, nm in ((2, "close"), (1, "possible")):
+        for lv, nm in ((2, "close"), (1, "possible"), (0, "less")):
             m = L[o] == lv
             res[(tag, nm + "_n")].append(m.sum())
             res[(tag, nm + "_right")].append((right[o] & m).sum())
             res[(tag, nm + "_dis")].append((dis[o] & m).sum())
+            t = L[top] == lv   # the same, in the top 50 (what a researcher looks at)
+            res[(tag, nm + "_top50_n")].append((L[o[:50]] == lv).sum())
+            res[(tag, nm + "_top50_right")].append(((L[o[:50]] == lv) & right[o[:50]]).sum())
+            res[(tag, nm + "_top50_dis")].append(((L[o[:50]] == lv) & dis[o[:50]]).sum())
         res[(tag, "top20_close")].append((L[top] == 2).sum())
         res[(tag, "top20_dis_close")].append(((L[top] == 2) & dis[top]).sum())
         res[(tag, "top20_dis_not_close")].append(((L[top] < 2) & dis[top]).sum())

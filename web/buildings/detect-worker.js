@@ -166,8 +166,10 @@ async function loadOutline() {
   tf = new ort.Tensor('float32', new Float32Array(t.buffer, t.byteOffset, t.byteLength / 4), [1, 32, 256]);
   am = new ort.Tensor('int64', new BigInt64Array(m.buffer.slice(m.byteOffset, m.byteOffset + m.byteLength)), [1, 32]);
 }
-async function outline(jobs, fills = ['gray']) {
+async function outline(jobs, fills = ['gray'], fail = null) {
   if (!fv) await loadOutline();
+  if (fail === 'lost') (await ort.env.webgpu.device)?.destroy();   // tests only: as if the graphics card were lost
+  if (fail === 'error') throw new Error('test failure'); 
   for (const j of jobs) {
     const t0 = performance.now();
     try {
@@ -204,6 +206,6 @@ async function handle({ data }) {
   try {
     if (data.type === 'load') await load();
     else if (data.type === 'detect') await detect(data.jobs);
-    else if (data.type === 'outline') await outline(data.jobs, data.fills);
+    else if (data.type === 'outline') await outline(data.jobs, data.fills, data.fail);
   } catch (e) { postMessage({ type: 'error', message: String(e?.message || e) }); }
 }
