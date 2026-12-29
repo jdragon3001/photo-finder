@@ -522,3 +522,53 @@ PARITY_TABLE
 Screenshots (pixel ratio 2, 1280 px and 390 px): film/pick-1-outlines-* (the chooser on a Prague city block with three buildings
 outlined), film/pick-2-chosen-* (one building chosen: the rest dimmed, the cut-out shown), film/pick-3-examples-* and
 film/pick-4-results-* (the example tagged "One building" and the results of a dev folder search).
+
+## How closely each result looks like the examples (2026-12-28, branch buildings-pick-example)
+
+The owner asked to see how close each match is, and where the strong matches end, with no change to the ranking. In an album with no
+other building of the searched style the top 20 still fills up with look-alikes (improve.md on branch buildings-improve: glass towers
+seen from below score up to 0.69 against Tribune Tower examples, real neo-Gothic towers average 0.44 and reach 0.80), so the raw score
+is not a scale a researcher can read.
+
+What the page shows: each result carries "Looks very similar", "Looks somewhat similar" or "Looks less similar", and a dashed line
+marks where the very similar results end ("Above this line, 14 of the 16 photos look very similar to your examples. Below it, few
+photos do.", or "No photo in this folder looks very similar to your examples. The closest ones come first."). The words say how alike
+photos look, never that they share the style.
+
+The scale (closeness.py fit, dev searches only: the 15 dev classes, every 5th trial, shapes A/B/C, with four examples and with one): a
+photo's best-unit score (the same number the ranking starts from) in standard deviations above the mean of the searched folder. A scale
+"means the same across searches" when the value at which 80% of the photos above it are the searched style varies little from search to
+search. Spread of that value between searches (interquartile range, in standard deviations of all values):
+
+| scale | 4 examples | 1 example |
+|---|---|---|
+| raw score | 1.29 | 1.58 |
+| score / the examples' agreement with each other | 1.24 | 1.58 |
+| (score - folder median) / (agreement - folder median) | 1.19 | 1.58 |
+| standard deviations above the folder mean (chosen) | **0.56** | **0.89** |
+
+The chosen scale also lands at the same place with one example and with four (median 3.30 and 3.35). The lines are round values from
+it: 3.3 or more is "very similar" (on dev 85% of those photos were the searched style), 2.3 to 3.3 "somewhat similar" (51%). The divider
+goes after the last very similar result before five results in a row that are not, so a single somewhat similar photo does not cut the
+list short.
+
+Checked once on the realistic album of improve.md (closeness.py check; nothing tuned on it), three Tribune-like examples per search:
+
+| search | very similar per search | of them right / look-alikes | look-alikes labelled very similar in the top 20 | divider at |
+|---|---|---|---|---|
+| owner's case: the tower's own photos plus night streets, glass towers, people, streets | 15.7 | 10.5 / 1.5 | 1.4 of the 4.0 look-alikes there | 17.2 |
+| the same with one example | 14.9 | 9.7 / 1.7 | 1.3 | 16.1 |
+| full album (other neo-Gothic towers too) | 22.2 | 17.5 / 0.5 | 0.35 | 24.9 |
+| nothing of the style at all, look-alikes only | 7.3 | 0 / 7.3 | 6.4 | 7.7 |
+| dev searches, 4 examples | 70.2 | 59.8 / - | - | 74.2 |
+
+Honest limits: the labels separate most look-alikes (in the owner's case 1.4 of 4.0 in the top 20 stay "very similar", against 2.8 with
+the examples-agreement scale), but not all, and an album with nothing of the style still shows a handful of very similar look-alikes,
+because to the model a glass tower seen from below does look like a Gothic tower seen from below. No scale tried fixes that; it is why
+the words say "looks", and why "No photo looks very similar" appears only when the folder truly has nothing standing out.
+
+Ranking untouched: explain_ab.mjs ranked 20 saved searches (10 example sets, each with and without yes/no marks, 1,293 dev photos)
+with the page before and after: every photo in the same place (closeness_ab.json).
+
+Screenshots (pixel ratio 2, 1280 px and 390 px): film/near-1-top-* and film/near-2-divider-* (closeness_film.mjs: three photos of the
+Tribune Tower against the owner-like album, quick scan only).

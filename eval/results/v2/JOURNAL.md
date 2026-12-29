@@ -267,3 +267,16 @@ If you do not choose a building, nothing changes: the same fingerprints and the 
 exactly as before; the outlining runs separately and only for example photos, taking about 5 seconds each. It does need a lot of
 graphics memory while it runs (about 6.5 GB), which it gives back 20 seconds after the last example. This work is on its own branch,
 so the page as it is now stays one step away.
+
+## 2026-12-28 How close is each match?
+
+When your folder holds only a few photos of the style you search for, the rest of the top results are still filled with whatever comes
+nearest, such as glass towers seen from below when you search for a Gothic tower. Now each result says how alike it looks: "Looks very
+similar", "Looks somewhat similar" or "Looks less similar", and a dashed line shows where the very similar ones end. If nothing in the
+folder stands out, the page says so at the top.
+
+The labels compare each photo with the rest of your folder, which turned out to mean the same thing from one search to the next far
+better than the raw score. On our test searches 85% of the photos marked "very similar" were the right style. In a test album built to
+look like a personal photo library, the labels took most of the glass towers and night streets out of the "very similar" group, though
+not all: to the model some of them really do look alike, which is why the words say "looks similar" and never "same style". The order of
+the results did not change at all; 20 saved searches came out photo for photo the same.
