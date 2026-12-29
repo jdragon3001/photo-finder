@@ -59,7 +59,7 @@ function startDetector() {
         rej(new Error(data.message));
       }
       if (pass2Active && ['loading', 'preparing', 'ready'].includes(data.type)) finderNote('');   // the detailed scan's row shows it
-      else if (data.type === 'ready') finderNote('The building finder is ready. This browser keeps it for next time.', 1, 'done');
+      else if (data.type === 'ready') finderNote($('scans').hidden ? 'The building finder is ready. This browser keeps it for next time.' : '', undefined, 'done');
     };
   });
   detector.postMessage({ type: 'load' });
