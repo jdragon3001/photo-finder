@@ -517,7 +517,23 @@ sets, with the same plain note to the user.
 Nothing changes for users who do not choose: before any choice, and after "Use the whole photo", the example's fingerprint equals the
 whole-photo fingerprint bit for bit (pick_film.mjs), and the folder scan's code path is unchanged.
 
-PARITY_TABLE
+Checks run once on the final code (rebased on main with scroll-to-load, both features in), GPU shared with other work:
+
+| check | bar | result | met |
+|---|---|---|---|
+| frozen hashes (frozen.sha256) | all OK | 36/36 OK | yes |
+| ranking A/B against main (explain_ab.mjs ab origin/main, 20 saved searches) | every photo in the same place | 20/20 identical order | yes |
+| C5 page parity (parity.mjs, RES=results/v2) | min cosine >= 0.995, top 20 >= 19/20 | min cosine 1.00000; 9/9 trials 20/20 | yes |
+| C8 pass 1 speed (speed.mjs) | <= 60 s / 1,000 | 34.8 s | yes |
+| pass2.mjs | street photo moves up; crop parity | rank 34 -> 9; 259/259 same box; lowest crop cosine 1.0000 | yes |
+| details_top20.mjs | rule and top 20 as the harness | 6/6 rules match; top 20 20,19,20,20,20,20 of 20 | yes |
+| C6 end to end (buildings.spec.ts) | its own bars | A 20/20 with the harness, 18 right; after marks 20/20 right; C 20/20; 0 disallowed hosts | yes |
+| pick_film.mjs | chooser, bit-for-bit whole photo before choosing and after "Use the whole photo", no errors | all pass | yes |
+| pick_detail.mjs | detail rule unchanged with chosen buildings | 6/6 | yes |
+
+Pass 2 ran at 4.0-4.6 s per photo in these runs, against 1.6-1.9 s alone: the GPU was at 96-100% use from other work before my runs
+started. A first run also showed that outlining could start between the quick scan and the detailed scan and load the building finder
+twice; fixed (outlining now waits for both scans).
 
 Screenshots (pixel ratio 2, 1280 px and 390 px): film/pick-1-outlines-* (the chooser on a Prague city block with three buildings
 outlined), film/pick-2-chosen-* (one building chosen: the rest dimmed, the cut-out shown), film/pick-3-examples-* and
