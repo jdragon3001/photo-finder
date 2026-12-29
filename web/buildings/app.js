@@ -253,7 +253,7 @@ function detailRerank(dq, idx, d) {
 }
 
 function rank() {
-  order = []; winBuilding = new Map(); detWeights = null;
+  order = []; winBuilding = new Map(); detWeights = null; near = new Map(); nearEnd = -1;
   if (!scan || !examples.length) return;
   const q = queryVector();
   const exEmbs = examples.map(e => e.emb), selfEmbs = examples.map(e => e.whole || e.emb);
@@ -280,6 +280,7 @@ function rank() {
     }
     s0[j] = best; winBuilding.set(i, bk);
   });
+  closeness(idx, s0);
   let d = diffuse(rows, s0);
   const dq = detailQuery();
   detailOn = !!dq;
@@ -297,6 +298,31 @@ function rank() {
     s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
+  nearEnd = dividerAt(order.map(i => near.get(i)));
+}
+
+// ---------- how closely each result looks like the examples (display only: read from the ranking's own scores, changes nothing in it) ----------
+// A photo's best-unit score s0, measured against the rest of this folder: how many standard deviations above the folder's mean it is.
+// Unlike the raw score this means about the same in every search and with one example or four (eval/closeness.py fit, dev data:
+// 85% of photos at 3.3 or more were the searched style, 51% between 2.3 and 3.3). The divider goes before the first result that is not
+// "very similar" that is followed by a gap (dividerAt). The labels say how alike the photos look, not that they share the style: a glass tower seen from below can look very
+// similar to a Gothic tower seen from below (eval/results/v2/per-building.md).
+let near = new Map(), nearEnd = -1;
+const NEAR = [[3.3, 2, 'Looks very similar'], [2.3, 1, 'Looks somewhat similar'], [-Infinity, 0, 'Looks less similar']];
+// The divider: after the last "very similar" result before the first run of GAP results in a row that are not; 0 when the first GAP
+// are not (then it says no photo looks very similar)
+const GAP = 5;
+function dividerAt(lv) {
+  let last = -1, run = 0;
+  for (let r = 0; r < lv.length; r++) { if (lv[r] === 2) { last = r; run = 0; } else if (++run >= GAP) break; }
+  return last + 1;
+}
+function closeness(idx, s0) {
+  const n = s0.length; if (!n) return;
+  let m = 0; for (const v of s0) m += v; m /= n;
+  let q = 0; for (const v of s0) q += (v - m) ** 2;
+  const sd = Math.sqrt(q / n) || 1;
+  idx.forEach((i, j) => { const z = (s0[j] - m) / sd; near.set(i, NEAR.find(([t]) => z >= t)[1]); });
 }
 
 // ---------- what caused the match (display only: read from the ranking's own numbers, changes nothing in it) ----------
@@ -362,6 +388,17 @@ function renderExamples() {
   pickNote();
 }
 
+function nearCount(r) {
+  const n = order.slice(0, r).filter(i => near.get(i) === 2).length;
+  return n === r ? (n === 1 ? 'one photo' : `all ${n} photos`) : `${n} of the ${r} photos`;
+}
+function divider(r) {
+  const el = document.createElement('div');
+  el.className = 'nearline'; el.dataset.testid = 'near-divider';
+  el.textContent = r === 0 ? 'No photo in this folder looks very similar to your examples. The closest ones come first.'
+    : `Above this line, ${nearCount(r)} look${nearCount(r) === 'one photo' ? 's' : ''} very similar to your examples. Below it, few photos do.`;
+  return el;
+}
 function renderResults(reset) {
   const grid = $('grid');
   if (reset) { grid.textContent = ''; shown = 0; }
@@ -377,6 +414,10 @@ function renderResults(reset) {
     t.dataset.testid = 'result'; t.dataset.key = key; t.dataset.name = meta.path; t.dataset.rank = r + 1;
     t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
     t.querySelector('img').src = urlOf(meta.thumb);
+    const lv = near.get(i) ?? 0, nl = document.createElement('span');
+    nl.className = 'near n' + lv; nl.dataset.testid = 'closeness'; nl.textContent = NEAR.find(x => x[1] === lv)[2]; t.append(nl);
+    t.dataset.near = lv;
+    if (r === nearEnd) grid.append(divider(r));
     const m = matchOf(i);
     if (m) {
       t.dataset.match = m.kind;
