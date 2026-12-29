@@ -248,3 +248,22 @@ search needs, still loads by itself, and its banner now says what it is download
 
 Tested in a fresh browser (no download request until the click) and in one with the model saved (no question and not a single
 request to the model host). The results are the same as before: every earlier check still passes.
+
+## 2026-12-28 Choosing the building you mean in an example photo
+
+An example photo of a street often holds several buildings, and only one of them is the style you are looking for. Until now the
+whole photo went into the search, neighbours and all. Now, once the building finder is downloaded, the page outlines each building in
+an example photo by its actual shape. If there are two or more, a box opens showing the outlines; you tap the building you mean (or
+several), and from then on only that building is used, with everything around it grayed out. "Use the whole photo" puts it back. The
+example's thumbnail shows the cut-out so you can see what is being searched for.
+
+On our own test photos (never the ones kept aside for final checks), with one example photo, choosing the right building raised the
+share of correct photos in the top 20 from 55% to 67%. Just taking the biggest building got only 60%, so your choice is what helps.
+With three example photos the gain is smaller (63% to 69%), because three photos already outvote each other's clutter. Graying out the
+surroundings and keeping the rectangle around the building did equally well; gray was kept because it is a true cut-out. One style
+suffers: Spanish mission buildings, whose white walls look like the gray.
+
+If you do not choose a building, nothing changes: the same fingerprints and the same results, checked bit for bit. The folder scan is
+exactly as before; the outlining runs separately and only for example photos, taking about 5 seconds each. It does need a lot of
+graphics memory while it runs (about 6.5 GB), which it gives back 20 seconds after the last example. This work is on its own branch,
+so the page as it is now stays one step away.

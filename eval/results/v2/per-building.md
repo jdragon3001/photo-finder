@@ -459,3 +459,66 @@ itself; its banner now says it downloads about 170 MB once. Only the start of th
 
 Screenshots (pixel ratio 2, 1280 px and 390 px): film/consent-ask-*, consent-declined-*, consent-declined-folder-*,
 consent-downloading-*, consent-cached-*.
+
+## Choosing the building meant in an example photo (2026-12-28, branch buildings-pick-example)
+
+The owner asked that an example photo of a city block be searched for the one building he means, cut out by its shape and not a
+rectangle, so the rest of the photo does not pollute the search. Now, once the building finder is in the browser, every example photo
+is outlined building by building. A photo with two or more buildings opens a chooser by itself (once): the buildings are drawn by their
+outlines, the user taps one or several, and the example becomes those buildings with everything outside their shape filled with a
+neutral gray. "Use the whole photo" goes back to the photo as it was. A photo with one building, or none, stays a whole photo, and so
+does every example while the building finder is not downloaded; the existing download question still decides that. The example's
+thumbnail shows the cut-out and a tag ("One building", "2 buildings", "Whole photo", "No buildings"); clicking it reopens the chooser.
+
+How the outlines are made: the folder scan's worker is untouched (it still cuts SAM 3 down to boxes for speed). A second copy of the
+same worker file is started only for examples; it loads the encoder with its three feature maps and the detector with its mask output
+(pred_masks, a 288 x 288 grid per box), keeps exactly the folder scan's boxes (same score, area and count rules), and returns a 0/1
+grid for each. It is closed 20 seconds after the last example. Cost, measured in the page (pick_film.mjs, one browser): the first
+example takes 9.6 s including loading the finder from the browser's store, a further one 4.9 s; the browser's GPU process grows from
+0.5 GB to 7.0 GB while the outliner is loaded and falls back to 3.4 GB after it closes (the detailed scan alone: 0.6 to 5.7 GB).
+The detailed scan is never slowed: outlining waits while a scan runs.
+
+Fill outside the building: neutral gray (124,116,104, the image mean), a blur of the photo, or the plain rectangle around the building
+(the folder scan's own square crop). On dev data the three tie (below), so gray stays: it is what the owner asked for, a true cut-out,
+and it is what the thumbnail shows. Switching to the rectangle is one word (FILL in app.js).
+
+Benefit on dev data only (pick_eval.py; never held-out, fine, order-test, wide-test or fresh photos). The 499 dev photos of the wide
+pools were outlined by the page's own worker (pick_outline.mjs); I marked the target building by eye on numbered outline sheets
+(pick_sheet.py) for 149 photo-style pairs, before seeing any result: 90 photos have a target among two or more buildings, 40 had no
+building under the 4% rule, the rest were skipped as ambiguous (results/v2/pick/labels_eye.json). Each example set searches the dev pool
+with the example's own place excluded, ranked by the page's per-building rule. Top-20 precision (share of the top 20 that is the right
+style), paired bootstrap 95% intervals:
+
+| examples | whole photo | largest building | rectangle | gray cut-out | blur cut-out |
+|---|---|---|---|---|---|
+| 1 example (90 sets, 15 styles) | 0.551 | 0.600 | 0.672 | 0.666 | 0.670 |
+| 3 examples (20 sets per style, 12 styles) | 0.632 | 0.683 | 0.685 | 0.686 | 0.676 |
+
+- With one example, choosing the building beats the whole photo by +0.114 (gray, +0.074 to +0.156) and +0.121 (rectangle, +0.080 to
+  +0.163); simply taking the largest building gains only +0.049 (-0.001 to +0.098), so the user's choice matters.
+- With three examples every way of cutting gains about +0.05 (gray +0.053, +0.038 to +0.070), and choosing is no better than the largest
+  building: three examples already outvote the noise of any one.
+- Gray against rectangle: -0.007 (-0.030 to +0.015) with one example, 0.000 with three. Split by place into two halves, the halves
+  disagree (half A favours the rectangle with three examples, half B favours gray), so the data cannot choose the fill.
+- Per style, gray helps most where neighbours differ in style (baroque 0.16 -> 0.63, gothic 0.50 -> 0.68, renaissance) and hurts Spanish
+  mission, whose white walls look like the gray fill (0.86 -> 0.36 with one example; rectangle 0.71). Brutalist is low in every mode.
+
+How overfitting was avoided: no number was tuned. The boxes, the score and area rules, the ranking and the detail rule are the folder
+scan's own; the only choice made from data was the fill, and the data did not decide it. The targets were marked by eye before any
+result was seen (except a first debug run on 40 sets, which found a bug in my script, not in the labels). An automatic oracle
+(SigLIP text matching) was tried first and dropped: it chose the wrong building in about half the sampled photos. The two place halves
+were checked separately and the conclusions above hold in both, except the fill choice, reported as a tie.
+
+The automatic detail rule with chosen buildings (pick_detail.mjs): details count only when their centre lies inside a chosen
+building, and the detail share is measured against the chosen building. On the six dev detail sets of details_top20_ref.json, with the
+largest building chosen in every example that has two or more, the rule stayed on for all three "on" sets and off for all three "off"
+sets, with the same plain note to the user.
+
+Nothing changes for users who do not choose: before any choice, and after "Use the whole photo", the example's fingerprint equals the
+whole-photo fingerprint bit for bit (pick_film.mjs), and the folder scan's code path is unchanged.
+
+PARITY_TABLE
+
+Screenshots (pixel ratio 2, 1280 px and 390 px): film/pick-1-outlines-* (the chooser on a Prague city block with three buildings
+outlined), film/pick-2-chosen-* (one building chosen: the rest dimmed, the cut-out shown), film/pick-3-examples-* and
+film/pick-4-results-* (the example tagged "One building" and the results of a dev folder search).
