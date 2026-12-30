@@ -38,6 +38,22 @@
   .ref button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; }
   .drop { width: 96px; height: 72px; border-radius: 8px; border: 1.5px dashed var(--line); display: grid; place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; }
   .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }
+  .ref img.pickable { cursor: pointer; }
+  .ref .tag { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); font-size: 10px; line-height: 1.3; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .ref .tag.on { background: #b45309; }
+  /* Choosing the building meant in an example photo: each building SAM 3 found is outlined by its shape; tapping one uses it alone */
+  .picker { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; }
+  .pickhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pickhead b { font-size: 15px; }
+  .pickhead button { border: none; background: none; font-size: 18px; color: var(--mute); padding: 0 6px; }
+  .picker .note { margin: 4px 0 10px; max-width: 760px; }
+  .pickwrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; border-radius: 6px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .pickwrap img { display: block; max-width: 100%; max-height: 62vh; }
+  .pickwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .pickfoot { margin-top: 12px; justify-content: space-between; }
+  .pickuse { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; flex-wrap: wrap; }
+  .pickuse img { height: 64px; border-radius: 4px; border: 1px solid var(--line); background: var(--line); }
+  .pickfoot .row { gap: 8px; }
   .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
   .count { font-weight: 600; font-size: 16px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
@@ -61,6 +77,9 @@
   .lightwrap .cause { border-width: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 0 9999px rgba(0,0,0,.4); }
   .lightwrap { overflow: hidden; border-radius: 6px; }
   .tile .why { position: absolute; right: 6px; bottom: 8px; max-width: calc(100% - 56px); font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .tile .near { position: absolute; left: 6px; top: 6px; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(21,128,61,.9); color: #fff; pointer-events: none; }
+  .nearline { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); margin: 6px 0; text-align: center; }
+  .nearline::before, .nearline::after { content: ''; flex: 1; min-width: 16px; border-top: 2px dashed currentColor; opacity: .5; }
   .tile .why.whole { background: rgba(0,0,0,.35); color: rgba(255,255,255,.85); }
   .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
   .toast.show { opacity: 1; }
@@ -115,6 +134,16 @@
     </div>
     <p class="note">Several angles of one building work well, or one photo each of a few buildings in the style. Marking results yes or no later sharpens the search.</p>
     <p class="note" id="exampleNote" data-testid="example-note" hidden></p>
+    <p class="note" id="pickNote" data-testid="pick-note" hidden></p>
+    <div class="picker" id="picker" data-testid="picker" hidden>
+      <div class="pickhead"><b id="pickTitle">Which building do you mean?</b><button id="pickClose" title="Close" data-testid="pick-close">×</button></div>
+      <p class="note" id="pickText" data-testid="pick-text"></p>
+      <div class="pickwrap"><img id="pickImg" alt=""><canvas id="pickCanvas" data-testid="pick-canvas"></canvas></div>
+      <div class="row pickfoot">
+        <div class="pickuse" data-testid="pick-use"><span id="pickUseText">The search uses:</span><span id="pickUse"></span></div>
+        <div class="row"><button id="pickWhole" data-testid="pick-whole">Use the whole photo</button><button class="primary" id="pickDone" data-testid="pick-done">Done</button></div>
+      </div>
+    </div>
     <div class="row" style="margin-top:12px">
       <select id="profileSelect" data-testid="profile-select"><option value="">Saved fingerprints…</option></select>
       <button id="deleteProfile" data-testid="profile-delete" disabled>Delete</button>

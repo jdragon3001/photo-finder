@@ -101,6 +101,43 @@ export function region(b, W, H, mode = BOX.mode) {
   return [rx0, ry0, Math.max(rnd(Math.min(W, x1)), rx0 + 1), Math.max(rnd(Math.min(H, y1)), ry0 + 1)];
 }
 
+// A building's outline from SAM 3: a 288 x 288 grid of 0/1 over the whole photo (the photo is stretched to a square for SAM 3, so the grid
+// is stretched back the same way). True when pixel (x, y) of a photo W x H is inside: the four nearest grid cells, weighted by distance, are
+// half or more inside. The page draws the outline with this and the example's fingerprint uses it, so both show the same shape.
+export const MASK = 288;
+export function inMask(m, x, y, W, H) {
+  const u = Math.min(MASK - 1, Math.max(0, (x + 0.5) * MASK / W - 0.5)), v = Math.min(MASK - 1, Math.max(0, (y + 0.5) * MASK / H - 0.5));
+  const u0 = Math.floor(u), v0 = Math.floor(v), u1 = Math.min(MASK - 1, u0 + 1), v1 = Math.min(MASK - 1, v0 + 1), a = u - u0, b = v - v0;
+  return (m[v0 * MASK + u0] * (1 - a) + m[v0 * MASK + u1] * a) * (1 - b) + (m[v1 * MASK + u0] * (1 - a) + m[v1 * MASK + u1] * a) * b >= 0.5;
+}
+// An example's chosen building as the style model sees it: the same square around the box as every building crop in the folder, with
+// everything outside the building's outline replaced. fill 'rect': nothing replaced (the folder's own crop); 'gray': the mean colour the
+// model was trained around (it counts as zero after normalising); 'blur': a heavy blur of the same pixels. Returns the region's RGBA
+// pixels with its size, ready for tensorFromRegion(..., true) and for showing the user what the search uses.
+export const FILL_GRAY = [124, 116, 104];   // ImageNet mean, as bytes
+export function maskedRegion(rgba, W, H, box, m, fill) {
+  const [x0, y0, x1, y1] = region(box, W, H), sw = x1 - x0, sh = y1 - y0, out = new Uint8ClampedArray(sw * sh * 4);
+  for (let y = 0; y < sh; y++) out.set(rgba.subarray(((y0 + y) * W + x0) * 4, ((y0 + y) * W + x1) * 4), y * sw * 4);
+  if (fill === 'rect') return { px: out, sw, sh };
+  const bg = fill === 'blur' ? blurred(out, sw, sh, Math.max(2, Math.round(Math.max(sw, sh) / 24))) : null;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    if (inMask(m, x0 + x, y0 + y, W, H)) continue;
+    const p = (y * sw + x) * 4;
+    if (bg) { out[p] = bg[p]; out[p + 1] = bg[p + 1]; out[p + 2] = bg[p + 2]; } else { out[p] = FILL_GRAY[0]; out[p + 1] = FILL_GRAY[1]; out[p + 2] = FILL_GRAY[2]; }
+  }
+  return { px: out, sw, sh };
+}
+// Three box blurs of radius r in each direction (close to a Gaussian), on RGBA bytes
+function blurred(src, w, h, r) {
+  let a = Float32Array.from(src), b = new Float32Array(a.length);
+  const pass = (n, m, at) => { for (let i = 0; i < m; i++) for (let c = 0; c < 3; c++) {
+    let s = 0; const v = k => a[at(i, Math.min(n - 1, Math.max(0, k))) + c];
+    for (let k = -r; k <= r; k++) s += v(k);
+    for (let k = 0; k < n; k++) { b[at(i, k) + c] = s / (2 * r + 1); s += v(k + r + 1) - v(k - r); } } [a, b] = [b, a]; };
+  for (let t = 0; t < 3; t++) { pass(w, h, (y, x) => (y * w + x) * 4); pass(h, w, (x, y) => (y * w + x) * 4); }
+  return a;
+}
+
 // CHW float tensor of a region [x0, y0, x1, y1] of an RGBA photo W x H
 export function tensorFromRegion(rgba, W, H, box, whole = false) {
   const [x0, y0, x1, y1] = whole ? [0, 0, W, H] : region(box, W, H);

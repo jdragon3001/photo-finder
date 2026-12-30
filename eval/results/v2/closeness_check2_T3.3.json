@@ -1,0 +1,44 @@
+{
+ "owner3": {
+  "labelled_per_search": 15.680555555555555,
+  "right": 0.6775907883082374,
+  "lookalike": 0.08503100088573959,
+  "searches_with_none": 0.0
+ },
+ "owner3 counting views of the same tower as right": {
+  "labelled_per_search": 15.680555555555555,
+  "right": 0.9149689991142604,
+  "lookalike": 0.08503100088573959,
+  "searches_with_none": 0.0
+ },
+ "owner1": {
+  "labelled_per_search": 14.916666666666666,
+  "right": 0.664804469273743,
+  "lookalike": 0.09124767225325885,
+  "searches_with_none": 0.027777777777777776
+ },
+ "none3": {
+  "labelled_per_search": 7.305555555555555,
+  "right": 0.0,
+  "lookalike": 1.0,
+  "searches_with_none": 0.0
+ },
+ "full3": {
+  "labelled_per_search": 22.22222222222222,
+  "right": 0.79,
+  "lookalike": 0.01875,
+  "searches_with_none": 0.0
+ },
+ "dev4 (other trials)": {
+  "labelled_per_search": 70.74222222222222,
+  "right": 0.8738455739146824,
+  "lookalike": 0.0,
+  "searches_with_none": 0.0
+ },
+ "dev1 (other trials)": {
+  "labelled_per_search": 64.8711111111111,
+  "right": 0.8242669224445054,
+  "lookalike": 0.0,
+  "searches_with_none": 0.0
+ }
+}

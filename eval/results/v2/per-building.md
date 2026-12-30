@@ -459,3 +459,237 @@ itself; its banner now says it downloads about 170 MB once. Only the start of th
 
 Screenshots (pixel ratio 2, 1280 px and 390 px): film/consent-ask-*, consent-declined-*, consent-declined-folder-*,
 consent-downloading-*, consent-cached-*.
+
+## Choosing the building meant in an example photo (2026-12-28, branch buildings-pick-example)
+
+The owner asked that an example photo of a city block be searched for the one building he means, cut out by its shape and not a
+rectangle, so the rest of the photo does not pollute the search. Now, once the building finder is in the browser, every example photo
+is outlined building by building. A photo with two or more buildings opens a chooser by itself (once): the buildings are drawn by their
+outlines, the user taps one or several, and the example becomes those buildings with everything outside their shape filled with a
+neutral gray. "Use the whole photo" goes back to the photo as it was. A photo with one building, or none, stays a whole photo, and so
+does every example while the building finder is not downloaded; the existing download question still decides that. The example's
+thumbnail shows the cut-out and a tag ("One building", "2 buildings", "Whole photo", "No buildings"); clicking it reopens the chooser.
+
+How the outlines are made: the folder scan's worker is untouched (it still cuts SAM 3 down to boxes for speed). A second copy of the
+same worker file is started only for examples; it loads the encoder with its three feature maps and the detector with its mask output
+(pred_masks, a 288 x 288 grid per box), keeps exactly the folder scan's boxes (same score, area and count rules), and returns a 0/1
+grid for each. It is closed 20 seconds after the last example. Cost, measured in the page (pick_film.mjs, one browser): the first
+example takes 9.6 s including loading the finder from the browser's store, a further one 4.9 s; the browser's GPU process grows from
+0.5 GB to 7.0 GB while the outliner is loaded and falls back to 3.4 GB after it closes (the detailed scan alone: 0.6 to 5.7 GB).
+The detailed scan is never slowed: outlining waits while a scan runs.
+
+Fill outside the building: neutral gray (124,116,104, the image mean), a blur of the photo, or the plain rectangle around the building
+(the folder scan's own square crop). On dev data the three tie (below), so gray stays: it is what the owner asked for, a true cut-out,
+and it is what the thumbnail shows. Switching to the rectangle is one word (FILL in app.js).
+
+Benefit on dev data only (pick_eval.py; never held-out, fine, order-test, wide-test or fresh photos). The 499 dev photos of the wide
+pools were outlined by the page's own worker (pick_outline.mjs); I marked the target building by eye on numbered outline sheets
+(pick_sheet.py) for 149 photo-style pairs, before seeing any result: 90 photos have a target among two or more buildings, 40 had no
+building under the 4% rule, the rest were skipped as ambiguous (results/v2/pick/labels_eye.json). Each example set searches the dev pool
+with the example's own place excluded, ranked by the page's per-building rule. Top-20 precision (share of the top 20 that is the right
+style), paired bootstrap 95% intervals:
+
+| examples | whole photo | largest building | rectangle | gray cut-out | blur cut-out |
+|---|---|---|---|---|---|
+| 1 example (90 sets, 15 styles) | 0.551 | 0.600 | 0.672 | 0.666 | 0.670 |
+| 3 examples (20 sets per style, 12 styles) | 0.632 | 0.683 | 0.685 | 0.686 | 0.676 |
+
+- With one example, choosing the building beats the whole photo by +0.114 (gray, +0.074 to +0.156) and +0.121 (rectangle, +0.080 to
+  +0.163); simply taking the largest building gains only +0.049 (-0.001 to +0.098), so the user's choice matters.
+- With three examples every way of cutting gains about +0.05 (gray +0.053, +0.038 to +0.070), and choosing is no better than the largest
+  building: three examples already outvote the noise of any one.
+- Gray against rectangle: -0.007 (-0.030 to +0.015) with one example, 0.000 with three. Split by place into two halves, the halves
+  disagree (half A favours the rectangle with three examples, half B favours gray), so the data cannot choose the fill.
+- Per style, gray helps most where neighbours differ in style (baroque 0.16 -> 0.63, gothic 0.50 -> 0.68, renaissance) and hurts Spanish
+  mission, whose white walls look like the gray fill (0.86 -> 0.36 with one example; rectangle 0.71). Brutalist is low in every mode.
+
+How overfitting was avoided: no number was tuned. The boxes, the score and area rules, the ranking and the detail rule are the folder
+scan's own; the only choice made from data was the fill, and the data did not decide it. The targets were marked by eye before any
+result was seen (except a first debug run on 40 sets, which found a bug in my script, not in the labels). An automatic oracle
+(SigLIP text matching) was tried first and dropped: it chose the wrong building in about half the sampled photos. The two place halves
+were checked separately and the conclusions above hold in both, except the fill choice, reported as a tie.
+
+The automatic detail rule with chosen buildings (pick_detail.mjs): details count only when their centre lies inside a chosen
+building, and the detail share is measured against the chosen building. On the six dev detail sets of details_top20_ref.json, with the
+largest building chosen in every example that has two or more, the rule stayed on for all three "on" sets and off for all three "off"
+sets, with the same plain note to the user.
+
+Nothing changes for users who do not choose: before any choice, and after "Use the whole photo", the example's fingerprint equals the
+whole-photo fingerprint bit for bit (pick_film.mjs), and the folder scan's code path is unchanged.
+
+Checks run once on the final code (rebased on main with scroll-to-load, both features in), GPU shared with other work:
+
+| check | bar | result | met |
+|---|---|---|---|
+| frozen hashes (frozen.sha256) | all OK | 36/36 OK | yes |
+| ranking A/B against main (explain_ab.mjs ab origin/main, 20 saved searches) | every photo in the same place | 20/20 identical order | yes |
+| C5 page parity (parity.mjs, RES=results/v2) | min cosine >= 0.995, top 20 >= 19/20 | min cosine 1.00000; 9/9 trials 20/20 | yes |
+| C8 pass 1 speed (speed.mjs) | <= 60 s / 1,000 | 34.8 s | yes |
+| pass2.mjs | street photo moves up; crop parity | rank 34 -> 9; 259/259 same box; lowest crop cosine 1.0000 | yes |
+| details_top20.mjs | rule and top 20 as the harness | 6/6 rules match; top 20 20,19,20,20,20,20 of 20 | yes |
+| C6 end to end (buildings.spec.ts) | its own bars | A 20/20 with the harness, 18 right; after marks 20/20 right; C 20/20; 0 disallowed hosts | yes |
+| pick_film.mjs | chooser, bit-for-bit whole photo before choosing and after "Use the whole photo", no errors | all pass | yes |
+| pick_detail.mjs | detail rule unchanged with chosen buildings | 6/6 | yes |
+
+Pass 2 ran at 4.0-4.6 s per photo in these runs, against 1.6-1.9 s alone: the GPU was at 96-100% use from other work before my runs
+started. A first run also showed that outlining could start between the quick scan and the detailed scan and load the building finder
+twice; fixed (outlining now waits for both scans).
+
+Screenshots (pixel ratio 2, 1280 px and 390 px): film/pick-1-outlines-* (the chooser on a Prague city block with three buildings
+outlined), film/pick-2-chosen-* (one building chosen: the rest dimmed, the cut-out shown), film/pick-3-examples-* and
+film/pick-4-results-* (the example tagged "One building" and the results of a dev folder search).
+
+## How closely each result looks like the examples (2026-12-28, branch buildings-pick-example)
+
+The owner asked to see how close each match is, and where the strong matches end, with no change to the ranking. In an album with no
+other building of the searched style the top 20 still fills up with look-alikes (improve.md on branch buildings-improve: glass towers
+seen from below score up to 0.69 against Tribune Tower examples, real neo-Gothic towers average 0.44 and reach 0.80), so the raw score
+is not a scale a researcher can read.
+
+What the page shows: each result carries "Looks very similar", "Looks somewhat similar" or "Looks less similar", and a dashed line
+marks where the very similar results end ("Above this line, 14 of the 16 photos look very similar to your examples. Below it, few
+photos do.", or "No photo in this folder looks very similar to your examples. The closest ones come first."). The words say how alike
+photos look, never that they share the style.
+
+The scale (closeness.py fit, dev searches only: the 15 dev classes, every 5th trial, shapes A/B/C, with four examples and with one): a
+photo's best-unit score (the same number the ranking starts from) in standard deviations above the mean of the searched folder. A scale
+"means the same across searches" when the value at which 80% of the photos above it are the searched style varies little from search to
+search. Spread of that value between searches (interquartile range, in standard deviations of all values):
+
+| scale | 4 examples | 1 example |
+|---|---|---|
+| raw score | 1.29 | 1.58 |
+| score / the examples' agreement with each other | 1.24 | 1.58 |
+| (score - folder median) / (agreement - folder median) | 1.19 | 1.58 |
+| standard deviations above the folder mean (chosen) | **0.56** | **0.89** |
+
+The chosen scale also lands at the same place with one example and with four (median 3.30 and 3.35). The lines are round values from
+it: 3.3 or more is "very similar" (on dev 85% of those photos were the searched style), 2.3 to 3.3 "somewhat similar" (51%). The divider
+goes after the last very similar result before five results in a row that are not, so a single somewhat similar photo does not cut the
+list short.
+
+Checked once on the realistic album of improve.md (closeness.py check; nothing tuned on it), three Tribune-like examples per search:
+
+| search | very similar per search | of them right / look-alikes | look-alikes labelled very similar in the top 20 | divider at |
+|---|---|---|---|---|
+| owner's case: the tower's own photos plus night streets, glass towers, people, streets | 15.7 | 10.5 / 1.5 | 1.4 of the 4.0 look-alikes there | 17.2 |
+| the same with one example | 14.9 | 9.7 / 1.7 | 1.3 | 16.1 |
+| full album (other neo-Gothic towers too) | 22.2 | 17.5 / 0.5 | 0.35 | 24.9 |
+| nothing of the style at all, look-alikes only | 7.3 | 0 / 7.3 | 6.4 | 7.7 |
+| dev searches, 4 examples | 70.2 | 59.8 / - | - | 74.2 |
+
+Honest limits: the labels separate most look-alikes (in the owner's case 1.4 of 4.0 in the top 20 stay "very similar", against 2.8 with
+the examples-agreement scale), but not all, and an album with nothing of the style still shows a handful of very similar look-alikes,
+because to the model a glass tower seen from below does look like a Gothic tower seen from below. No scale tried fixes that; it is why
+the words say "looks", and why "No photo looks very similar" appears only when the folder truly has nothing standing out.
+
+Ranking untouched: explain_ab.mjs ranked 20 saved searches (10 example sets, each with and without yes/no marks, 1,293 dev photos)
+with the page before and after: every photo in the same place (closeness_ab.json).
+
+Screenshots (pixel ratio 2, 1280 px and 390 px): film/near-1-top-* and film/near-2-divider-* (closeness_film.mjs: three photos of the
+Tribune Tower against the owner-like album, quick scan only).
+
+## Follow-ups: graphics memory, the divider, and how far to trust the labels (2026-12-29)
+
+**Graphics memory** (pick_memory.mjs: the browser's GPU process sampled every half second, models served locally):
+
+| | peak |
+|---|---|
+| before: the example outliner beside the loaded detector | 7.75 GB |
+| low-memory mode: they take turns (the idle detector is closed first) | 6.43 GB |
+| the detailed scan of a folder, for comparison | 7.36 GB |
+
+The owner does not want the fast path slowed for small machines, so both stay loaded where there is memory (nothing reloads). Only
+when the browser reports under 8 GB of memory (navigator.deviceMemory, or ?lowmem=1) do they take turns, which costs a few seconds of
+reloading the finder later. Failures fall back gracefully, tested by forcing them: with the graphics card destroyed inside the outliner,
+and with the outliner failing to start, the example stays the whole photo (fingerprint equal bit for bit), the page says "The buildings
+in one example photo could not be outlined on this computer, so it is searched as a whole photo.", and a folder scanned afterwards
+finishes its detailed scan. A job with no answer in two minutes counts as failed too.
+
+**The divider** now sits only between full rows, at the row end nearest to where the very similar results end, and moves when the
+number of columns changes; it says "The photos above look most like your examples. Below this line they look less alike."
+
+**How far to trust the labels** (closeness.py check; "right" = the searched style by the dataset's labels):
+
+| searches | "very similar" right (top 50) | "somewhat similar" right (top 50) | "less similar" right (all) |
+|---|---|---|---|
+| dev, 4 examples | 85% (89%) | 51% (74%) | 1% |
+| dev, 1 example | 80% (86%) | 49% (68%) | 1% |
+| realistic, owner's case, 3 examples | 67%, 10% look-alikes, the rest unlabelled views such as skylines with the tower | 6% | 0% |
+
+"Very similar" and "less similar" are reliable as statements about how alike photos look; "somewhat similar" is close to a coin toss,
+which is what the words say. The skyline views marked "very similar" in the Tribune screenshot are photos from the tower's own Commons
+category that show it among other towers, so they do look like the examples; a neo-Gothic tower marked "somewhat" is a real miss of the
+look-based scale. The labels never claim a style.
+
+Checks re-run once on this code: frozen 36/36 OK; ranking against main identical in 20/20 saved searches; C5 min cosine 1.00000,
+9/9 trials 20/20; C8 39.2 s per 1,000; pass2.mjs rank 34 -> 9, 259/259 same box; details_top20 6/6 rules, top 20 20,19,20,20,20,20;
+C6 passes (A 20/20 with the harness, 18 right, 20 right after marks, C 20/20, 0 disallowed hosts); pick_film and pick_memory pass;
+closeness_film: one divider at a full-row end. Screenshots: film/near-1-top-*, film/near-2-divider-*, film/pick-*.
+
+## Drawing a box, and one label read from the ranking itself (2026-12-29)
+
+**A box for any building.** The finder outlines only what it recognises as a building, so a researcher could not choose a building it
+missed, such as one cut off at the edge of the photo. Now they can drag a box around any part of an example photo, with the mouse or a
+finger. The chooser always ends with "To choose any other building, drag a box around it." A box that frames an outlined building
+(overlap 0.6 or more) chooses that outline; any other box is fingerprinted from its own rectangle, cut out the same way as a building
+(gray around it, the same crop and size rules). Boxes and outlines can be combined; tapping a box removes it; "Use the whole photo"
+brings back the original fingerprint bit for bit. Choosing stays optional: nothing chosen means the whole photo, as before. Details
+(column tops) inside a box count for the auto detail rule just as inside a chosen outline.
+
+pick_box.mjs (Old Town Square photo, three buildings outlined, the Old Town Hall tower in the middle not outlined) passes: a mouse box
+around the tower becomes its own building (fingerprint changes, tag "One building"), a box framing an outlined building chooses that
+outline, a tap removes the box, a touch drag at 390 px draws a box around a house cut off at the right edge and a touch tap removes it,
+the whole photo comes back bit for bit, no page errors. Screenshots: film/box-0-dragging-desktop.png, film/box-1-drawn-desktop.png,
+film/box-2-outline-and-box-desktop.png, film/box-3-touch-narrow.png.
+
+**Why a "somewhat similar" result could sit above a "very similar" one.** The labels were read from each photo's own first score
+(its best unit against the examples), while the order also uses the neighbour step (diffusion), the detail matching and the yes/no
+marks. Two photos could therefore swap places without their labels swapping. Now the label is read from the order itself: the page
+counts N, the photos whose first score is at least 3.3 standard deviations above the folder's mean, and labels the first N results of
+the final order. A label can never sit below a result without one, also after marking. The divider sits after the row that holds the
+last labelled result, so no label is ever below it. The ranking is untouched.
+
+**One label, not three.** The threshold was refit on dev searches (closeness.py fit2, every 5th trial) for this prefix rule; the share
+of labelled photos that are the searched style:
+
+| threshold (sd above the folder mean) | 2.5 | 2.8 | 3.0 | **3.3** | 3.6 | 4.0 |
+|---|---|---|---|---|---|---|
+| dev, 1 example | 70% | 76% | 79.5% | **84%** | 87% | 89% |
+| dev, 4 examples | 73% | 79% | 83% | **88%** | 91% | 94% |
+
+3.3 is the lowest threshold at 80% or more for both; it is unchanged from before. Checked on searches the fit never saw (closeness.py
+check2 3.3, dev trials offset by one):
+
+| searches | photos labelled per search | labelled photos that are the style |
+|---|---|---|
+| dev, 4 examples | 70.7 | 87% |
+| dev, 1 example | 64.9 | 82% |
+| realistic album, owner's case (3 Tribune photos) | 15.7 | 68% (91% counting the tower's own skyline views), 9% look-alikes |
+| realistic album, 1 Tribune photo | 14.9 | 66%; 3% of searches label nothing |
+| realistic album, the style well represented | 22.2 | 79% |
+| realistic album, nothing of the style in it | 7.3 | 0%: all look-alikes |
+
+"Very similar" is right at least 80% of the time on dev, so it stays, and "somewhat similar" (close to a coin toss before) and "less
+similar" are gone; the divider remains. The last row is the honest limit: when the folder holds nothing of the style, the closest
+look-alikes are still labelled, which is why the words say "looks", never "is the style".
+
+Avoiding overfitting: one number was chosen (the threshold), from a fixed grid, on dev trials only, and the choice was checked on dev
+trials the fit did not use and on the realistic album; no held-out, fine, order-test, wide-test or fresh split was touched.
+
+A fresh review of the diff found, and this round fixed: (1) drawing or removing a box did not reset the detail cache, so after the
+detailed scan the detail step could use stale numbers; the cache key now changes with every change of the chosen buildings. (2) A box
+still being read when the chooser was closed crashed quietly and left the results stale, and one read when "Use the whole photo" was
+pressed came back afterwards; a box is now dropped when the choice changed meanwhile, kept when only the chooser closed, and the
+chooser says "Reading the box you drew…" meanwhile (pick_box steps 6 and 7). (3) A box decoded the whole photo at full size; now only
+its square is decoded, made opaque. (4) A second finger no longer takes over a drag. Not changed: on a phone a swipe on the photo
+draws a box rather than scrolling the page (the text and margins still scroll); a box needs the chooser, which opens only when the
+finder outlined the photo.
+
+Checks on this code: frozen 36/36 OK; C5 min cosine 1.00000; C8 35.8 s per 1,000; pass2.mjs rank 9, 259/259 same box; details_top20
+6/6 rules, top 20 20,19,20,20,20,20; C6 passes (A 20/20 with the harness, 18 right, 20 right after marks, C 20/20, 0 disallowed
+hosts); pick_memory passes (forced failures fall back; peak 9.0 GB while outlining with other test browsers running, 7.2 GB in the
+detailed scan); see the final lines for the box, ranking A/B, pick and label checks.
+Final lines, rerun after the fixes: pick_box 11/11 checks pass (including both new steps); ranking against main identical in 20/20
+saved searches (closeness_ab.json); pick_film and closeness_film (labels a prefix of the order before and after one yes and one no,
+divider after the last labelled row) pass.
