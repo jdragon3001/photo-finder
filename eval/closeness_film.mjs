@@ -49,22 +49,35 @@ try {
   await page.setInputFiles('[data-testid=folder-input]', T.folder);
   await page.waitForFunction(() => window.__lastScan, null, { timeout: 900000, polling: 1000 });
   await page.waitForTimeout(1500);
-  const tiles = await page.$$eval('[data-testid=result]', ts => ts.map(t => ({ near: +t.dataset.near, name: t.dataset.name })));
-  const div = await page.$$eval('[data-testid=near-divider]', ds => ds.map(d => ({ text: d.textContent, before: d.nextElementSibling?.dataset.rank })));
-  let last = -1, run = 0;   // app.js dividerAt
-  for (let r = 0; r < tiles.length; r++) { if (tiles[r].near === 2) { last = r; run = 0; } else if (++run >= 5) break; }
-  say(`labels of the first 40: ${tiles.slice(0, 40).map(t => t.near).join('')}  (2 very similar, 1 somewhat, 0 less)`);
-  say(`divider: ${JSON.stringify(div)}`);
-  check(tiles.length >= 20 && tiles.every(t => [0, 1, 2].includes(t.near)), `every shown result has a closeness label (${tiles.length} shown)`);
-  const cols = await page.$eval('[data-testid=grid]', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
-  const at = last + 1 === 0 ? 0 : Math.max(cols, Math.round((last + 1) / cols) * cols);
-  check(div.length === 1 && +div[0].before === at + 1 && at % cols === 0, `one divider, at the row end (${cols} columns) nearest to the end of the very similar results (after ${last + 1})`);
-  const rowsOk = await page.$eval('[data-testid=near-divider]', d => { const a = d.previousElementSibling?.getBoundingClientRect(), b = d.nextElementSibling?.getBoundingClientRect();
-    return !!a && !!b && b.top > d.getBoundingClientRect().bottom - 1 && a.bottom < d.getBoundingClientRect().top + 1; });
-  check(rowsOk, 'the rows above and below the divider are full rows (no tile beside it)');
-  check(!errors.length, `no page errors ${errors.join(' | ')}`);
+  // Labels and divider read from the shown page; checked once as searched and again after one yes and one no mark (the order changes)
+  const look = async (when) => {
+    const tiles = await page.$$eval('[data-testid=result]', ts => ts.map(t => ({ near: +t.dataset.near, rank: +t.dataset.rank,
+      label: !!t.querySelector('[data-testid=closeness]') })));
+    const div = await page.$$eval('[data-testid=near-divider]', ds => ds.map(d => ({ text: d.textContent, at: +d.dataset.at, before: +d.nextElementSibling?.dataset.rank })));
+    const n = tiles.filter(t => t.near).length;
+    say(`${when}: labels of the first 40: ${tiles.slice(0, 40).map(t => t.near).join('')}  (1 = Looks very similar); ${n} labelled; divider ${JSON.stringify(div)}`);
+    check(tiles.length >= 20 && tiles.every((t, r) => t.rank === r + 1 && t.label === !!t.near), `${when}: tiles in rank order, label shown exactly where marked (${tiles.length} shown)`);
+    check(tiles.every((t, r) => !t.near || r === 0 || tiles[r - 1].near), `${when}: the labelled results are the first ${n} of the ranking, never one below an unlabelled result`);
+    const cols = await page.$eval('[data-testid=grid]', g => getComputedStyle(g).gridTemplateColumns.split(' ').length);
+    const at = Math.ceil(n / cols) * cols;
+    check(div.length === 1 && div[0].at === at && div[0].before === at + 1, `${when}: one divider, after the row (${cols} columns) holding the last labelled result (at ${at})`);
+    check(!tiles.some(t => t.near && t.rank > div[0]?.at), `${when}: no "Looks very similar" label below the divider`);
+    const rowsOk = await page.$eval('[data-testid=near-divider]', d => { const a = d.previousElementSibling?.getBoundingClientRect(), b = d.nextElementSibling?.getBoundingClientRect();
+      return (!a || a.bottom < d.getBoundingClientRect().top + 1) && !!b && b.top > d.getBoundingClientRect().bottom - 1; });
+    check(rowsOk, `${when}: the rows above and below the divider are full rows (no tile beside it)`);
+    return tiles;
+  };
+  await look('as searched');
   await shots(page, '1-top', '[data-testid=result]');
   await shots(page, '2-divider', '[data-testid=near-divider]');
+  // mark the 3rd result yes and the 1st no, then look again
+  await page.locator('[data-testid=result]').nth(2).hover(); await page.locator('[data-testid=result]').nth(2).getByTestId('mark-yes').click();
+  await page.waitForTimeout(800);
+  await page.locator('[data-testid=result]').nth(0).hover(); await page.locator('[data-testid=result]').nth(0).getByTestId('mark-no').click();
+  await page.waitForTimeout(1200);
+  check(await page.evaluate(() => /marked 1 as yes and 1 as no/.test(document.getElementById('markInfo').textContent)), 'one yes and one no recorded');
+  await look('after marking');
+  check(!errors.length, `no page errors ${errors.join(' | ')}`);
 } catch (e) { say('FAIL', e.message); ok = false; }
 await browser.close(); srv.close(); models.close();
 say(ok ? 'PASS' : 'FAIL');

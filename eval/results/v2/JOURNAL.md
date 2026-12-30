@@ -280,3 +280,14 @@ better than the raw score. On our test searches 85% of the photos marked "very s
 look like a personal photo library, the labels took most of the glass towers and night streets out of the "very similar" group, though
 not all: to the model some of them really do look alike, which is why the words say "looks similar" and never "same style". The order of
 the results did not change at all; 20 saved searches came out photo for photo the same.
+
+## 2026-12-29 Any building can be chosen, and one label you can trust
+
+The building finder sometimes misses a building, for example one cut off at the edge of the photo. You can now drag a box around any
+building in an example photo, with the mouse or a finger, and the search uses only what is inside the box. Boxes and outlined
+buildings can be mixed, a tap removes a box, and choosing nothing still searches the whole photo.
+
+A result marked "somewhat similar" could appear above one marked "very similar", because the labels were worked out before the final
+order. Now the label is read from the order itself, so it can never be out of place. We also kept only one label: "Looks very
+similar" was right more than 8 times in 10 on our test searches, while "somewhat similar" was close to a coin toss, so it and "less
+similar" are gone. The line under the very similar results stays. The order of the results did not change.

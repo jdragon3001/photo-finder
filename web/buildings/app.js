@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { cached, inMask, region, DETECTOR_FILES, STYLE_FILE } from './prep.js';
+import { cached, inMask, region, maskedRegion, MASK, DETECTOR_FILES, STYLE_FILE } from './prep.js';
 
 const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
@@ -259,7 +259,7 @@ function detailRerank(dq, idx, d) {
 }
 
 function rank() {
-  order = []; winBuilding = new Map(); detWeights = null; near = new Map(); nearEnd = -1;
+  order = []; winBuilding = new Map(); detWeights = null; nearN = 0; nearEnd = -1;
   if (!scan || !examples.length) return;
   const q = queryVector();
   const exEmbs = examples.map(e => e.emb), selfEmbs = examples.map(e => e.whole || e.emb);
@@ -286,7 +286,7 @@ function rank() {
     }
     s0[j] = best; winBuilding.set(i, bk);
   });
-  closeness(idx, s0);
+  closeness(s0);
   let d = diffuse(rows, s0);
   const dq = detailQuery();
   detailOn = !!dq;
@@ -304,31 +304,22 @@ function rank() {
     s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
-  nearEnd = dividerAt(order.map(i => near.get(i)));
+  nearEnd = Math.min(nearN, order.length);
 }
 
-// ---------- how closely each result looks like the examples (display only: read from the ranking's own scores, changes nothing in it) ----------
-// A photo's best-unit score s0, measured against the rest of this folder: how many standard deviations above the folder's mean it is.
-// Unlike the raw score this means about the same in every search and with one example or four (eval/closeness.py fit, dev data:
-// 85% of photos at 3.3 or more were the searched style, 51% between 2.3 and 3.3). The divider goes before the first result that is not
-// "very similar" that is followed by a gap (dividerAt). The labels say how alike the photos look, not that they share the style: a glass tower seen from below can look very
-// similar to a Gothic tower seen from below (eval/results/v2/per-building.md).
-let near = new Map(), nearEnd = -1;
-const NEAR = [[3.3, 2, 'Looks very similar'], [2.3, 1, 'Looks somewhat similar'], [-Infinity, 0, 'Looks less similar']];
-// The divider: after the last "very similar" result before the first run of GAP results in a row that are not; 0 when the first GAP
-// are not (then it says no photo looks very similar)
-const GAP = 5;
-function dividerAt(lv) {
-  let last = -1, run = 0;
-  for (let r = 0; r < lv.length; r++) { if (lv[r] === 2) { last = r; run = 0; } else if (++run >= GAP) break; }
-  return last + 1;
-}
-function closeness(idx, s0) {
-  const n = s0.length; if (!n) return;
+// ---------- which results look very similar to the examples (display only: read from the ranking's own numbers, changes nothing in it) ----------
+// N = how many photos of this folder have a best-unit score s0 at least 3.3 standard deviations above the folder's mean (a scale that
+// means about the same in every search and with one example or four). The first N results of the order are labelled "Looks very
+// similar" and the divider goes after them, so a label can never sit below a result without one. On dev data 82-87% of the labelled
+// photos were the searched style (eval/closeness.py fit2, check2); the words say how alike photos look, never that they share the style.
+let nearN = 0, nearEnd = -1;
+const NEAR_Z = 3.3;
+function closeness(s0) {
+  const n = s0.length; nearN = 0; if (!n) return;
   let m = 0; for (const v of s0) m += v; m /= n;
   let q = 0; for (const v of s0) q += (v - m) ** 2;
   const sd = Math.sqrt(q / n) || 1;
-  idx.forEach((i, j) => { const z = (s0[j] - m) / sd; near.set(i, NEAR.find(([t]) => z >= t)[1]); });
+  for (const v of s0) if ((v - m) / sd >= NEAR_Z) nearN++;
 }
 
 // ---------- what caused the match (display only: read from the ranking's own numbers, changes nothing in it) ----------
@@ -377,14 +368,14 @@ function renderExamples() {
     const d = document.createElement('div');
     d.className = 'ref'; d.dataset.testid = 'example';
     d.innerHTML = `<img alt=""><button title="Remove" data-testid="example-remove">×</button>`;
-    const img = d.querySelector('img'), n = e.outline?.boxes.length, chosen = e.pick?.length;
-    img.src = urlOf(chosen ? e.outline.previews[e.pick[0]] : e.thumb);
+    const img = d.querySelector('img'), n = e.outline?.boxes.length, c = e.outline ? chosen(e) : 0;
+    img.src = urlOf(c ? previewsOf(e)[0] : e.thumb);
     if (e.outline) {   // the buildings are found: the photo opens the chooser, and a tag says what the search uses
       img.classList.add('pickable'); img.title = 'Choose the building you mean in this photo';
       img.onclick = () => openPicker(e);
-      const t = document.createElement('span'); t.className = 'tag' + (chosen ? ' on' : ''); t.dataset.testid = 'example-tag';
-      t.textContent = chosen ? (chosen === 1 ? 'One building' : `${chosen} buildings`) : n ? 'Whole photo' : 'No buildings';
-      t.title = chosen ? 'The search uses only the chosen building' + (chosen === 1 ? '' : 's') : 'The search uses the whole photo';
+      const t = document.createElement('span'); t.className = 'tag' + (c ? ' on' : ''); t.dataset.testid = 'example-tag';
+      t.textContent = c ? (c === 1 ? 'One building' : `${c} buildings`) : 'Whole photo';
+      t.title = c ? 'The search uses only the chosen building' + (c === 1 ? '' : 's') : 'The search uses the whole photo';
       d.append(t);
     }
     d.querySelector('button').onclick = () => { examples = examples.filter(x => x !== e); if (pickFor === e) closePicker(false); renderExamples(); refresh(true); };
@@ -394,20 +385,20 @@ function renderExamples() {
   pickNote();
 }
 
-// The divider sits between two full rows, at the row end nearest to where the very similar results end, so the grid keeps its shape;
-// it moves when the number of columns changes
+// The divider sits between two full rows, at the end of the row holding the last very similar result, so the grid keeps its shape and
+// no "Looks very similar" label ever sits below it; it moves when the number of columns changes
 function placeDivider() {
   const grid = $('grid');
   grid.querySelector('.nearline')?.remove();
   if (nearEnd < 0 || !order.length) return;
   const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-  const at = nearEnd === 0 ? 0 : Math.max(cols, Math.round(nearEnd / cols) * cols);
+  const at = Math.ceil(nearEnd / cols) * cols;
   if (at >= order.length) return;
   const before = grid.querySelector(`[data-testid=result][data-rank="${at + 1}"]`);
   if (!before) return;   // not shown yet: placed when that row is rendered
   const el = document.createElement('div');
   el.className = 'nearline'; el.dataset.testid = 'near-divider'; el.dataset.at = at;
-  el.textContent = at === 0 ? 'No photo in this folder looks very similar to your examples. The closest ones come first.'
+  el.textContent = at === 0 ? 'No photo in this folder stands out as looking very similar to your examples. The closest ones come first.'
     : 'The photos above look most like your examples. Below this line they look less alike.';
   before.before(el);
 }
@@ -428,9 +419,8 @@ function renderResults(reset) {
     t.dataset.testid = 'result'; t.dataset.key = key; t.dataset.name = meta.path; t.dataset.rank = r + 1;
     t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
     t.querySelector('img').src = urlOf(meta.thumb);
-    const lv = near.get(i) ?? 0, nl = document.createElement('span');
-    nl.className = 'near n' + lv; nl.dataset.testid = 'closeness'; nl.textContent = NEAR.find(x => x[1] === lv)[2]; t.append(nl);
-    t.dataset.near = lv;
+    t.dataset.near = r < nearEnd ? 1 : 0;
+    if (r < nearEnd) { const nl = document.createElement('span'); nl.className = 'near'; nl.dataset.testid = 'closeness'; nl.textContent = 'Looks very similar'; t.append(nl); }
     const m = matchOf(i);
     if (m) {
       t.dataset.match = m.kind;
@@ -548,21 +538,50 @@ function pickNote() {
     : failed ? `The buildings in ${failed === 1 ? 'one example photo' : `${failed} example photos`} could not be outlined on this computer, so ${failed === 1 ? 'it is' : 'they are'} searched as ${failed === 1 ? 'a whole photo' : 'whole photos'}.` : '';
   el.hidden = !el.textContent;
 }
-// The example's fingerprint: the mean of its chosen buildings' fingerprints, or the whole photo when none is chosen
-function setPick(e, pick) {
+// The example's fingerprint: the mean of its chosen buildings' fingerprints (tapped outlines and drawn boxes), or the whole photo when
+// nothing is chosen
+function setPick(e, pick, boxes = e.boxes || []) {
   e.whole ||= e.emb;   // a fingerprint saved before this change keeps its whole photo here
-  e.pick = pick;
-  e.emb = pick.length ? normalize(mean(pick.map(k => e.outline.embs.subarray(k * DIM, (k + 1) * DIM)))) : e.whole;
+  e.pick = pick; e.boxes = boxes;
+  const embs = [...pick.map(k => e.outline.embs.subarray(k * DIM, (k + 1) * DIM)), ...boxes.map(b => b.emb)];
+  e.emb = embs.length ? normalize(mean(embs)) : e.whole;
+}
+const chosen = e => (e.pick?.length || 0) + (e.boxes?.length || 0);
+const previewsOf = e => [...(e.pick || []).map(k => e.outline.previews[k]), ...(e.boxes || []).map(b => b.preview)];
+// A box the user drew: when it clearly frames a building the finder outlined (the boxes overlap by 60% or more), that outline is chosen;
+// otherwise the box itself is the building, with everything outside it filled the same way as outside an outline, so it works on a
+// building the finder missed. Its fingerprint comes from the page's style model, like every whole photo.
+const iou = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  const i = w > 0 && h > 0 ? w * h : 0; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
+async function boxBuilding(e, box) {
+  const bmp = await createImageBitmap(e.file, { colorSpaceConversion: 'none' }), W = bmp.width, H = bmp.height;
+  const c = new OffscreenCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0); bmp.close();
+  const m = new Uint8Array(MASK * MASK);
+  for (let v = 0; v < MASK; v++) for (let u = 0; u < MASK; u++) {
+    const x = (u + 0.5) * W / MASK, y = (v + 0.5) * H / MASK;
+    m[v * MASK + u] = x >= box[0] && x < box[2] && y >= box[1] && y < box[3] ? 1 : 0;
+  }
+  const r = maskedRegion(g.getImageData(0, 0, W, H).data, W, H, box, m, FILL);
+  const rc = new OffscreenCanvas(r.sw, r.sh); rc.getContext('2d').putImageData(new ImageData(r.px, r.sw, r.sh), 0, 0);
+  const png = await rc.convertToBlob({ type: 'image/png' });   // lossless: the style model sees exactly these pixels
+  const [res] = await embedFiles([new File([png], 'box.png', { type: 'image/png' })], false);
+  if (!res) throw new Error('the box could not be read');
+  const k = 160 / Math.max(r.sw, r.sh), pc = new OffscreenCanvas(Math.max(1, Math.round(r.sw * k)), Math.max(1, Math.round(r.sh * k)));
+  pc.getContext('2d').drawImage(rc, 0, 0, pc.width, pc.height);
+  return { box, emb: res.emb, preview: await pc.convertToBlob({ type: 'image/jpeg', quality: 0.85 }) };
 }
 // The example's details for the automatic detail weight: with a chosen building, only the details inside its outline count, and a
 // detail's share is of the chosen building's square (the part of the photo its fingerprint sees), as the share of a whole photo before.
 function exDet(e) {
-  if (!e.det || !e.pick?.length || !e.outline) return e.det;
+  if (!e.det || !chosen(e) || !e.outline) return e.det;
   const { W, H, boxes, masks } = e.outline, kb = [], shares = [], embs = [];
   e.det.boxes.forEach((b, u) => {
-    const k = e.pick.find(k => inMask(masks[k], (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, W, H));
-    if (k === undefined) return;
-    const [x0, y0, x1, y1] = region(boxes[k], W, H);
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    const k = (e.pick || []).find(k => inMask(masks[k], cx, cy, W, H));
+    const d = k === undefined ? (e.boxes || []).find(d => cx >= d.box[0] && cx < d.box[2] && cy >= d.box[1] && cy < d.box[3]) : null;
+    if (k === undefined && !d) return;
+    const [x0, y0, x1, y1] = region(d ? d.box : boxes[k], W, H);
     kb.push(b); shares.push((b[2] - b[0]) * (b[3] - b[1]) / ((x1 - x0) * (y1 - y0))); embs.push(e.det.embs.subarray(u * DIM, (u + 1) * DIM));
   });
   const out = new Float32Array(embs.length * DIM); embs.forEach((v, j) => out.set(v, j * DIM));
@@ -589,15 +608,16 @@ function closePicker(next = true) {
   if (next) { persistProfile(); offerPicker(); }
 }
 function pickTexts() {
-  const e = pickFor, n = e.outline.boxes.length, c = e.pick?.length || 0;
-  $('pickTitle').textContent = n ? 'Which building do you mean?' : 'No separate building was found';
-  $('pickText').textContent = !n ? 'The building finder found no separate building in this photo, so the search uses the whole photo.'
-    : c ? `The search now uses only the ${c === 1 ? 'chosen building' : `${c} chosen buildings`}, cut out from the rest of the photo. Tap a building to add it or take it away, or use the whole photo again.`
+  const e = pickFor, n = e.outline.boxes.length, c = chosen(e);
+  $('pickTitle').textContent = 'Which building do you mean?';
+  $('pickText').textContent = (c ? `The search now uses only the ${c === 1 ? 'chosen building' : `${c} chosen buildings`}, cut out from the rest of the photo. Tap an outlined building to add or remove it, tap a box to remove it, or use the whole photo again.`
+    : !n ? 'The building finder found no separate building in this photo, so the search uses the whole photo.'
     : n === 1 ? 'The building finder found one building in this photo, outlined below. Tap it to search with that building alone, without the sky, the street or anything around it.'
-    : `The building finder found ${n} buildings in this photo, outlined below. Tap the building you are looking for, and the search will use only that building. You can choose more than one.`;
+    : `The building finder found ${n} buildings in this photo, outlined below. Tap the building you are looking for, and the search will use only that building. You can choose more than one.`)
+    + ' To choose any other building, drag a box around it.';
   $('pickUseText').textContent = c ? 'The search uses:' : 'The search uses the whole photo:';
   const use = $('pickUse'); use.textContent = '';
-  for (const b of c ? e.pick.map(k => e.outline.previews[k]) : [e.thumb]) { const i = document.createElement('img'); i.alt = ''; i.src = urlOf(b); use.append(i); }
+  for (const b of c ? previewsOf(e) : [e.thumb]) { const i = document.createElement('img'); i.alt = ''; i.src = urlOf(b); use.append(i); }
   $('pickWhole').hidden = !c;
 }
 // Each pixel of the drawn photo gets the building it belongs to (the smallest outline that holds it, so a building in front of a larger
@@ -625,27 +645,70 @@ function drawPicker() {
       }
     }
   }
-  const L = pickLabels, pick = e.pick || [], any = pick.length > 0, im = new ImageData(cw, ch), d = im.data;
+  const L = pickLabels, pick = e.pick || [], any = chosen(e) > 0, im = new ImageData(cw, ch), d = im.data;
+  const rects = (e.boxes || []).map(b => [b.box[0] * cw / W, b.box[1] * ch / H, b.box[2] * cw / W, b.box[3] * ch / H]);
   for (let i = 0; i < cw * ch; i++) {
-    const k = L[i], on = k >= 0 && pick.includes(k), o = i * 4;
+    const x = i % cw, y = (i - x) / cw, inBox = rects.some(r => x >= r[0] && x < r[2] && y >= r[1] && y < r[3]);
+    const k = L[i], on = (k >= 0 && pick.includes(k)) || inBox, o = i * 4;
     if (pickEdges[i]) { if (on) { d[o] = 251; d[o + 1] = 191; d[o + 2] = 36; d[o + 3] = 255; } else { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = 230; } }
     else if (any && !on) d[o + 3] = 120;                                                  // outside the chosen buildings: dimmed
     else if (k >= 0 && !on) { d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = k === pickHover ? 90 : 40; }   // a building that can be chosen
   }
-  cv.getContext('2d').putImageData(im, 0, 0);
+  const g = cv.getContext('2d');
+  g.putImageData(im, 0, 0);
+  g.lineWidth = Math.max(2, Math.round(2 * dpr));
+  g.strokeStyle = 'rgb(251,191,36)'; g.setLineDash([]);
+  for (const r of rects) g.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+  if (drag?.moved) {   // the box being drawn
+    const b = cv.getBoundingClientRect(), sx = cw / b.width, sy = ch / b.height;
+    g.setLineDash([6 * dpr, 4 * dpr]); g.strokeStyle = '#fff';
+    g.strokeRect(Math.min(drag.x0, drag.x1) * sx, Math.min(drag.y0, drag.y1) * sy, Math.abs(drag.x1 - drag.x0) * sx, Math.abs(drag.y1 - drag.y0) * sy);
+  }
 }
 const labelAt = ev => { const cv = $('pickCanvas'), b = cv.getBoundingClientRect();
   const x = Math.floor((ev.clientX - b.left) / b.width * cv.width), y = Math.floor((ev.clientY - b.top) / b.height * cv.height);
   return pickLabels && x >= 0 && y >= 0 && x < cv.width && y < cv.height ? pickLabels[y * cv.width + x] : -1; };
-$('pickCanvas').onclick = ev => {
-  const k = labelAt(ev), e = pickFor;
-  if (!e || k < 0) return;
-  const pick = e.pick?.includes(k) ? e.pick.filter(x => x !== k) : [...(e.pick || []), k].sort((a, b) => a - b);
-  setPick(e, pick); drawPicker(); pickTexts(); renderExamples(); refresh(true);
+// A tap chooses or drops the outlined building under it, or drops the drawn box under it; a drag of more than a few pixels draws a box.
+let drag = null;
+const pickChanged = e => { drawPicker(); pickTexts(); renderExamples(); refresh(true); };
+const local = ev => { const b = $('pickCanvas').getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top, b.width, b.height]; };
+$('pickCanvas').onpointerdown = ev => {
+  if (!pickFor || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  const [x, y] = local(ev);
+  ev.preventDefault();   // no text selection or page scroll while drawing
+  $('pickCanvas').setPointerCapture(ev.pointerId);
+  drag = { x0: x, y0: y, x1: x, y1: y, moved: false };
 };
-$('pickCanvas').onmousemove = ev => { const k = labelAt(ev); if (k !== pickHover) { pickHover = k; drawPicker(); } };
-$('pickCanvas').onmouseleave = () => { pickHover = -1; drawPicker(); };
-$('pickWhole').onclick = () => { setPick(pickFor, []); renderExamples(); refresh(true); closePicker(); };
+$('pickCanvas').onpointermove = ev => {
+  if (drag) { const [x, y] = local(ev); drag.x1 = x; drag.y1 = y; if (Math.hypot(x - drag.x0, y - drag.y0) > 8) drag.moved = true; if (drag.moved) drawPicker(); return; }
+  const k = labelAt(ev); if (k !== pickHover) { pickHover = k; drawPicker(); }
+};
+$('pickCanvas').onpointerleave = () => { if (!drag) { pickHover = -1; drawPicker(); } };
+$('pickCanvas').onpointercancel = () => { drag = null; drawPicker(); };
+$('pickCanvas').onpointerup = async ev => {
+  const d = drag, e = pickFor; drag = null;
+  if (!d || !e) return;
+  const [, , bw, bh] = local(ev), { W, H, boxes } = e.outline;
+  if (!d.moved) {   // a tap
+    const px = d.x0 / bw * W, py = d.y0 / bh * H;
+    const hit = (e.boxes || []).filter(b => px >= b.box[0] && px < b.box[2] && py >= b.box[1] && py < b.box[3])
+      .sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]))[0];
+    if (hit) { setPick(e, e.pick || [], e.boxes.filter(b => b !== hit)); return pickChanged(e); }
+    const k = labelAt(ev);
+    if (k < 0) return;
+    setPick(e, e.pick?.includes(k) ? e.pick.filter(x => x !== k) : [...(e.pick || []), k].sort((a, b) => a - b));
+    return pickChanged(e);
+  }
+  const box = [Math.min(d.x0, d.x1) / bw * W, Math.min(d.y0, d.y1) / bh * H, Math.max(d.x0, d.x1) / bw * W, Math.max(d.y0, d.y1) / bh * H]
+    .map((v, j) => Math.round(Math.min(j % 2 ? H : W, Math.max(0, v))));
+  if (box[2] - box[0] < 0.03 * W || box[3] - box[1] < 0.03 * H) return drawPicker();   // too small to be a building
+  let best = -1, bi = 0.6;
+  boxes.forEach((b, k) => { const v = iou(box, b); if (v >= bi) { bi = v; best = k; } });
+  if (best >= 0) { if (!e.pick?.includes(best)) setPick(e, [...(e.pick || []), best].sort((a, b) => a - b)); return pickChanged(e); }
+  try { const b = await boxBuilding(e, box); if (pickFor === e || examples.includes(e)) { setPick(e, e.pick || [], [...(e.boxes || []), b]); pickChanged(e); } }
+  catch (err) { console.warn('The box could not be measured:', err); drawPicker(); }
+};
+$('pickWhole').onclick = () => { setPick(pickFor, [], []); renderExamples(); refresh(true); closePicker(); };
 $('pickDone').onclick = () => closePicker();
 $('pickClose').onclick = () => closePicker();
 new ResizeObserver(() => { if (pickFor) drawPicker(); }).observe($('pickImg'));
@@ -911,7 +974,7 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
       if (!n) return null; let best = -1, bd = Infinity; const mx = sx / n, my = sy / n;
       for (let i = 0; i < w * h; i++) if (pickLabels[i] === k && !pickEdges[i]) { const d = (i % w - mx) ** 2 + (Math.floor(i / w) - my) ** 2; if (d < bd) { bd = d; best = i; } }
       return { x: b.left + (best % w + 0.5) / w * b.width, y: b.top + (Math.floor(best / w) + 0.5) / h * b.height }; },
-    examples: () => examples.map(e => ({ emb: Array.from(e.emb), whole: Array.from(e.whole || e.emb) })),
+    examples: () => examples.map(e => ({ emb: Array.from(e.emb), whole: Array.from(e.whole || e.emb), pick: e.pick || [], boxes: (e.boxes || []).map(b => b.box) })),
     folder: () => scan.meta.map(m => m.path),
     why: n => order.slice(0, n).map(i => ({ path: scan.meta[i].path, ...matchOf(i) })),
     details: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null;

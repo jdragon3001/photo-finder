@@ -626,3 +626,53 @@ Checks re-run once on this code: frozen 36/36 OK; ranking against main identical
 9/9 trials 20/20; C8 39.2 s per 1,000; pass2.mjs rank 34 -> 9, 259/259 same box; details_top20 6/6 rules, top 20 20,19,20,20,20,20;
 C6 passes (A 20/20 with the harness, 18 right, 20 right after marks, C 20/20, 0 disallowed hosts); pick_film and pick_memory pass;
 closeness_film: one divider at a full-row end. Screenshots: film/near-1-top-*, film/near-2-divider-*, film/pick-*.
+
+## Drawing a box, and one label read from the ranking itself (2026-12-29)
+
+**A box for any building.** The finder outlines only what it recognises as a building, so a researcher could not choose a building it
+missed, such as one cut off at the edge of the photo. Now they can drag a box around any part of an example photo, with the mouse or a
+finger. The chooser always ends with "To choose any other building, drag a box around it." A box that frames an outlined building
+(overlap 0.6 or more) chooses that outline; any other box is fingerprinted from its own rectangle, cut out the same way as a building
+(gray around it, the same crop and size rules). Boxes and outlines can be combined; tapping a box removes it; "Use the whole photo"
+brings back the original fingerprint bit for bit. Choosing stays optional: nothing chosen means the whole photo, as before. Details
+(column tops) inside a box count for the auto detail rule just as inside a chosen outline.
+
+pick_box.mjs (Old Town Square photo, three buildings outlined, the Old Town Hall tower in the middle not outlined) passes: a mouse box
+around the tower becomes its own building (fingerprint changes, tag "One building"), a box framing an outlined building chooses that
+outline, a tap removes the box, a touch drag at 390 px draws a box around a house cut off at the right edge and a touch tap removes it,
+the whole photo comes back bit for bit, no page errors. Screenshots: film/box-0-dragging-desktop.png, film/box-1-drawn-desktop.png,
+film/box-2-outline-and-box-desktop.png, film/box-3-touch-narrow.png.
+
+**Why a "somewhat similar" result could sit above a "very similar" one.** The labels were read from each photo's own first score
+(its best unit against the examples), while the order also uses the neighbour step (diffusion), the detail matching and the yes/no
+marks. Two photos could therefore swap places without their labels swapping. Now the label is read from the order itself: the page
+counts N, the photos whose first score is at least 3.3 standard deviations above the folder's mean, and labels the first N results of
+the final order. A label can never sit below a result without one, also after marking. The divider sits after the row that holds the
+last labelled result, so no label is ever below it. The ranking is untouched.
+
+**One label, not three.** The threshold was refit on dev searches (closeness.py fit2, every 5th trial) for this prefix rule; the share
+of labelled photos that are the searched style:
+
+| threshold (sd above the folder mean) | 2.5 | 2.8 | 3.0 | **3.3** | 3.6 | 4.0 |
+|---|---|---|---|---|---|---|
+| dev, 1 example | 70% | 76% | 79.5% | **84%** | 87% | 89% |
+| dev, 4 examples | 73% | 79% | 83% | **88%** | 91% | 94% |
+
+3.3 is the lowest threshold at 80% or more for both; it is unchanged from before. Checked on searches the fit never saw (closeness.py
+check2 3.3, dev trials offset by one):
+
+| searches | photos labelled per search | labelled photos that are the style |
+|---|---|---|
+| dev, 4 examples | 70.7 | 87% |
+| dev, 1 example | 64.9 | 82% |
+| realistic album, owner's case (3 Tribune photos) | 15.7 | 68% (91% counting the tower's own skyline views), 9% look-alikes |
+| realistic album, 1 Tribune photo | 14.9 | 66%; 3% of searches label nothing |
+| realistic album, the style well represented | 22.2 | 79% |
+| realistic album, nothing of the style in it | 7.3 | 0%: all look-alikes |
+
+"Very similar" is right at least 80% of the time on dev, so it stays, and "somewhat similar" (close to a coin toss before) and "less
+similar" are gone; the divider remains. The last row is the honest limit: when the folder holds nothing of the style, the closest
+look-alikes are still labelled, which is why the words say "looks", never "is the style".
+
+Avoiding overfitting: one number was chosen (the threshold), from a fixed grid, on dev trials only, and the choice was checked on dev
+trials the fit did not use and on the realistic album; no held-out, fine, order-test, wide-test or fresh split was touched.

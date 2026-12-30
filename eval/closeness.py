@@ -33,11 +33,11 @@ def rel(s, a):
     return (s - m) / max(1e-6, a - m)
 
 
-def dev_searches(U, step=5, k=None):
-    """the 15 dev classes, every step-th trial, shapes A/B/C; k=1 keeps the first example only"""
+def dev_searches(U, step=5, k=None, start=0):
+    """the 15 dev classes, every step-th trial from start, shapes A/B/C; k=1 keeps the first example only"""
     for fn in sorted(glob.glob("data/v2/splits/dev/*.json.gz")):
         T = load_trials(fn)
-        for t in T["trials"][::step]:
+        for t in T["trials"][start::step]:
             pool = [U.path_v2[i] for i in t["pool"]]
             right = np.array(t["labels"]) == 1
             for s in "ABC":
@@ -170,9 +170,79 @@ def check(U, D, rule="z"):
     json.dump(out, open(f"results/v2/closeness_check_{rule}.json", "w"), indent=1)
 
 
+# ---------- labels that follow the ranking (2026-12-29) ----------
+# The page labels the first N results of its own order "Looks very similar", N = how many photos of the folder have a best-unit score
+# at least T standard deviations above the folder's mean. Because the label goes to a prefix of the order, a labelled photo can never sit
+# below an unlabelled one. fit2 picks T on dev; check2 measures the labelled prefix on dev and on the realistic album.
+TS = (2.5, 2.8, 3.0, 3.3, 3.6, 4.0)
+
+
+def prefix_stats(f, ex, pool, right, dis, a=None):
+    info = {}
+    o = np.argsort(-f(ex, pool, info), kind="stable")
+    z = zs(info["s0"])
+    out = {}
+    for T in TS:
+        n = int((z >= T).sum())
+        lab = o[:n]
+        out[T] = (n, int(right[lab].sum()), int(dis[lab].sum()), int(right[o[n:n + 20]].sum()))
+    return out
+
+
+def fit2(U, D, step=5):
+    f = im.scorer(U, D, "page")
+    acc = defaultdict(lambda: np.zeros(4))
+    for k, tag in ((None, "dev4"), (1, "dev1")):
+        for style, ex, pool, right in dev_searches(U, step=step, k=k):
+            for T, v in prefix_stats(f, ex, pool, right, np.zeros(len(pool), bool)).items():
+                acc[(tag, T)] += v
+    res = {}
+    for (tag, T), (n, r, d, after) in sorted(acc.items()):
+        print(f"fit2 {tag} T={T}: labelled {n}, right {r / max(1, n):.3f}")
+        res[f"{tag} T={T}"] = {"labelled": float(n), "right": float(r / max(1, n))}
+    json.dump(res, open("results/v2/closeness_fit2.json", "w"), indent=1)
+
+
+def check2(U, D, T):
+    f = im.scorer(U, D, "page")
+    rows = im.real_rows()
+    kind = {r["path"]: r["kind"] for r in rows}
+    acc = defaultdict(lambda: np.zeros(5))
+    def add(tag, ex, pool, right, dis):
+        n, r, d, _ = prefix_stats(f, ex, pool, right, dis)[T]
+        acc[tag] += (n, r, d, 1, int(n == 0))
+    for t in im.real_trials(U, rows):
+        g = t["group"]
+        pool = [p for p in [r["path"] for r in rows if r["kind"] not in ("pos_gothic", "pos_unclear") or r["group"] == g] if p not in set(t["ex"])]
+        right = np.array([kind[p] == "pos_gothic" for p in pool]); dis = np.array([kind[p] in im.NEG_KINDS for p in pool])
+        unclear = np.array([kind[p] == "pos_unclear" for p in pool])
+        add("owner3", t["ex"], pool, right, dis)
+        add("owner3 counting views of the same tower as right", t["ex"], pool, right | unclear, dis)
+        add("owner1", t["ex"][:1], pool, right, dis)
+        none = [p for p in pool if kind[p] not in ("pos_gothic", "pos_unclear")]
+        add("none3", t["ex"], none, np.zeros(len(none), bool), np.array([kind[p] in im.NEG_KINDS for p in none]))
+    album = im.base_album(U) + [r["path"] for r in rows]
+    for t in im.real_trials(U, rows):
+        pool = [p for p in album if p not in set(t["ex"])]
+        add("full3", t["ex"], pool, np.array([kind.get(p) == "pos_gothic" for p in pool]), np.array([kind.get(p) in im.NEG_KINDS for p in pool]))
+    for k, tag in ((None, "dev4"), (1, "dev1")):
+        for style, ex, pool, right in dev_searches(U, step=10, k=k, start=1):   # trials the fit (every 5th from 0) never saw
+            add(tag + " (other trials)", ex, pool, right, np.zeros(len(pool), bool))
+    out = {}
+    for tag, (n, r, d, s, z0) in acc.items():
+        out[tag] = {"labelled_per_search": n / s, "right": r / max(1, n), "lookalike": d / max(1, n), "searches_with_none": z0 / s}
+        print(f"check2 T={T} {tag:52s} labelled {n / s:5.1f} per search, right {r / max(1, n):.2f}, look-alikes {d / max(1, n):.2f}, no label in {z0 / s:.0%}")
+    json.dump(out, open(f"results/v2/closeness_check2_T{T}.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
     U, D = im.load()
-    if sys.argv[1] == "fit":
+    args = [a for a in sys.argv[2:] if a != "--v2"]
+    if sys.argv[1] == "fit2":
+        fit2(U, D)
+    elif sys.argv[1] == "check2":
+        check2(U, D, float(args[0]))
+    elif sys.argv[1] == "fit":
         fit(U, D)
     else:
         for r in [a for a in sys.argv[2:] if a != "--v2"] or ["z"]:
