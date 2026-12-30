@@ -676,3 +676,20 @@ look-alikes are still labelled, which is why the words say "looks", never "is th
 
 Avoiding overfitting: one number was chosen (the threshold), from a fixed grid, on dev trials only, and the choice was checked on dev
 trials the fit did not use and on the realistic album; no held-out, fine, order-test, wide-test or fresh split was touched.
+
+A fresh review of the diff found, and this round fixed: (1) drawing or removing a box did not reset the detail cache, so after the
+detailed scan the detail step could use stale numbers; the cache key now changes with every change of the chosen buildings. (2) A box
+still being read when the chooser was closed crashed quietly and left the results stale, and one read when "Use the whole photo" was
+pressed came back afterwards; a box is now dropped when the choice changed meanwhile, kept when only the chooser closed, and the
+chooser says "Reading the box you drew…" meanwhile (pick_box steps 6 and 7). (3) A box decoded the whole photo at full size; now only
+its square is decoded, made opaque. (4) A second finger no longer takes over a drag. Not changed: on a phone a swipe on the photo
+draws a box rather than scrolling the page (the text and margins still scroll); a box needs the chooser, which opens only when the
+finder outlined the photo.
+
+Checks on this code: frozen 36/36 OK; C5 min cosine 1.00000; C8 35.8 s per 1,000; pass2.mjs rank 9, 259/259 same box; details_top20
+6/6 rules, top 20 20,19,20,20,20,20; C6 passes (A 20/20 with the harness, 18 right, 20 right after marks, C 20/20, 0 disallowed
+hosts); pick_memory passes (forced failures fall back; peak 9.0 GB while outlining with other test browsers running, 7.2 GB in the
+detailed scan); see the final lines for the box, ranking A/B, pick and label checks.
+Final lines, rerun after the fixes: pick_box 11/11 checks pass (including both new steps); ranking against main identical in 20/20
+saved searches (closeness_ab.json); pick_film and closeness_film (labels a prefix of the order before and after one yes and one no,
+divider after the last labelled row) pass.

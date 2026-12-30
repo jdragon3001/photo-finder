@@ -106,6 +106,25 @@ try {
   await page.waitForTimeout(600);
   ({ ex } = await state(page));
   check(ex.pick.length === 0 && ex.boxes.length === 0 && ex.emb.every((v, i) => v === ex0.whole[i]), '"Use the whole photo" brings back the whole-photo fingerprint, bit for bit');
+
+  // 6. a box still being read when "Use the whole photo" is pressed is dropped, so the whole photo stays
+  const reopen = async () => { await page.locator('[data-testid=example] img').first().click(); await page.waitForFunction(() => window.__app.state().picker === 0); await page.waitForTimeout(500); };
+  const drawFast = async () => { const bb = await canvasBox(page), [a0, b0, a1, b1] = toScreen(bb, CENTRE_HOUSE);
+    await page.mouse.move(a0, b0); await page.mouse.down(); await page.mouse.move(a1, b1, { steps: 4 }); await page.mouse.up(); };
+  await reopen(); await drawFast();
+  const reading = /Reading the box you drew/.test(await page.textContent('[data-testid=pick-text]'));
+  await page.getByTestId('pick-whole').click();
+  await page.waitForTimeout(4000);
+  ({ ex } = await state(page));
+  check(reading && ex.boxes.length === 0 && ex.emb.every((v, i) => v === ex0.whole[i]), `a box still being read (${reading ? 'it was' : 'it was not'}) when "Use the whole photo" is pressed is dropped; the whole photo stays bit for bit`);
+  // 7. a box still being read when Done closes the chooser is kept and the example tag follows
+  await reopen(); await drawFast();
+  await page.getByTestId('pick-done').click();
+  await page.waitForFunction(() => window.__app.examples()[0].boxes.length === 1, null, { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  ({ ex } = await state(page));
+  const tag = await page.textContent('[data-testid=example-tag]');
+  check(ex.boxes.length === 1 && tag === 'One building' && await page.evaluate(() => document.getElementById('picker').hidden), `a box read after Done is kept with the chooser closed (boxes ${ex.boxes.length}, tag "${tag}")`);
   check(!errors.length, `no page errors ${errors.join(' | ')}`);
 } catch (e) { say('FAIL', e.message); ok = false; }
 await browser.close(); srv.close(); models.close();

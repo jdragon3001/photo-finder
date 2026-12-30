@@ -1,5 +1,5 @@
 import * as store from './store.js';
-import { cached, inMask, region, maskedRegion, MASK, DETECTOR_FILES, STYLE_FILE } from './prep.js';
+import { cached, inMask, region, FILL_GRAY, DETECTOR_FILES, STYLE_FILE } from './prep.js';
 
 const $ = id => document.getElementById(id);
 const EXTS = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
@@ -217,7 +217,7 @@ function detailQuery() {
   if (!scan?.detN || !examplesQualify()) return null;
   const Q = [], qo = [];
   examples.forEach((e, k) => { const d = exDet(e); Q.push(e.emb); qo.push(k); for (let u = 0; u < d.embs.length / DIM; u++) { Q.push(d.embs.subarray(u * DIM, (u + 1) * DIM)); qo.push(k); } });
-  return { Q, qo, key: examples.map(e => e.id + (e.pick?.length ? ':' + e.pick.join('.') : '')).join() };
+  return { Q, qo, key: examples.map(e => e.id + ':' + (e.gen || 0)).join() };   // gen: bumped on every change of the chosen buildings
 }
 // M[q] for photo i: the best cosine of query unit q among the photo's units (its whole photo and its detail crops), kept per photo
 // until the examples or that photo's details change.
@@ -542,7 +542,7 @@ function pickNote() {
 // nothing is chosen
 function setPick(e, pick, boxes = e.boxes || []) {
   e.whole ||= e.emb;   // a fingerprint saved before this change keeps its whole photo here
-  e.pick = pick; e.boxes = boxes;
+  e.pick = pick; e.boxes = boxes; e.gen = (e.gen || 0) + 1;
   const embs = [...pick.map(k => e.outline.embs.subarray(k * DIM, (k + 1) * DIM)), ...boxes.map(b => b.emb)];
   e.emb = embs.length ? normalize(mean(embs)) : e.whole;
 }
@@ -555,15 +555,17 @@ const iou = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h
   const i = w > 0 && h > 0 ? w * h : 0; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
 async function boxBuilding(e, box) {
   const bmp = await createImageBitmap(e.file, { colorSpaceConversion: 'none' }), W = bmp.width, H = bmp.height;
-  const c = new OffscreenCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(bmp, 0, 0); bmp.close();
-  const m = new Uint8Array(MASK * MASK);
-  for (let v = 0; v < MASK; v++) for (let u = 0; u < MASK; u++) {
-    const x = (u + 0.5) * W / MASK, y = (v + 0.5) * H / MASK;
-    m[v * MASK + u] = x >= box[0] && x < box[2] && y >= box[1] && y < box[3] ? 1 : 0;
+  const [x0, y0, x1, y1] = region(box, W, H), sw = x1 - x0, sh = y1 - y0;   // only the square the style model sees is decoded
+  const rc = new OffscreenCanvas(sw, sh), g = rc.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, x0, y0, sw, sh, 0, 0, sw, sh); bmp.close();
+  const im = g.getImageData(0, 0, sw, sh), px = im.data;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const p = (y * sw + x) * 4, X = x0 + x + 0.5, Y = y0 + y + 0.5;
+    if (!(X >= box[0] && X < box[2] && Y >= box[1] && Y < box[3])) { px[p] = FILL_GRAY[0]; px[p + 1] = FILL_GRAY[1]; px[p + 2] = FILL_GRAY[2]; }
+    px[p + 3] = 255;   // opaque, so a see-through PNG example keeps its colours
   }
-  const r = maskedRegion(g.getImageData(0, 0, W, H).data, W, H, box, m, FILL);
-  const rc = new OffscreenCanvas(r.sw, r.sh); rc.getContext('2d').putImageData(new ImageData(r.px, r.sw, r.sh), 0, 0);
+  g.putImageData(im, 0, 0);
+  const r = { sw, sh };
   const png = await rc.convertToBlob({ type: 'image/png' });   // lossless: the style model sees exactly these pixels
   const [res] = await embedFiles([new File([png], 'box.png', { type: 'image/png' })], false);
   if (!res) throw new Error('the box could not be read');
@@ -614,7 +616,7 @@ function pickTexts() {
     : !n ? 'The building finder found no separate building in this photo, so the search uses the whole photo.'
     : n === 1 ? 'The building finder found one building in this photo, outlined below. Tap it to search with that building alone, without the sky, the street or anything around it.'
     : `The building finder found ${n} buildings in this photo, outlined below. Tap the building you are looking for, and the search will use only that building. You can choose more than one.`)
-    + ' To choose any other building, drag a box around it.';
+    + ' To choose any other building, drag a box around it.' + (e.measuring ? ' Reading the box you drew…' : '');
   $('pickUseText').textContent = c ? 'The search uses:' : 'The search uses the whole photo:';
   const use = $('pickUse'); use.textContent = '';
   for (const b of c ? previewsOf(e) : [e.thumb]) { const i = document.createElement('img'); i.alt = ''; i.src = urlOf(b); use.append(i); }
@@ -670,24 +672,25 @@ const labelAt = ev => { const cv = $('pickCanvas'), b = cv.getBoundingClientRect
   return pickLabels && x >= 0 && y >= 0 && x < cv.width && y < cv.height ? pickLabels[y * cv.width + x] : -1; };
 // A tap chooses or drops the outlined building under it, or drops the drawn box under it; a drag of more than a few pixels draws a box.
 let drag = null;
-const pickChanged = e => { drawPicker(); pickTexts(); renderExamples(); refresh(true); };
+const pickChanged = e => { if (pickFor === e) { drawPicker(); pickTexts(); } else persistProfile(); renderExamples(); refresh(true); };
 const local = ev => { const b = $('pickCanvas').getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top, b.width, b.height]; };
 $('pickCanvas').onpointerdown = ev => {
-  if (!pickFor || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  if (!pickFor || drag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;   // a second finger is ignored
   const [x, y] = local(ev);
   ev.preventDefault();   // no text selection or page scroll while drawing
   $('pickCanvas').setPointerCapture(ev.pointerId);
-  drag = { x0: x, y0: y, x1: x, y1: y, moved: false };
+  drag = { id: ev.pointerId, x0: x, y0: y, x1: x, y1: y, moved: false };
 };
 $('pickCanvas').onpointermove = ev => {
-  if (drag) { const [x, y] = local(ev); drag.x1 = x; drag.y1 = y; if (Math.hypot(x - drag.x0, y - drag.y0) > 8) drag.moved = true; if (drag.moved) drawPicker(); return; }
+  if (drag) { if (ev.pointerId !== drag.id) return; const [x, y] = local(ev); drag.x1 = x; drag.y1 = y; if (Math.hypot(x - drag.x0, y - drag.y0) > 8) drag.moved = true; if (drag.moved) drawPicker(); return; }
   const k = labelAt(ev); if (k !== pickHover) { pickHover = k; drawPicker(); }
 };
 $('pickCanvas').onpointerleave = () => { if (!drag) { pickHover = -1; drawPicker(); } };
-$('pickCanvas').onpointercancel = () => { drag = null; drawPicker(); };
+$('pickCanvas').onpointercancel = ev => { if (drag?.id === ev.pointerId) { drag = null; drawPicker(); } };
 $('pickCanvas').onpointerup = async ev => {
-  const d = drag, e = pickFor; drag = null;
-  if (!d || !e) return;
+  const d = drag, e = pickFor;
+  if (!d || d.id !== ev.pointerId) return;
+  drag = null; if (!e) return;
   const [, , bw, bh] = local(ev), { W, H, boxes } = e.outline;
   if (!d.moved) {   // a tap
     const px = d.x0 / bw * W, py = d.y0 / bh * H;
@@ -705,8 +708,13 @@ $('pickCanvas').onpointerup = async ev => {
   let best = -1, bi = 0.6;
   boxes.forEach((b, k) => { const v = iou(box, b); if (v >= bi) { bi = v; best = k; } });
   if (best >= 0) { if (!e.pick?.includes(best)) setPick(e, [...(e.pick || []), best].sort((a, b) => a - b)); return pickChanged(e); }
-  try { const b = await boxBuilding(e, box); if (pickFor === e || examples.includes(e)) { setPick(e, e.pick || [], [...(e.boxes || []), b]); pickChanged(e); } }
-  catch (err) { console.warn('The box could not be measured:', err); drawPicker(); }
+  const gen = e.gen || 0; let b;
+  e.measuring = (e.measuring || 0) + 1; pickTexts();
+  try { b = await boxBuilding(e, box); } catch (err) { console.warn('The box could not be measured:', err); }
+  e.measuring--;
+  // dropped when the example was removed or its choice changed meanwhile (another tap, or "Use the whole photo")
+  if (b && examples.includes(e) && (e.gen || 0) === gen) { setPick(e, e.pick || [], [...(e.boxes || []), b]); return pickChanged(e); }
+  if (pickFor === e) { drawPicker(); pickTexts(); }
 };
 $('pickWhole').onclick = () => { setPick(pickFor, [], []); renderExamples(); refresh(true); closePicker(); };
 $('pickDone').onclick = () => closePicker();
