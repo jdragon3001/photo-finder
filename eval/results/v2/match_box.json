@@ -1,0 +1,335 @@
+{
+ "dev and realistic album (240 boxes)": {
+  "detail boxes (the rule does not apply to them)": {
+   "boxes": 19,
+   "on a building or detail": 18
+  },
+  "today": {
+   "rules": {
+    "boxes": 111,
+    "kept": 111,
+    "on a building or detail": 110,
+    "wrong kept": 1,
+    "precision": 0.991
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 110,
+    "on a building or detail": 110,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=2%": {
+   "rules": {
+    "boxes": 111,
+    "kept": 111,
+    "on a building or detail": 110,
+    "wrong kept": 1,
+    "precision": 0.991
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 110,
+    "on a building or detail": 110,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=5%": {
+   "rules": {
+    "boxes": 111,
+    "kept": 107,
+    "on a building or detail": 107,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 108,
+    "on a building or detail": 108,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=10%": {
+   "rules": {
+    "boxes": 111,
+    "kept": 89,
+    "on a building or detail": 89,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 90,
+    "on a building or detail": 90,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "no thin edge strip (<15% wide at the border)": {
+   "rules": {
+    "boxes": 111,
+    "kept": 104,
+    "on a building or detail": 104,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 107,
+    "on a building or detail": 107,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "score>=0.5": {
+   "rules": {
+    "boxes": 111,
+    "kept": 101,
+    "on a building or detail": 100,
+    "wrong kept": 1,
+    "precision": 0.99
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 103,
+    "on a building or detail": 103,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "score>=0.7": {
+   "rules": {
+    "boxes": 111,
+    "kept": 94,
+    "on a building or detail": 93,
+    "wrong kept": 1,
+    "precision": 0.989
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 87,
+    "on a building or detail": 87,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=5% and no thin edge strip": {
+   "rules": {
+    "boxes": 111,
+    "kept": 101,
+    "on a building or detail": 101,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 105,
+    "on a building or detail": 105,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=5%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 111,
+    "kept": 91,
+    "on a building or detail": 91,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 98,
+    "on a building or detail": 98,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  },
+  "area>=10%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 111,
+    "kept": 81,
+    "on a building or detail": 81,
+    "wrong kept": 0,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 110,
+    "kept": 83,
+    "on a building or detail": 83,
+    "wrong kept": 0,
+    "precision": 1.0
+   }
+  }
+ },
+ "street-level folder (133 boxes)": {
+  "detail boxes (the rule does not apply to them)": {
+   "boxes": 0,
+   "on a building or detail": 0
+  },
+  "today": {
+   "rules": {
+    "boxes": 67,
+    "kept": 67,
+    "on a building or detail": 60,
+    "wrong kept": 7,
+    "precision": 0.896
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 66,
+    "on a building or detail": 58,
+    "wrong kept": 8,
+    "precision": 0.879
+   }
+  },
+  "area>=2%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 67,
+    "on a building or detail": 60,
+    "wrong kept": 7,
+    "precision": 0.896
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 66,
+    "on a building or detail": 58,
+    "wrong kept": 8,
+    "precision": 0.879
+   }
+  },
+  "area>=5%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 62,
+    "on a building or detail": 57,
+    "wrong kept": 5,
+    "precision": 0.919
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 61,
+    "on a building or detail": 56,
+    "wrong kept": 5,
+    "precision": 0.918
+   }
+  },
+  "area>=10%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 32,
+    "on a building or detail": 30,
+    "wrong kept": 2,
+    "precision": 0.938
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 39,
+    "on a building or detail": 37,
+    "wrong kept": 2,
+    "precision": 0.949
+   }
+  },
+  "no thin edge strip (<15% wide at the border)": {
+   "rules": {
+    "boxes": 67,
+    "kept": 57,
+    "on a building or detail": 53,
+    "wrong kept": 4,
+    "precision": 0.93
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 55,
+    "on a building or detail": 51,
+    "wrong kept": 4,
+    "precision": 0.927
+   }
+  },
+  "score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 64,
+    "on a building or detail": 59,
+    "wrong kept": 5,
+    "precision": 0.922
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 63,
+    "on a building or detail": 56,
+    "wrong kept": 7,
+    "precision": 0.889
+   }
+  },
+  "score>=0.7": {
+   "rules": {
+    "boxes": 67,
+    "kept": 56,
+    "on a building or detail": 53,
+    "wrong kept": 3,
+    "precision": 0.946
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 59,
+    "on a building or detail": 53,
+    "wrong kept": 6,
+    "precision": 0.898
+   }
+  },
+  "area>=5% and no thin edge strip": {
+   "rules": {
+    "boxes": 67,
+    "kept": 54,
+    "on a building or detail": 51,
+    "wrong kept": 3,
+    "precision": 0.944
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 53,
+    "on a building or detail": 50,
+    "wrong kept": 3,
+    "precision": 0.943
+   }
+  },
+  "area>=5%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 53,
+    "on a building or detail": 50,
+    "wrong kept": 3,
+    "precision": 0.943
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 53,
+    "on a building or detail": 50,
+    "wrong kept": 3,
+    "precision": 0.943
+   }
+  },
+  "area>=10%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 32,
+    "on a building or detail": 30,
+    "wrong kept": 2,
+    "precision": 0.938
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 39,
+    "on a building or detail": 37,
+    "wrong kept": 2,
+    "precision": 0.949
+   }
+  }
+ },
+ "chosen": "area>=5% and no thin edge strip (building boxes only; detail boxes unchanged)"
+}

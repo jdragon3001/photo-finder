@@ -259,7 +259,7 @@ function detailRerank(dq, idx, d) {
 }
 
 function rank() {
-  order = []; winBuilding = new Map(); detWeights = null; nearN = 0; nearEnd = -1;
+  order = []; winBuilding = new Map(); detWeights = null; matchPct = new Map();
   if (!scan || !examples.length) return;
   const q = queryVector();
   const exEmbs = examples.map(e => e.emb), selfEmbs = examples.map(e => e.whole || e.emb);
@@ -286,7 +286,6 @@ function rank() {
     }
     s0[j] = best; winBuilding.set(i, bk);
   });
-  closeness(s0);
   let d = diffuse(rows, s0);
   const dq = detailQuery();
   detailOn = !!dq;
@@ -304,24 +303,29 @@ function rank() {
     s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
-  // Switched off: the rule compares photos only with the rest of the folder, so in a folder without the searched style it labelled
-  // dozens of plain look-alikes "very similar". It returns only with a minimum true similarity tested on folders that lack the style.
-  nearEnd = -1;
+  const tab = MATCH[Math.min(4, examples.length)], own = new Map(idx.map((i, j) => [i, pctOf(tab, s0[j])]));
+  let lo = 100;
+  for (const i of order) {   // never higher than a result above it; a photo marked yes shows its own number and lowers no other
+    if (marks.yes.has(scan.keys[i])) { matchPct.set(i, own.get(i)); continue; }
+    lo = Math.min(lo, own.get(i)); matchPct.set(i, lo);
+  }
 }
 
-// ---------- which results look very similar to the examples (display only: read from the ranking's own numbers, changes nothing in it) ----------
-// N = how many photos of this folder have a best-unit score s0 at least 3.3 standard deviations above the folder's mean (a scale that
-// means about the same in every search and with one example or four). The first N results of the order are labelled "Looks very
-// similar" and the divider goes after them, so a label can never sit below a result without one. On dev data 82-87% of the labelled
-// photos were the searched style (eval/closeness.py fit2, check2); the words say how alike photos look, never that they share the style.
-let nearN = 0, nearEnd = -1;
-const NEAR_Z = 3.3;
-function closeness(s0) {
-  const n = s0.length; nearN = 0; if (!n) return;
-  let m = 0; for (const v of s0) m += v; m /= n;
-  let q = 0; for (const v of s0) q += (v - m) ** 2;
-  const sd = Math.sqrt(q / n) || 1;
-  for (const v of s0) if ((v - m) / sd >= NEAR_Z) nearN++;
+// ---------- percentage match (display only: read from the ranking's own numbers, changes nothing in it) ----------
+// From the photo's best-unit score s0 alone (its cosine to the examples' mean; it does not depend on the rest of the folder), mapped to
+// "of 100 photos with this score, this many were the searched style" by eval/match.py: isotonic fit on dev searches, with the style
+// weighted to 1 photo in 100 of the folder, one table per number of examples (4 = four or more), capped at the share seen at the top
+// on styles the fit had not seen (67-72%). Scores 0.00-0.95 in steps of 0.01. Shown as a running minimum down the order, so a number never rises below a higher-ranked result.
+const MATCH = {
+  1: [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,4,4,4,5,5,6,7,7,7,7,8,10,10,12,12,13,14,14,15,18,18,20,20,20,20,22,22,26,26,28,31,34,34,34,34,40,40,43,46,46,50,50,50,52,54,64,64,64,69,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72],
+  2: [0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,4,4,5,5,6,7,8,8,9,9,11,11,13,13,13,15,16,16,16,20,20,20,23,24,24,24,31,31,32,32,35,35,38,45,45,46,49,49,51,51,59,61,61,61,62,67,67,67,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],
+  3: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,3,4,4,4,6,6,7,7,8,9,9,11,12,13,14,15,15,16,18,19,20,20,22,22,24,28,28,29,33,33,33,36,36,36,43,44,48,52,52,52,57,58,62,62,62,63,66,70,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],
+  4: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,3,3,4,4,4,5,6,7,7,8,9,10,11,12,13,15,15,15,19,19,19,20,20,23,23,24,26,29,30,30,33,33,38,39,40,45,45,48,48,52,57,57,57,64,64,64,64,65,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67]
+};
+let matchPct = new Map();
+function pctOf(tab, v) {
+  const g = Math.min(95, Math.max(0, v * 100)), i = Math.min(94, Math.floor(g));
+  return tab[i] + (tab[i + 1] - tab[i]) * (g - i);
 }
 
 // ---------- what caused the match (display only: read from the ranking's own numbers, changes nothing in it) ----------
@@ -343,13 +347,22 @@ function matchOf(i) {
     if (top > 0) { const b = g.d[top - 1]; return { kind: 'detail', box: b, W: g.W, H: g.H, name: DETAIL_NAME[b[5]] || 'a detail' }; }
   }
   const k = winBuilding.get(i) ?? -1;
-  return k >= 0 && g.b[k] ? { kind: 'building', box: g.b[k], W: g.W, H: g.H } : { kind: 'whole', W: g.W, H: g.H };
+  if (!(k >= 0 && g.b[k])) return { kind: 'whole', W: g.W, H: g.H };
+  return boxShown(g.b[k], g.W, g.H) ? { kind: 'building', box: g.b[k], W: g.W, H: g.H } : { kind: 'part', W: g.W, H: g.H };
 }
-const WHY = { building: 'Matched on this building', detail: 'Matched on this detail', whole: 'Matched on the whole photo' };
+// A building box is drawn only when it covers at least 5% of the photo and is not a strip under 15% wide along its edge. On 133 boxes
+// from street photos, 118 were on a building; of the 107 this rule keeps, 101 are (the 26 it drops held 9 trees, walls or blurred
+// strips and 17 buildings). eval/match_box.py, labels by a blind reader.
+function boxShown(b, W, H) {
+  const w = (b[2] - b[0]) / W, h = (b[3] - b[1]) / H, edge = Math.min(b[0] / W, b[1] / H, 1 - b[2] / W, 1 - b[3] / H) < 0.01;
+  return w * h >= 0.05 && !(edge && Math.min(w, h) < 0.15);
+}
+const WHY = { building: 'Matched on this building', detail: 'Matched on this detail', whole: 'Matched on the whole photo', part: 'Matched on a small part' };
 const OUT_OF_VIEW = { building: 'Open to see what matched', detail: 'Open to see what matched' };   // the box is mostly cropped out of the tile
 function whySentence(m) {
   if (!m) return 'The detailed scan has not checked this photo yet, so for now it is matched on the whole photo.';
   if (m.kind === 'building') return 'Matched on the outlined building. It looks more like your examples than the photo as a whole or any other building in it.';
+  if (m.kind === 'part') return 'Matched on a small part of the photo. It is too small or too close to the edge to outline reliably, so no box is drawn.';
   if (m.kind === 'detail') return `Matched on the outlined detail. The finder took it for ${m.name}, and it looks like the details in your examples.`;
   return 'Matched on the whole photo. No single building or detail in it matched your examples better than the photo as a whole.';
 }
@@ -387,25 +400,6 @@ function renderExamples() {
   pickNote();
 }
 
-// The divider sits between two full rows, at the end of the row holding the last very similar result, so the grid keeps its shape and
-// no "Looks very similar" label ever sits below it; it moves when the number of columns changes
-function placeDivider() {
-  const grid = $('grid');
-  grid.querySelector('.nearline')?.remove();
-  if (nearEnd < 0 || !order.length) return;
-  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-  const at = Math.ceil(nearEnd / cols) * cols;
-  if (at >= order.length) return;
-  const before = grid.querySelector(`[data-testid=result][data-rank="${at + 1}"]`);
-  if (!before) return;   // not shown yet: placed when that row is rendered
-  const el = document.createElement('div');
-  el.className = 'nearline'; el.dataset.testid = 'near-divider'; el.dataset.at = at;
-  el.textContent = at === 0 ? 'No photo in this folder stands out as looking very similar to your examples. The closest ones come first.'
-    : 'The photos above look most like your examples. Below this line they look less alike.';
-  before.before(el);
-}
-new ResizeObserver(() => { const g = $('grid'), n = getComputedStyle(g).gridTemplateColumns.split(' ').length;
-  if (n !== placeDivider.cols) { placeDivider.cols = n; placeDivider(); } }).observe($('grid'));
 function renderResults(reset) {
   const grid = $('grid');
   if (reset) { grid.textContent = ''; shown = 0; }
@@ -421,8 +415,12 @@ function renderResults(reset) {
     t.dataset.testid = 'result'; t.dataset.key = key; t.dataset.name = meta.path; t.dataset.rank = r + 1;
     t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
     t.querySelector('img').src = urlOf(meta.thumb);
-    t.dataset.near = r < nearEnd ? 1 : 0;
-    if (r < nearEnd) { const nl = document.createElement('span'); nl.className = 'near'; nl.dataset.testid = 'closeness'; nl.textContent = 'Looks very similar'; t.append(nl); }
+    const pc = Math.round(matchPct.get(i) ?? 0), pe = document.createElement('span');
+    pe.className = 'pct'; pe.dataset.testid = 'match'; pe.dataset.pct = pc; pe.textContent = `${pc}% match`;
+    pe.title = `In our tests, about ${pc} in 100 photos this close to the examples were the same style. A low number means the photo `
+      + 'does not look much like your examples, even if it is near the top. A result never shows a higher number than the results above it, '
+      + 'so some show less than their own. A photo you marked yes shows its own number.';
+    t.append(pe);
     const m = matchOf(i);
     if (m) {
       t.dataset.match = m.kind;
@@ -430,7 +428,7 @@ function renderResults(reset) {
       let label = WHY[m.kind];
       if (m.box) { const c = document.createElement('div'); c.className = 'cause'; t.querySelector('img').after(c);
         if (!causeBox(c, m, 3 / 2)) { title += ' Most of it is cut off in this preview. Open the photo to see all of it.'; label = OUT_OF_VIEW[m.kind]; } }
-      const w = document.createElement('span'); w.className = 'why' + (m.kind === 'whole' ? ' whole' : ''); w.textContent = label; t.append(w);
+      const w = document.createElement('span'); w.className = 'why' + (m.kind === 'whole' || m.kind === 'part' ? ' whole' : ''); w.textContent = label; t.append(w);
       t.title = title;
     }
     t.onclick = () => openLight(key);
@@ -439,7 +437,6 @@ function renderResults(reset) {
     grid.append(t);
   }
   shown = end;
-  placeDivider();
   $('more').hidden = !(ready && shown < order.length);
 }
 
@@ -987,6 +984,7 @@ $('folderInput').onchange = async e => {   // browsers without folder access, an
     examples: () => examples.map(e => ({ emb: Array.from(e.emb), whole: Array.from(e.whole || e.emb), pick: e.pick || [], boxes: (e.boxes || []).map(b => b.box) })),
     folder: () => scan.meta.map(m => m.path),
     why: n => order.slice(0, n).map(i => ({ path: scan.meta[i].path, ...matchOf(i) })),
+    pct: n => order.slice(0, n).map(i => matchPct.get(i)),
     details: async names => Object.fromEntries(await Promise.all(names.map(async n => { const i = scan.meta.findIndex(m => m.path === n || m.path.endsWith('/' + n)); const c = i >= 0 ? await store.get('crops', scan.keys[i]) : null;
       return [n, c?.det ? { W: c.W, H: c.H, boxes: c.det.boxes, embs: Array.from({ length: c.det.embs.length / DIM }, (_, k) => Array.from(c.det.embs.subarray(k * DIM, (k + 1) * DIM))) } : null]; }))) };
 })();
