@@ -1,0 +1,134 @@
+id,label,note
+1,B,apartment block with balconies
+2,B,thin right-edge strip but balconies and shop front visible
+3,B,dark glass office facade lower part
+4,B,facade with arcade and graffiti
+5,B,facade behind tree trunk
+6,B,building with signs and wires
+7,B,building at right edge
+8,B,white house
+9,B,house
+10,O,overpass pillar with distant building
+11,T,tree covers house; porch visible below
+12,B,facade wall with shutters
+13,B,facade with balconies
+14,E,left-edge strip with tree and shopfront
+15,B,facade with bus below
+16,E,thin right-edge strip
+17,B,building top with trees
+18,B,dark alley wall and distant buildings
+19,B,building top right
+20,T,tree over dark storefronts
+21,B,classical facade
+22,B,building
+23,B,stone wall with windows and pavement
+24,B,house in sun glare at edge
+25,B,tower building behind sign
+26,B,facade with cars below
+27,B,building
+28,B,facade with balconies
+29,B,brick row house
+30,B,office block
+31,B,building strip at left edge
+32,B,narrow townhouse facade
+33,B,facade
+34,B,office building behind fence
+35,B,brick building
+36,B,modern building
+37,B,classical facade and ground
+38,B,brick townhouse
+39,B,apartment block
+40,B,house partly behind bush
+41,B,facade with doorway at left edge
+42,B,facade with trees in front
+43,B,house top behind van
+44,B,facade strip
+45,B,building at right edge
+46,B,building
+47,B,facade
+48,B,house
+49,O,noise barrier wall
+50,B,building
+51,E,left-edge strip blurry buildings
+52,B,house
+53,B,building
+54,B,tall building with tree
+55,B,house porch
+56,B,victorian house
+57,B,apartment block
+58,B,shophouses
+59,T,tree covers house
+60,B,house with tree over upper half
+61,B,building with tree trunk
+62,B,building facade
+63,B,building in glare
+64,B,long facade
+65,B,facade with balconies
+66,B,facade at right edge
+67,B,office building
+68,B,glass office building
+69,O,utility pole wires and tree
+70,B,house
+71,B,palace facade with sky and car
+72,B,building corner
+73,B,red house
+74,T,tree over building
+75,B,houses
+76,B,facade in glare
+77,B,office tower
+78,B,brick building
+79,B,house
+80,B,facade strip at right edge
+81,B,house
+82,B,palace courtyard
+83,B,classical building with car below
+84,B,colonnade building distant
+85,B,shophouses
+86,B,wall with windows and road
+87,B,facade with tree trunk
+88,B,museum facade
+89,B,tall building
+90,B,building
+91,B,building at left edge
+92,B,office building
+93,B,long building
+94,B,facade with balconies
+95,B,building
+96,B,buildings down alley
+97,T,tree trunk over distant building
+98,E,left-edge blurry strip
+99,B,facade
+100,B,glass building
+101,B,dark house in glare
+102,B,thin left strip glass facade and shops
+103,B,blurry building with tree
+104,B,building behind bare trees and sky
+105,B,shophouse
+106,B,facade
+107,B,building
+108,B,apartment block
+109,B,building
+110,B,office building
+111,B,house
+112,B,glass building
+113,B,house
+114,B,classical building
+115,B,office building
+116,T,tree over office building
+117,B,brick building
+118,B,apartment block
+119,S,shop signs and billboard
+120,B,dark building with sign
+121,B,office facade
+122,B,building corner in rain
+123,B,glass office
+124,B,palace distant
+125,B,building
+126,B,thin left strip balcony and doorway
+127,B,building
+128,O,noise barrier wall
+129,B,glass office with car below
+130,B,house
+131,B,building
+132,B,classical facade
+133,B,apartment block behind bare tree

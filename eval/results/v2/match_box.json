@@ -1,0 +1,287 @@
+{
+ "dev and realistic album (240 boxes)": {
+  "today": {
+   "rules": {
+    "boxes": 120,
+    "kept": 120,
+    "on a building or detail": 119,
+    "precision": 0.992
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 120,
+    "on a building or detail": 119,
+    "precision": 0.992
+   }
+  },
+  "area>=2%": {
+   "rules": {
+    "boxes": 120,
+    "kept": 112,
+    "on a building or detail": 111,
+    "precision": 0.991
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 115,
+    "on a building or detail": 115,
+    "precision": 1.0
+   }
+  },
+  "area>=5%": {
+   "rules": {
+    "boxes": 120,
+    "kept": 107,
+    "on a building or detail": 107,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 112,
+    "on a building or detail": 112,
+    "precision": 1.0
+   }
+  },
+  "area>=10%": {
+   "rules": {
+    "boxes": 120,
+    "kept": 89,
+    "on a building or detail": 89,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 93,
+    "on a building or detail": 93,
+    "precision": 1.0
+   }
+  },
+  "no thin edge strip (<15% wide at the border)": {
+   "rules": {
+    "boxes": 120,
+    "kept": 112,
+    "on a building or detail": 112,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 116,
+    "on a building or detail": 115,
+    "precision": 0.991
+   }
+  },
+  "score>=0.5": {
+   "rules": {
+    "boxes": 120,
+    "kept": 108,
+    "on a building or detail": 107,
+    "precision": 0.991
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 109,
+    "on a building or detail": 108,
+    "precision": 0.991
+   }
+  },
+  "score>=0.7": {
+   "rules": {
+    "boxes": 120,
+    "kept": 98,
+    "on a building or detail": 97,
+    "precision": 0.99
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 93,
+    "on a building or detail": 92,
+    "precision": 0.989
+   }
+  },
+  "area>=5% and no thin edge strip": {
+   "rules": {
+    "boxes": 120,
+    "kept": 101,
+    "on a building or detail": 101,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 108,
+    "on a building or detail": 108,
+    "precision": 1.0
+   }
+  },
+  "area>=5%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 120,
+    "kept": 91,
+    "on a building or detail": 91,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 99,
+    "on a building or detail": 99,
+    "precision": 1.0
+   }
+  },
+  "area>=10%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 120,
+    "kept": 81,
+    "on a building or detail": 81,
+    "precision": 1.0
+   },
+   "check": {
+    "boxes": 120,
+    "kept": 84,
+    "on a building or detail": 84,
+    "precision": 1.0
+   }
+  }
+ },
+ "street-level folder (133 boxes)": {
+  "today": {
+   "rules": {
+    "boxes": 67,
+    "kept": 67,
+    "on a building or detail": 60,
+    "precision": 0.896
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 66,
+    "on a building or detail": 58,
+    "precision": 0.879
+   }
+  },
+  "area>=2%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 67,
+    "on a building or detail": 60,
+    "precision": 0.896
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 66,
+    "on a building or detail": 58,
+    "precision": 0.879
+   }
+  },
+  "area>=5%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 62,
+    "on a building or detail": 57,
+    "precision": 0.919
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 61,
+    "on a building or detail": 56,
+    "precision": 0.918
+   }
+  },
+  "area>=10%": {
+   "rules": {
+    "boxes": 67,
+    "kept": 32,
+    "on a building or detail": 30,
+    "precision": 0.938
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 39,
+    "on a building or detail": 37,
+    "precision": 0.949
+   }
+  },
+  "no thin edge strip (<15% wide at the border)": {
+   "rules": {
+    "boxes": 67,
+    "kept": 57,
+    "on a building or detail": 53,
+    "precision": 0.93
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 55,
+    "on a building or detail": 51,
+    "precision": 0.927
+   }
+  },
+  "score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 64,
+    "on a building or detail": 59,
+    "precision": 0.922
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 63,
+    "on a building or detail": 56,
+    "precision": 0.889
+   }
+  },
+  "score>=0.7": {
+   "rules": {
+    "boxes": 67,
+    "kept": 56,
+    "on a building or detail": 53,
+    "precision": 0.946
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 59,
+    "on a building or detail": 53,
+    "precision": 0.898
+   }
+  },
+  "area>=5% and no thin edge strip": {
+   "rules": {
+    "boxes": 67,
+    "kept": 54,
+    "on a building or detail": 51,
+    "precision": 0.944
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 53,
+    "on a building or detail": 50,
+    "precision": 0.943
+   }
+  },
+  "area>=5%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 53,
+    "on a building or detail": 50,
+    "precision": 0.943
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 53,
+    "on a building or detail": 50,
+    "precision": 0.943
+   }
+  },
+  "area>=10%, no thin edge strip, score>=0.5": {
+   "rules": {
+    "boxes": 67,
+    "kept": 32,
+    "on a building or detail": 30,
+    "precision": 0.938
+   },
+   "check": {
+    "boxes": 66,
+    "kept": 39,
+    "on a building or detail": 37,
+    "precision": 0.949
+   }
+  }
+ },
+ "chosen": "area>=5% and no thin edge strip (building boxes only; detail boxes unchanged)"
+}

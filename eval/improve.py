@@ -158,6 +158,7 @@ def scorer(U, D, name):
                 if sh is not None:
                     s[j] -= o["bs"] * (1 - sh)
         node, nodec = Wp.copy(), Wc.copy()
+        win = np.full(len(pool), -1)   # index into U.cemb of the building crop that set the score, -1 = the whole photo
         for j, p in enumerate(pool):
             ks = [] if o["wo"] else U.kept(p, 0.3, 0.04, 12)
             if ks:
@@ -166,9 +167,9 @@ def scorer(U, D, name):
                 cs = Cc @ q
                 b = int(np.argmax(cs))
                 if cs[b] > s[j]:
-                    s[j] = cs[b]; node[j] = C[b]; nodec[j] = Cc[b]
+                    s[j] = cs[b]; node[j] = C[b]; nodec[j] = Cc[b]; win[j] = ks[b]
         if info is not None:
-            info["s0"] = s.copy()
+            info["s0"] = s.copy(); info["win"] = win
         if o["nodiff"]:
             d = s
         else:
@@ -188,6 +189,8 @@ def scorer(U, D, name):
         b = M.mean(1)
         z = det["beta"] * (c - b)
         w = np.exp(z - z.max()); w /= w.sum()
+        if info is not None:
+            info["detail"] = (Q, w)
         sd = w @ M
         cand = np.argsort(-d, kind="stable")[:500]
         rd = np.empty(len(cand)); rd[np.argsort(-d[cand], kind="stable")] = np.arange(len(cand))
