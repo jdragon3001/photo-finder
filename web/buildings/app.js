@@ -304,7 +304,9 @@ function rank() {
     s = Float32Array.from(zf, (v, j) => 0.5 * v + 0.5 * (d[j] > -1e8 ? zb[j] : floor));
   }
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
-  nearEnd = Math.min(nearN, order.length);
+  // Switched off: the rule compares photos only with the rest of the folder, so in a folder without the searched style it labelled
+  // dozens of plain look-alikes "very similar". It returns only with a minimum true similarity tested on folders that lack the style.
+  nearEnd = -1;
 }
 
 // ---------- which results look very similar to the examples (display only: read from the ranking's own numbers, changes nothing in it) ----------
