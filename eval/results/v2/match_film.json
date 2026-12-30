@@ -3,57 +3,57 @@
   "folder": 466,
   "top20": [
    {
-    "pct": 95,
+    "pct": 67,
     "name": "tudor_4a4f4e63.jpg",
     "why": null
    },
    {
-    "pct": 95,
+    "pct": 67,
     "name": "tudor_3a928f7b.jpg",
     "why": null
    },
    {
-    "pct": 95,
+    "pct": 67,
     "name": "tudor_65bc159a.jpg",
     "why": null
    },
    {
-    "pct": 95,
+    "pct": 67,
     "name": "tudor_8b2db256.jpg",
     "why": null
    },
    {
-    "pct": 95,
+    "pct": 67,
     "name": "tudor_4cfac847.jpg",
     "why": null
    },
    {
-    "pct": 88,
+    "pct": 67,
     "name": "tudor_59e28ee6.jpg",
     "why": null
    },
    {
-    "pct": 88,
+    "pct": 67,
     "name": "tudor_a8c1ea5d.jpg",
     "why": null
    },
    {
-    "pct": 88,
+    "pct": 67,
     "name": "tudor_ae3d8629.jpg",
     "why": null
    },
    {
-    "pct": 81,
+    "pct": 67,
     "name": "tudor_0041d18d.jpg",
     "why": null
    },
    {
-    "pct": 70,
+    "pct": 67,
     "name": "tudor_37d456f7.jpg",
     "why": null
    },
    {
-    "pct": 70,
+    "pct": 67,
     "name": "tudor_83200f4b.jpg",
     "why": null
    },
@@ -104,17 +104,17 @@
    }
   ],
   "own": [
-   95,
-   95,
-   95,
-   95,
-   95,
-   88,
-   88,
-   88,
-   80.6,
-   70,
-   70,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
+   67,
    31.7,
    1,
    1,
@@ -148,47 +148,47 @@
   "tudor": [
    {
     "rank": 1,
-    "pct": 95
+    "pct": 67
    },
    {
     "rank": 2,
-    "pct": 95
+    "pct": 67
    },
    {
     "rank": 3,
-    "pct": 95
+    "pct": 67
    },
    {
     "rank": 4,
-    "pct": 95
+    "pct": 67
    },
    {
     "rank": 5,
-    "pct": 95
+    "pct": 67
    },
    {
     "rank": 6,
-    "pct": 88
+    "pct": 67
    },
    {
     "rank": 7,
-    "pct": 88
+    "pct": 67
    },
    {
     "rank": 8,
-    "pct": 88
+    "pct": 67
    },
    {
     "rank": 9,
-    "pct": 81
+    "pct": 67
    },
    {
     "rank": 10,
-    "pct": 70
+    "pct": 67
    },
    {
     "rank": 11,
-    "pct": 70
+    "pct": 67
    },
    {
     "rank": 12,
@@ -224,7 +224,7 @@
    {
     "pct": 0,
     "name": "Boston_0006a90d-cf16-4cd8-a42f-ec8aadfb0f61.jpeg",
-    "why": "building"
+    "why": "part"
    },
    {
     "pct": 0,
@@ -249,7 +249,7 @@
    {
     "pct": 0,
     "name": "Boston_004d7177-d2ae-415b-a46e-4ae95f353d59.jpeg",
-    "why": "building"
+    "why": "part"
    },
    {
     "pct": 0,
@@ -259,7 +259,7 @@
    {
     "pct": 0,
     "name": "Boston_0023c57e-cdaf-47d3-aa24-6d01b19c70b7.jpeg",
-    "why": "building"
+    "why": "part"
    },
    {
     "pct": 0,
@@ -3839,7 +3839,7 @@
   "top20": [
    {
     "pct": 23,
-    "why": "building"
+    "why": "part"
    },
    {
     "pct": 23,
@@ -3859,7 +3859,7 @@
    },
    {
     "pct": 1,
-    "why": "building"
+    "why": "part"
    },
    {
     "pct": 1,
@@ -3867,19 +3867,7 @@
    },
    {
     "pct": 1,
-    "why": "building"
-   },
-   {
-    "pct": 1,
-    "why": "building"
-   },
-   {
-    "pct": 1,
-    "why": "building"
-   },
-   {
-    "pct": 1,
-    "why": "whole"
+    "why": "part"
    },
    {
     "pct": 1,
@@ -3903,11 +3891,23 @@
    },
    {
     "pct": 1,
-    "why": "building"
+    "why": "whole"
    },
    {
     "pct": 1,
     "why": "building"
+   },
+   {
+    "pct": 1,
+    "why": "part"
+   },
+   {
+    "pct": 1,
+    "why": "building"
+   },
+   {
+    "pct": 1,
+    "why": "part"
    },
    {
     "pct": 1,

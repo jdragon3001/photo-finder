@@ -305,19 +305,22 @@ function rank() {
   order = idx.map((_, j) => j).sort((a, b) => s[b] - s[a]).map(j => idx[j]);
   const tab = MATCH[Math.min(4, examples.length)], own = new Map(idx.map((i, j) => [i, pctOf(tab, s0[j])]));
   let lo = 100;
-  for (const i of order) { lo = Math.min(lo, own.get(i)); matchPct.set(i, lo); }   // never higher than a result above it
+  for (const i of order) {   // never higher than a result above it; a photo marked yes shows its own number and lowers no other
+    if (marks.yes.has(scan.keys[i])) { matchPct.set(i, own.get(i)); continue; }
+    lo = Math.min(lo, own.get(i)); matchPct.set(i, lo);
+  }
 }
 
 // ---------- percentage match (display only: read from the ranking's own numbers, changes nothing in it) ----------
 // From the photo's best-unit score s0 alone (its cosine to the examples' mean; it does not depend on the rest of the folder), mapped to
 // "of 100 photos with this score, this many were the searched style" by eval/match.py: isotonic fit on dev searches, with the style
-// weighted to 1 photo in 100 of the folder, one table per number of examples (4 = four or more), capped at 95. Scores 0.00-0.95 in
-// steps of 0.01. Shown as a running minimum down the order, so a number never rises below a higher-ranked result.
+// weighted to 1 photo in 100 of the folder, one table per number of examples (4 = four or more), capped at the share seen at the top
+// on styles the fit had not seen (67-72%). Scores 0.00-0.95 in steps of 0.01. Shown as a running minimum down the order, so a number never rises below a higher-ranked result.
 const MATCH = {
-  1: [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,4,4,4,5,5,6,7,7,7,7,8,10,10,12,12,13,14,14,15,18,18,20,20,20,20,22,22,26,26,28,31,34,34,34,34,40,40,43,46,46,50,50,50,52,54,64,64,64,69,72,77,77,77,84,84,89,91,91,91,91,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94],
-  2: [0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,4,4,5,5,6,7,8,8,9,9,11,11,13,13,13,15,16,16,16,20,20,20,23,24,24,24,31,31,32,32,35,35,38,45,45,46,49,49,51,51,59,61,61,61,62,67,67,67,71,74,76,80,91,91,91,91,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93,93],
-  3: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,3,4,4,4,6,6,7,7,8,9,9,11,12,13,14,15,15,16,18,19,20,20,22,22,24,28,28,29,33,33,33,36,36,36,43,44,48,52,52,52,57,58,62,62,62,63,66,70,70,70,78,80,80,90,90,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91],
-  4: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,3,3,4,4,4,5,6,7,7,8,9,10,11,12,13,15,15,15,19,19,19,20,20,23,23,24,26,29,30,30,33,33,38,39,40,45,45,48,48,52,57,57,57,64,64,64,64,65,70,70,70,80,86,86,86,88,88,88,88,88,88,95,95,95,95,95,95,95,95,95,95]
+  1: [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,4,4,4,5,5,6,7,7,7,7,8,10,10,12,12,13,14,14,15,18,18,20,20,20,20,22,22,26,26,28,31,34,34,34,34,40,40,43,46,46,50,50,50,52,54,64,64,64,69,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72],
+  2: [0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,4,4,5,5,6,7,8,8,9,9,11,11,13,13,13,15,16,16,16,20,20,20,23,24,24,24,31,31,32,32,35,35,38,45,45,46,49,49,51,51,59,61,61,61,62,67,67,67,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],
+  3: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,3,4,4,4,6,6,7,7,8,9,9,11,12,13,14,15,15,16,18,19,20,20,22,22,24,28,28,29,33,33,33,36,36,36,43,44,48,52,52,52,57,58,62,62,62,63,66,70,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71],
+  4: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,3,3,4,4,4,5,6,7,7,8,9,10,11,12,13,15,15,15,19,19,19,20,20,23,23,24,26,29,30,30,33,33,38,39,40,45,45,48,48,52,57,57,57,64,64,64,64,65,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67,67]
 };
 let matchPct = new Map();
 function pctOf(tab, v) {
@@ -347,9 +350,9 @@ function matchOf(i) {
   if (!(k >= 0 && g.b[k])) return { kind: 'whole', W: g.W, H: g.H };
   return boxShown(g.b[k], g.W, g.H) ? { kind: 'building', box: g.b[k], W: g.W, H: g.H } : { kind: 'part', W: g.W, H: g.H };
 }
-// A building box is drawn only when it covers at least 5% of the photo and is not a strip under 15% wide along its edge: on street
-// photos the other boxes were often trees, walls or blurred strips (eval/match_box.py: 94% of the boxes kept are on a building, against
-// 88% of all; on dev photos 100% against 99%)
+// A building box is drawn only when it covers at least 5% of the photo and is not a strip under 15% wide along its edge. On 133 boxes
+// from street photos, 118 were on a building; of the 107 this rule keeps, 101 are (the 26 it drops held 9 trees, walls or blurred
+// strips and 17 buildings). eval/match_box.py, labels by a blind reader.
 function boxShown(b, W, H) {
   const w = (b[2] - b[0]) / W, h = (b[3] - b[1]) / H, edge = Math.min(b[0] / W, b[1] / H, 1 - b[2] / W, 1 - b[3] / H) < 0.01;
   return w * h >= 0.05 && !(edge && Math.min(w, h) < 0.15);
@@ -415,7 +418,8 @@ function renderResults(reset) {
     const pc = Math.round(matchPct.get(i) ?? 0), pe = document.createElement('span');
     pe.className = 'pct'; pe.dataset.testid = 'match'; pe.dataset.pct = pc; pe.textContent = `${pc}% match`;
     pe.title = `In our tests, about ${pc} in 100 photos this close to the examples were the same style. A low number means the photo `
-      + 'does not look much like your examples, even if it is near the top. A result never shows a higher number than the ones above it.';
+      + 'does not look much like your examples, even if it is near the top. A result never shows a higher number than the results above it, '
+      + 'so some show less than their own. A photo you marked yes shows its own number.';
     t.append(pe);
     const m = matchOf(i);
     if (m) {

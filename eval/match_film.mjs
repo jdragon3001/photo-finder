@@ -31,7 +31,7 @@ const srv = await startServer();
 const browser = await launch();
 const out = fs.existsSync('results/v2/match_film.json') ? JSON.parse(fs.readFileSync('results/v2/match_film.json', 'utf8')) : {};
 const shots = async (page, name) => {
-  const go = () => page.evaluate(() => document.querySelector('[data-testid=result]')?.scrollIntoView({ block: 'start' }));
+  const go = () => page.evaluate(() => { const r = document.querySelector('[data-testid=result]'); if (!r) return; r.scrollIntoView({ block: 'start' }); const h = document.querySelector('.toolbar'); window.scrollBy(0, -((h && getComputedStyle(h).position === 'sticky' ? h.getBoundingClientRect().height : 0) + 16)); });
   await go(); await page.waitForTimeout(500);
   await page.screenshot({ path: `${FILM}/match-${name}-desktop.png` });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -43,9 +43,10 @@ const shots = async (page, name) => {
 const look = async (page, when) => {
   const tiles = await page.$$eval('[data-testid=result]', ts => ts.map(t => ({ rank: +t.dataset.rank, name: t.dataset.name,
     pct: t.querySelector('[data-testid=match]') ? +t.querySelector('[data-testid=match]').dataset.pct : null,
-    text: t.querySelector('[data-testid=match]')?.textContent, why: t.dataset.match || null })));
+    text: t.querySelector('[data-testid=match]')?.textContent, why: t.dataset.match || null, yes: t.classList.contains('yes') })));
   check(tiles.length >= 20 && tiles.every(t => t.pct !== null && t.text === `${t.pct}% match`), `${when}: every shown result says "N% match" (${tiles.length} shown)`);
-  check(tiles.every((t, r) => r === 0 || t.pct <= tiles[r - 1].pct), `${when}: the numbers never rise down the list`);
+  const unmarked = tiles.filter(t => !t.yes);   // a photo marked yes shows its own number
+  check(unmarked.every((t, r) => r === 0 || t.pct <= unmarked[r - 1].pct), `${when}: the numbers never rise down the list (photos marked yes aside)`);
   say(`${when}: top 20 ${tiles.slice(0, 20).map(t => t.pct).join(' ')}`);
   return tiles;
 };
@@ -86,7 +87,13 @@ try {
     await page.waitForTimeout(800);
     await page.locator('[data-testid=result]').nth(0).hover(); await page.locator('[data-testid=result]').nth(0).getByTestId('mark-no').click();
     await page.waitForTimeout(1200);
-    await look(page, `${run} after marking`);
+    const before = await look(page, `${run} after marking`);
+    // a yes on a low result (the 30th): it moves up with its own low number, and the numbers of the others do not drop to it
+    await page.locator('[data-testid=result]').nth(29).hover(); await page.locator('[data-testid=result]').nth(29).getByTestId('mark-yes').click();
+    await page.waitForTimeout(1200);
+    const after = await look(page, `${run} after a yes on the 30th`);
+    const top = ts => ts.filter(t => !t.yes).slice(0, 10).map(t => t.pct);
+    check(Math.min(...top(after)) >= Math.min(...top(before)) - 25 || Math.max(...top(before)) < 5, `${run}: a yes on a low result does not pull the top numbers down (top 10 before ${top(before).join(' ')}, after ${top(after).join(' ')})`);
     check(!errors.length, `${run}: no page errors ${errors.join(' | ')}`);
     if (run === 'absent' && !process.env.SKIP_BOXES) {   // the boxes drawn on street photos, for match_box.py: the same scanned folder searched with 15 dev example sets
       const sets = JSON.parse(fs.readFileSync('cache/match/box_examples.json', 'utf8'));

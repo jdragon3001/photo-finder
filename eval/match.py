@@ -69,13 +69,18 @@ def scores(U, ex, pool):
 def collect():
     U, D = im.load()
     f = im.scorer(U, D, "page")
+    fcrop = im.scorer(U, D, "page,q=crop")
     rows = defaultdict(list)
 
     def add(kind, style, t, shape, k, ex, pool, lab):
-        s0, s0w, nn, bgz = scores(U, ex, pool)
         info = {}
-        r = f(ex, pool, info)
-        assert np.allclose(info["s0"], s0, atol=1e-5), "s0 differs from the scorer's"
+        if kind == "dev_crop":   # each example is its largest building crop, close to a building chosen in the page
+            r = fcrop(ex, pool, info)
+            s0 = info["s0"]; s0w = nn = bgz = np.full(len(pool), np.nan)
+        else:
+            s0, s0w, nn, bgz = scores(U, ex, pool)
+            r = f(ex, pool, info)
+            assert np.allclose(info["s0"], s0, atol=1e-5), "s0 differs from the scorer's"
         rank = np.empty(len(pool), np.int32); rank[np.argsort(-r, kind="stable")] = np.arange(len(pool))
         n = len(pool)
         for key, v in (("kind", [kind] * n), ("style", [style] * n), ("trial", [t] * n), ("shape", [shape] * n), ("k", [k] * n),
@@ -93,6 +98,8 @@ def collect():
                 for k in (4, 3, 2, 1):
                     ex = exall[:k]
                     add("dev", T["style"], ti, shape, k, ex, pool, lab)
+                    if ti in TEST_T and k in (4, 1):
+                        add("dev_crop", T["style"], ti, shape, k, ex, pool, lab)
                     if ti in TEST_T:   # the same search with the searched style taken out of the folder
                         keep = lab != 1
                         add("dev_absent", T["style"], ti, shape, k, ex, [p for p, m in zip(pool, keep) if m], lab[keep])
@@ -118,18 +125,17 @@ PRIOR = 0.01            # the folder is assumed to hold 1 photo of the searched 
 GRID = np.round(np.arange(0.00, 0.951, 0.01), 2)   # the page interpolates between these scores
 
 
-def table(v, y, prior):
-    """isotonic fit of 'is the style' on the score, with the style's photos weighted down to the assumed share of the folder; the top
-    is capped at the share of the style among fit photos the fit puts at 90% or more, and never above 95%, so a step fitted on a
-    handful of photos never shows certainty"""
+def iso(v, y, prior):
+    """isotonic fit of 'is the style' on the score, with the style's photos weighted down to the assumed share of the folder"""
     from sklearn.isotonic import IsotonicRegression
     prev = y.mean()
     w = np.where(y, prior / prev, (1 - prior) / (1 - prev))
-    ir = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(v, y, sample_weight=w)
-    p = ir.predict(v)
-    hi = p >= 0.9
-    cap = min(0.95, float(np.average(y[hi], weights=w[hi])) if hi.sum() >= 50 else 0.9)
-    return np.minimum(ir.predict(GRID), cap), cap
+    return IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(v, y, sample_weight=w).predict(GRID)
+
+
+def weights(y, prior):
+    prev = y.mean()
+    return np.where(y, prior / prev, (1 - prior) / (1 - prev))
 
 
 def shown(tab, v):
@@ -137,33 +143,50 @@ def shown(tab, v):
 
 
 def fit():
+    """Every reported dev number comes from tables built without the searched style (leave one style out), so no photo of that style,
+    example or pool, was seen by the fit; the shipped tables are fitted on all 15 styles' fit trials and capped at the real share
+    seen out of style at the top (step 1). A second isotonic step fitted on out-of-style predictions was tried and was worse at the top."""
     z = dict(np.load(f"{OUT}/rows.npz"))
-    kind, k, tr, lab, rank, s0 = z["kind"], z["k"], z["trial"], z["lab"], z["rank"], z["s0"]
+    kind, k, tr, lab, rank, s0, style = z["kind"], z["k"], z["trial"], z["lab"], z["rank"], z["s0"], z["style"]
     y = lab == 1
     isfit = np.isin(tr, list(FIT_T))
-    tabs, caps = {}, {}
+    dev = kind == "dev"
+    styles = sorted(set(style[dev].tolist()))
+    # 1. the cap: the real share of the style among fit-trial photos that a table fitted without their style puts at 80% or more
+    caps = {}
     for kk in (1, 2, 3, 4):
-        m = (kind == "dev") & isfit & (k == kk)
-        tabs[kk], caps[kk] = table(s0[m], y[m], PRIOR)
+        Pf = np.zeros(len(s0)); m_all = dev & isfit & (k == kk)
+        for st in styles:
+            Pf[m_all & (style == st)] = shown(iso(s0[m_all & (style != st)], y[m_all & (style != st)], PRIOR), s0[m_all & (style == st)])
+        hi = Pf[m_all] >= 0.8
+        caps[kk] = min(0.95, float(np.average(y[m_all][hi], weights=weights(y[m_all], PRIOR)[hi])))
+    # 2. the shipped tables, from all 15 styles' fit trials
+    tabs = {kk: np.minimum(iso(s0[dev & isfit & (k == kk)], y[dev & isfit & (k == kk)], PRIOR), caps[kk]) for kk in (1, 2, 3, 4)}
+    # 3. every dev number below comes from a table fitted without the searched style; realistic numbers from the shipped table
     P = np.zeros(len(s0))
-    for kk in tabs:
-        P[k == kk] = shown(tabs[kk], s0[k == kk])
-    sid = np.unique(np.char.add(np.char.add(kind.astype(str), z["style"].astype(str)),
+    for kk in (1, 2, 3, 4):
+        base = dev & isfit & (k == kk)
+        for st in styles:
+            tab = np.minimum(iso(s0[base & (style != st)], y[base & (style != st)], PRIOR), caps[kk])
+            m = np.char.startswith(kind.astype(str), "dev") & ~isfit & (style == st) & (k == kk)
+            P[m] = shown(tab, s0[m])
+        m = np.char.startswith(kind.astype(str), "real") & (k == kk)
+        P[m] = shown(tabs[kk], s0[m])
+    sid = np.unique(np.char.add(np.char.add(kind.astype(str), style.astype(str)),
                                 np.char.add(np.char.add(tr.astype(str), z["shape"].astype(str)), k.astype(str))), return_inverse=True)[1]
     res = {"prior": PRIOR, "cap": caps, "kinds": {}}
     pct = lambda a: [round(float(x) * 100, 1) for x in np.percentile(a, [10, 25, 50, 75, 90])] if len(a) else None  # noqa: E731
-    for kd in ("dev", "dev_absent", "real_owner", "real_absent"):
-        m = (kind == kd) & ~(isfit & (kind == "dev"))
+    for kd in ("dev", "dev_absent", "dev_crop", "real_owner", "real_absent"):
+        m = (kind == kd) & ~isfit
         for kk in ((4, 1) if kd.startswith("dev") else (3,)):
             mk = m & (k == kk)
             top = mk & (rank < 20)
-            # shown with the running minimum down the order, as the page shows it
             idx = np.where(top)[0]
             idx = idx[np.lexsort((rank[idx], sid[idx]))]
             runs = np.split(idx, np.where(np.diff(sid[idx]))[0] + 1)
             Pm = np.zeros(len(s0))
             first, rises = [], 0
-            for r in runs:
+            for r in runs:   # shown with the running minimum down the order, as the page shows it
                 Pm[r] = np.minimum.accumulate(P[r])
                 first.append(Pm[r[0]])
                 rises += int((np.diff(np.round(P[r] * 100)) > 0).sum())
@@ -175,25 +198,25 @@ def fit():
                 "share of top-20 photos shown 50% or more": round(float((Pm[top] >= 0.5).mean()), 3),
                 "share of top-20 photos shown under 20%": round(float((Pm[top] < 0.2).mean()), 3),
                 "adjacent top-20 pairs where the lower one has the higher own number": round(rises / max(1, sum(len(r) - 1 for r in runs)), 3),
+                "own number lowered by the running minimum, mean points": round(float((P[top] - Pm[top]).mean() * 100), 1),
             }
-    # calibration on the test trials (weighted to the assumed share): shown vs real, by band
     rel = {}
-    for kk in (4, 1):
-        m = (kind == "dev") & ~isfit & (k == kk)
-        prev = y[m].mean(); w = np.where(y[m], PRIOR / prev, (1 - PRIOR) / (1 - prev))
-        rows = []
-        for lo, hi in ((0, .05), (.05, .1), (.1, .2), (.2, .3), (.3, .5), (.5, .7), (.7, 1.01)):
-            b = (P[m] >= lo) & (P[m] < hi)
-            if b.sum() >= 20:
-                rows.append({"band": f"{lo:.0%}-{min(hi, 1):.0%}", "shown": round(float(np.average(P[m][b], weights=w[b])) * 100, 1),
-                             "real": round(float(np.average(y[m][b], weights=w[b])) * 100, 1), "photos": int(b.sum())})
-        rel[f"k={kk}"] = rows
-    res["calibration on test trials"] = rel
+    for kd in ("dev", "dev_crop"):
+        for kk in (4, 1):
+            m = (kind == kd) & ~isfit & (k == kk)
+            w = weights(y[m], PRIOR)
+            rows = []
+            for lo, hi in ((0, .05), (.05, .1), (.1, .2), (.2, .3), (.3, .5), (.5, .7), (.7, .85), (.85, 1.01)):
+                b = (P[m] >= lo) & (P[m] < hi)
+                if b.sum() >= 20:
+                    rows.append({"band": f"{lo:.0%}-{min(hi, 1):.0%}", "shown": round(float(np.average(P[m][b], weights=w[b])) * 100, 1),
+                                 "real": round(float(np.average(y[m][b], weights=w[b])) * 100, 1), "photos": int(b.sum()), "real matches": int(y[m][b].sum())})
+            rel[f"{kd} k={kk}"] = rows
+    res["calibration on test trials, tables fitted without the searched style"] = rel
     json.dump(res, open("results/v2/match_fit.json", "w"), indent=1)
     json.dump({"grid": [float(GRID[0]), float(GRID[-1]), 0.01], **{str(kk): [round(float(x) * 100, 1) for x in tabs[kk]] for kk in tabs}},
               open("results/v2/match_table.json", "w"))
     print(json.dumps(res, indent=1))
-
 
 if __name__ == "__main__":
     {"collect": collect, "fit": fit}[sys.argv[1]]()

@@ -693,3 +693,77 @@ detailed scan); see the final lines for the box, ranking A/B, pick and label che
 Final lines, rerun after the fixes: pick_box 11/11 checks pass (including both new steps); ranking against main identical in 20/20
 saved searches (closeness_ab.json); pick_film and closeness_film (labels a prefix of the order before and after one yes and one no,
 divider after the last labelled row) pass.
+
+## A percentage match on every result, and a box only where it holds (2026-12-30, branch buildings-label-off)
+
+**Why the label went.** The owner searched a 2,600-photo city album with four Tudor house photos; the first 25 results were labelled
+"Looks very similar" (brick alleys, rowhouses, a taxi). The label counted photos 3.3 standard deviations above the folder's own mean,
+so it said "stands out in this folder", never "looks like the examples". A folder with none of the style was never tested. It is
+switched off (6cc381c) and replaced.
+
+**The number.** Each result shows "N% match", computed from its best-unit score s0 alone (the cosine of its best unit, whole photo or
+building, to the examples' mean). s0 depends only on the photo and the examples, never on the rest of the folder. Album-independent
+alternatives compared on dev searches (whole photo only, nearest single example, s0 against a fixed background of 1,000 photos)
+separate matches from non-matches about equally (pooled AUC 0.953-0.977); the background version was slightly better but would need
+a background shipped with the page, so s0 was kept. eval/match.py maps s0 to "of 100 photos with this score, this many were the
+searched style": an isotonic fit on dev trials 0, 10, 20, 30, 40 (15 classes, shapes A/B/C), one table each for 1, 2, 3 and 4 or more
+examples, with the style weighted to 1 photo in 100 of the folder (dev folders hold about 5 in 100; a researcher's own album usually
+fewer). Every number below comes from tables fitted without the searched style (leave one style out), because a review found that the
+test trials share every true-match photo of a style with the fit trials. The top is capped at the share of real matches seen there on
+unseen styles: 67% with four examples, 70-72% with fewer. (A second isotonic step on out-of-style predictions was tried and was worse
+at the top.)
+
+Calibration on unseen styles, test trials (shown vs real share): four examples 15 vs 15, 24 vs 23, 38 vs 39, 63 vs 61; one example
+14 vs 15, 23 vs 22, 38 vs 39, but 60 vs 41 in the 50-70% band and 72 vs 66 above. So with one example, numbers between 50 and 70 are
+too high by about 20 points.
+
+**With and without the style in the folder** (top 20 of each search, as shown; 10th / 50th / 90th percentile):
+
+| searches | real matches | other photos | the number 1 result | top-20 photos at 50% or more |
+|---|---|---|---|---|
+| dev, 4 examples (225 searches) | 14 / 45 / 67% | 5 / 23 / 58% | 28 / 63 / 67% | 41% |
+| dev with the style taken out of the folder | - | 2 / 14 / 48% | 15 / 37 / 67% | 9% |
+| dev, 1 example | 10 / 34 / 72% | 4 / 16 / 46% | 26 / 52 / 72% | 27% |
+| dev, 1 example, style taken out | - | 2 / 11 / 43% | 13 / 33 / 72% | 8% |
+| realistic album, owner's case (3 Tribune photos) | 36 / 71 / 71% | 15 / 46 / 71% | 71 / 71 / 71% | 67% |
+| realistic album, no neo-Gothic building left | - | 0 / 10 / 52% | 9 / 52 / 71% | 10% |
+
+**On the page** (match_film.mjs, the real page with the real models):
+
+- Style present: 450 street photos plus 16 Tudor houses downloaded from Flickr through Openverse (not Wikimedia Commons), searched
+  with 4 other Tudor photos as examples. The 11 top results are Tudor houses at 67% (the most any result can show with 4 examples),
+  the 12th Tudor house shows 32%, and every street photo shows 0 or 1%. Four Tudor houses ranked lower and show 0 to 1%.
+- Style absent: the same 4 Tudor examples against the 450 street photos alone, after the detailed scan. All of the top 20 show 0%.
+- The owner's own album (numbers only, run locally; no photo was looked at or sent anywhere): 23%, 23%, 3%, 2%, 2%, then 1% and below.
+- Marking a photo yes keeps its own number and does not lower the numbers above it; a yes on the 30th result left the top 10
+  unchanged. The numbers never rise down the list in any of the three searches.
+
+**Every check rerun on this branch:** ranking A/B against main 20 of 20 searches identical; frozen check 0 failures; C5 lowest
+cosine 1.00000; C8 1,000 photos in 34.9 s; pass2 259 of 259 boxes the same; C6 passes (18 right, 20 after feedback, no outside
+hosts); details_top20 all 6 match the harness; pick_film, pick_box and pick_memory pass (peak graphics memory 9,046 MB while
+outlining, 7,276 MB in the detailed scan); match_film present, absent and album pass. A fresh review of the diff found no ranking or
+missing-number bug; its one wording fix (the tooltip now says a photo marked yes shows its own number) is in.
+
+Limits, plainly: the number is low in most folders without the style, but not always. With the style removed from dev folders the
+top result still showed 55% or more in a quarter of searches; in the realistic album without any neo-Gothic building, half the
+searches showed 52% or more at the top (night skylines and glass towers that look alike to the model). The number says how often
+photos that look this alike were the style in our tests, not that this photo is. Not measured: a chosen building or drawn box as the
+example (dev examples are whole buildings whose largest crop is nearly the whole photo, so the check moved nothing), more than four
+examples, and the numbers before the detailed scan (whole photos only, so they read a little lower until it has checked a photo).
+
+**Rank and number can disagree.** The order also uses neighbours (diffusion), details and marks, so in 31% of neighbouring pairs in a
+dev top 20 the lower photo's own number was higher (38% with the style removed). Rounding to 10 still left about a quarter. The page
+shows a running minimum down the order: a number never rises, it is never above the photo's own number, and it is lowered by about
+4-5 points on average; the tooltip says some show less than their own. A photo marked yes keeps its own number and lowers no other,
+because a yes can lift a low photo to the top (a review caught that it would otherwise pull every number below it down). The ranking
+is unchanged: 20/20 saved searches identical to main (match_ab.json).
+
+**The box.** A blind reader labelled what 240 boxes from dev and realistic searches show, and 133 building boxes from the street-level
+folder searched with 15 dev example sets. Building boxes from dev and realistic: 220 of 221 on a building as drawn today (the 19
+detail boxes: 18 right). Street: 118 of 133 (trees, walls, blurred edge strips, one sign). Rules were compared on one half of each
+sample and judged on the other. Chosen: draw a building box only when it covers at least 5% of the photo and is not a strip under 15%
+wide along the edge. Street: 101 of the 107 kept are on a building (94%; check half 50 of 53, against 58 of 66 before); the 26 dropped
+held 9 wrong and 17 right boxes. Dev and realistic: all 206 kept are right. The counts of wrong boxes are small (3 against 8 on the
+street check half), so the 94% is a rough figure. A dropped box says "Matched on a small part" ("too small or too close to the edge
+to outline reliably"), not "the whole photo", which would be untrue. Detail boxes are small by nature and stay as they are. Remaining
+misses on street photos: trees and walls that fill a large box. Screenshots: film/match-present-*, film/match-absent-*.

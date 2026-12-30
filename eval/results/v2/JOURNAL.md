@@ -291,3 +291,12 @@ A result marked "somewhat similar" could appear above one marked "very similar",
 order. Now the label is read from the order itself, so it can never be out of place. We also kept only one label: "Looks very
 similar" was right more than 8 times in 10 on our test searches, while "somewhat similar" was close to a coin toss, so it and "less
 similar" are gone. The line under the very similar results stays. The order of the results did not change.
+
+## 2026-12-30 A number instead of a label
+
+A search with four Tudor houses in a city album with no Tudor house marked brick alleys and a taxi "Looks very similar". The label only
+compared photos with the rest of the folder, so something always looked "very similar". Now every result shows a percentage match
+worked out from that photo and your examples alone: of 100 photos that look this alike, how many were the style in our tests. In the
+same city album the Tudor search now shows 23% for the closest two and 3% or less for everything else; in a test folder with real Tudor houses, 11 of them show
+67% (the most a search with four examples can show) and the street photos 0 or 1%. The numbers never go up as you scroll down. We also stopped drawing the "matched on this building" box on tiny or edge-of-photo
+boxes, which on street photos were often trees or blurred strips.

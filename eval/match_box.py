@@ -164,14 +164,16 @@ def score(sample="cache/match/sample.json", labels="results/v2/match_box_labels.
     """precision (box on a building or architectural detail) and how many boxes stay, per rule, on each half"""
     S = {b["id"]: b for b in json.load(open(sample))}
     L = {int(r["id"]): r["label"] for r in csv.DictReader(open(labels))}
-    res = {}
+    det = [i for i, b in S.items() if b["kind"] == "detail"]
+    res = {"detail boxes (the rule does not apply to them)": {"boxes": len(det), "on a building or detail": sum(L[i] in ("B", "D") for i in det)}}
+    S = {i: b for i, b in S.items() if b["kind"] == "building"}   # the rule applies to building boxes only, as in app.js boxShown
     for name, rule in RULES.items():
         row = {}
         for half in ("rules", "check"):
             ids = [i for i, b in S.items() if b["half"] == half and i in L]
             kept = [i for i in ids if rule(feats(S[i]))]
             good = sum(L[i] in ("B", "D") for i in kept)
-            row[half] = {"boxes": len(ids), "kept": len(kept), "on a building or detail": good,
+            row[half] = {"boxes": len(ids), "kept": len(kept), "on a building or detail": good, "wrong kept": len(kept) - good,
                          "precision": round(good / max(1, len(kept)), 3)}
         res[name] = row
         print(f"{name:45s} rules half: {row['rules']['precision']:.3f} of {row['rules']['kept']}/{row['rules']['boxes']} kept | "
