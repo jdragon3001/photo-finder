@@ -60,7 +60,7 @@ try {
     if (full) allowDownloads(page);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+    await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
     await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
     await page.setInputFiles('[data-testid=example-input]', EX);
     if (!full) await page.getByTestId('consent-later').click({ timeout: 20000 });

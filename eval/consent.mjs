@@ -39,7 +39,7 @@ const scanFolder = async page => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   const { reqs, errors } = watch(page);
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await ready(page);
   check(!(await page.getByTestId('consent').isVisible()), 'no question before any example or folder');
   await page.setInputFiles('[data-testid=example-input]', EX.slice(0, 2).map(p => path.resolve(p)));
@@ -81,7 +81,7 @@ const scanFolder = async page => {
     args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=metal'] });
   const page = ctx.pages()[0] || await ctx.newPage();
   const { reqs, errors } = watch(page);
-  await page.goto('http://127.0.0.1:61365/buildings/');
+  await page.goto('http://127.0.0.1:61365/buildings/app.html');
   await ready(page);
   await page.setInputFiles('[data-testid=example-input]', EX.slice(0, 2).map(p => path.resolve(p)));
   await page.waitForTimeout(4000);

@@ -39,7 +39,7 @@ try {
   allowDownloads(page);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (/box|Error/i.test(m.text()) && !/onnxruntime|W:onnx/.test(m.text())) say('  console:', m.text().slice(0, 300)); });
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
   await page.setInputFiles('[data-testid=example-input]', [path.resolve(EX)]);
   await page.waitForFunction(() => window.__app.state().outlines?.[0] && window.__app.state().picker === 0, null, { timeout: 600000 });

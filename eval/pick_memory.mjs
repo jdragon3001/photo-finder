@@ -39,13 +39,13 @@ try {
   await ctx.route(/huggingface\.co\/hubber3001\/find-buildings-models\/resolve\/[0-9a-f]+\/(.+)$/, (route, req) =>
     route.fulfill({ status: 302, headers: { location: `http://127.0.0.1:${models.address().port}/${req.url().match(/resolve\/[0-9a-f]+\/(.+)$/)[1]}`, 'access-control-allow-origin': '*' } }));
   if (OLD) for (const f of ['app.js', 'detect-worker.js']) {
-    const body = execFileSync('git', ['show', `${OLD}:web/buildings/${f}`], { encoding: 'utf8' });
-    await ctx.route(`**/buildings/${f}`, async route => { const r = await route.fetch(); await route.fulfill({ response: r, body }); });
+    const body = execFileSync('git', ['show', `${OLD}:web/buildings/app.html${f}`], { encoding: 'utf8' });
+    await ctx.route(`**/buildings/app.html${f}`, async route => { const r = await route.fetch(); await route.fulfill({ response: r, body }); });
   }
   const page = await ctx.newPage();
   allowDownloads(page);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/${process.env.LOWMEM ? '?lowmem=1' : ''}`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html${process.env.LOWMEM ? '?lowmem=1' : ''}`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
   await phase('page with the style model');
   await page.setInputFiles('[data-testid=example-input]', [path.resolve(EX)]);

@@ -29,7 +29,7 @@ try {
   const page = await ctx.newPage();
   allowDownloads(page);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
   await page.evaluate(() => { window.__lastScan = null; });
   await page.setInputFiles('[data-testid=folder-input]', path.resolve('data/v2/folders/pass2-small'));

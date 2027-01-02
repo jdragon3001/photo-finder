@@ -26,7 +26,7 @@ async function one(kind) {
   page.on('pageerror', e => console.log(`  [${kind}] pageerror`, e.message));
   await page.goto(base + '/nothing');
   await page.evaluate(() => new Promise(r => { const q = indexedDB.deleteDatabase('find-buildings-3'); q.onsuccess = q.onerror = q.onblocked = r; }));
-  await page.goto(base + '/buildings/');
+  await page.goto(base + '/buildings/app.html');
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 180000 });
   await page.setInputFiles('[data-testid=example-input]', ref.examples.map(p => path.resolve(p)));
   await page.waitForFunction(n => window.__app.state().examples === n, ref.examples.length, { timeout: 60000 });

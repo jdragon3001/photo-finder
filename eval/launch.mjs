@@ -13,7 +13,7 @@ export async function openPage(browser, base, ctxOpts = {}) {
   allowDownloads(page);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(base + '/buildings/');
+  await page.goto(base + '/buildings/app.html');
   await page.waitForFunction(() => document.getElementById('loading').dataset.state, null, { timeout: 180000 });
   const state = await page.getAttribute('#loading', 'data-state');
   if (state !== 'ready') throw new Error('model did not load: ' + (await page.textContent('#loading')));

@@ -149,6 +149,7 @@ let scan = null;        // { id, name, keys[], embs: Float32Array, meta: [{path,
 let scanning = false, pass2Active = false;   // the detector never starts during a quick scan
 let order = [], shown = 0;
 const liveFiles = new Map();   // photo key -> File, only for the folder chosen in this visit
+let saved = new Set();         // photo keys the user saved in this scanned folder, kept in its scan record
 const urls = new Map();
 const urlOf = b => { if (!urls.has(b)) urls.set(b, URL.createObjectURL(b)); return urls.get(b); };
 // The two scans each have a row in #scans: a state line, a bar and (scan 2) a help line.
@@ -411,9 +412,9 @@ function renderResults(reset) {
   for (let r = shown; r < end; r++) {
     const i = order[r], key = scan.keys[i], meta = scan.meta[i];
     const t = document.createElement('div');
-    t.className = 'tile' + (marks.yes.has(key) ? ' yes' : '');
+    t.className = 'tile' + (marks.yes.has(key) ? ' yes' : '') + (saved.has(key) ? ' saved' : '');
     t.dataset.testid = 'result'; t.dataset.key = key; t.dataset.name = meta.path; t.dataset.rank = r + 1;
-    t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
+    t.innerHTML = `<img alt=""><span class="rank">#${r + 1}</span><div class="mark"><button class="y ${marks.yes.has(key) ? 'on' : ''}" data-testid="mark-yes" title="Yes, this is the style">✓</button><button class="fav ${saved.has(key) ? 'on' : ''}" data-testid="save" title="Save, to copy to a folder later">${saved.has(key) ? '\u2665' : '\u2661'}</button><button class="n" data-testid="mark-no" title="No, not this style">✗</button></div>`;
     t.querySelector('img').src = urlOf(meta.thumb);
     const pc = Math.round(matchPct.get(i) ?? 0), pe = document.createElement('span');
     pe.className = 'pct'; pe.dataset.testid = 'match'; pe.dataset.pct = pc; pe.textContent = `${pc}% match`;
@@ -434,10 +435,12 @@ function renderResults(reset) {
     t.onclick = () => openLight(key);
     t.querySelector('.y').onclick = e => { e.stopPropagation(); mark(key, i, 'yes'); };
     t.querySelector('.n').onclick = e => { e.stopPropagation(); mark(key, i, 'no'); };
+    t.querySelector('.fav').onclick = e => { e.stopPropagation(); toggleSave(key); };
     grid.append(t);
   }
   shown = end;
   $('more').hidden = !(ready && shown < order.length);
+  renderSaveBar();
 }
 
 let detailOn = false;
@@ -739,7 +742,9 @@ new IntersectionObserver(es => {
 }, { rootMargin: '800px 0px' }).observe($('more'));
 
 // ---------- lightbox ----------
+let lightKey = '', plainView = false;
 async function openLight(key) {
+  lightKey = key; renderLightTools();
   const i = scan.keys.indexOf(key);
   let src = urlOf(scan.meta[i].thumb);
   const f = liveFiles.get(key);
@@ -747,10 +752,80 @@ async function openLight(key) {
   $('lightImg').src = src; $('lightbox').classList.add('open');
   const m = matchOf(i), c = $('lightCause');
   c.hidden = !m?.box;
+  $('lightOutline').hidden = !m?.box;
   if (m?.box) causeBox(c, m, m.W / m.H);
   $('lightCap').textContent = whySentence(m);
 }
-$('lightbox').onclick = () => $('lightbox').classList.remove('open');
+$('lightbox').onclick = () => { $('lightbox').classList.remove('open'); lightKey = ''; };
+function renderLightTools() {
+  $('lightwrap').classList.toggle('plain', plainView);
+  $('lightOutline').textContent = plainView ? 'Show outline (O)' : 'Hide outline (O)';
+  $('lightSave').innerHTML = saved.has(lightKey) ? '&#9829; Saved (S)' : '&#9825; Save (S)';
+}
+$('lightOutline').onclick = e => { e.stopPropagation(); plainView = !plainView; renderLightTools(); };
+$('lightSave').onclick = e => { e.stopPropagation(); toggleSave(lightKey); };
+addEventListener('keydown', e => {
+  if (!lightKey || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') $('lightbox').onclick();
+  else if (e.key === 'o' || e.key === 'O') $('lightOutline').onclick(e);
+  else if (e.key === 's' || e.key === 'S') $('lightSave').onclick(e);
+});
+
+// ---------- saving matches and copying them to a folder ----------
+async function toggleSave(key) {
+  if (saved.has(key)) saved.delete(key); else saved.add(key);
+  const t = [...$('grid').children].find(el => el.dataset.key === key);
+  if (t) { t.classList.toggle('saved', saved.has(key)); const b = t.querySelector('.fav'); b.classList.toggle('on', saved.has(key)); b.textContent = saved.has(key) ? '\u2665' : '\u2661'; }
+  if (lightKey === key) renderLightTools();
+  renderSaveBar();
+  const rec = await store.get('scans', scan.id);
+  if (rec) await store.put('scans', scan.id, { ...rec, saved: [...saved] });
+}
+const abovePct = () => { const p = +$('copyPct').value || 0; return order.filter(i => (matchPct.get(i) ?? 0) >= p).map(i => scan.keys[i]); };
+function renderSaveBar() {
+  const ready = !!(scan && examples.length && order.length);
+  $('saveBar').hidden = !ready;
+  if (!ready) return;
+  const n = [...saved].filter(k => scan.keys.includes(k)).length, m = abovePct().length;
+  $('copySaved').textContent = `Copy ${n} saved photo${n === 1 ? '' : 's'}`;
+  $('copySaved').disabled = !n || !canPickFolders;
+  $('copyAbove').textContent = `Copy ${m.toLocaleString()} photo${m === 1 ? '' : 's'}`;
+  $('copyAbove').disabled = !m || !canPickFolders;
+}
+$('copyPct').oninput = renderSaveBar;
+$('copySaved').onclick = () => copyToFolder([...saved].filter(k => scan.keys.includes(k)));
+$('copyAbove').onclick = () => copyToFolder(abovePct());
+
+// The originals are only at hand for a folder chosen in this visit. For one scanned earlier, the user picks the folder again and
+// each file is found by the same key the scan gave it (its path, size and date), so a changed file is not copied by mistake.
+async function copyToFolder(keys) {
+  let missing = keys.filter(k => !liveFiles.has(k));
+  if (missing.length) {
+    toast(`Choose the folder ${scan.name} again, so the original photos can be copied.`);
+    const src = await window.showDirectoryPicker({ id: 'buildings' }).catch(() => null);
+    if (!src) return;
+    const items = [];
+    await walk(src, '', items);
+    for (const it of items) liveFiles.set(`${scan.id}\u0000${it.path}|${it.file.size}|${it.file.lastModified}`, it.file);
+    missing = keys.filter(k => !liveFiles.has(k));
+  }
+  const dir = await window.showDirectoryPicker({ id: 'buildings-copy', mode: 'readwrite' }).catch(() => null);
+  if (!dir) return;
+  toast('Copying…');
+  let added = 0, had = 0;
+  for (const key of keys) {
+    const f = liveFiles.get(key);
+    if (!f) continue;
+    const name = scan.meta[scan.keys.indexOf(key)].path.replaceAll('/', ' - ');   // photos in subfolders can share a name
+    if (await dir.getFileHandle(name).then(() => true, () => false)) { had++; continue; }
+    const out = await (await dir.getFileHandle(name, { create: true })).createWritable();
+    await f.stream().pipeTo(out);
+    added++;
+  }
+  toast(`Copied ${added} photo${added === 1 ? '' : 's'} to ${dir.name}.`
+    + (had ? ` ${had} ${had === 1 ? 'was' : 'were'} already there.` : '')
+    + (missing.length ? ` ${missing.length} could not be found in the folder you chose.` : ''));
+}
 
 // ---------- example photos ----------
 async function addExamples(files) {
@@ -841,7 +916,8 @@ async function scanFiles(name, items) {
   scanRow(1, { state: todo.length ? `Finished ${todo.length.toLocaleString()} photos in ${fmtTook(secs)}. You can search now.` : `All ${items.length.toLocaleString()} photos were scanned on an earlier visit.`, pct: 1, mode: 'done' });
   scanning = false;
   items.forEach(it => liveFiles.set(keyOf(it), it.file));
-  await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now() });
+  const had = await store.get('scans', scanId);   // keep what the user saved when the folder is scanned again
+  await store.put('scans', scanId, { id: scanId, name, count: items.length, keys: items.map(keyOf), date: Date.now(), saved: had?.saved || [] });
   await refreshScans(scanId);
   await useScan(scanId, true);
   if (PASS2) pass2(scanId, items.map(it => ({ key: keyOf(it), file: it.file })));
@@ -928,6 +1004,7 @@ async function useScan(id, live = false) {
       : { state: `Checked ${p2done.toLocaleString()} of ${n.toLocaleString()} photos so far.`, pct: p2done / n, help: 'This scan is paused. Choose this folder again to finish it. Until then, photos it has not reached are ranked by the quick scan.', mode: 'wait' });
   }
   scan = { id, name: rec.name, keys: rec.keys, embs, meta, crops, det, detN, geo };
+  saved = new Set(rec.saved || []);
   mCache = { key: '', cols: new Map() };
   $('scanInfo').textContent = `${rec.count.toLocaleString()} photos scanned from ${rec.name}.`;
   $('scanInfo').dataset.count = rec.count;
