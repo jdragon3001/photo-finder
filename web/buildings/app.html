@@ -65,6 +65,13 @@
   .tile:hover .mark, .tile.yes .mark { opacity: 1; }
   .mark button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 30px; }
   .mark button.on { background: var(--good); }
+  .mark button.fav.on { background: #e11d48; }
+  .tile.saved .mark { opacity: 1; }
+  .savebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; }
+  .savebar input { width: 4.2em; }
+  .lighttools { display: flex; gap: 8px; }
+  .lighttools button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .lightwrap.plain .cause { display: none; }
   .empty { color: var(--mute); text-align: center; padding: 60px 0; }
   .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10; align-items: center; justify-content: center; }
   .lightbox.open { display: flex; }
@@ -179,6 +186,11 @@
     <div class="toolbar row">
       <span class="count" id="count" data-testid="count">No results yet</span>
       <span class="note" id="markInfo" style="margin:0"></span>
+      <div class="savebar" id="saveBar" hidden>
+        <button id="copySaved" data-testid="copy-saved">Copy saved photos</button>
+        <span>or every photo at</span><input id="copyPct" data-testid="copy-pct" type="number" min="0" max="100" value="50" aria-label="Lowest match percentage"><span>% match or above</span>
+        <button id="copyAbove" data-testid="copy-above">Copy</button>
+      </div>
     </div>
     <div class="grid" id="grid" data-testid="grid"></div>
     <p class="empty" id="empty">Add example photos and pick a scanned folder to see matches.</p>
@@ -205,7 +217,7 @@
   </div>
   <p class="mute">Without it, the quick scan and search still work, and each photo is matched as a whole. You can download it later.</p>
 </dialog>
-<div class="lightbox" id="lightbox"><figure><div class="lightwrap"><img id="lightImg" alt=""><div class="cause" id="lightCause" hidden></div></div><figcaption id="lightCap" data-testid="light-caption"></figcaption></figure></div>
+<div class="lightbox" id="lightbox"><figure><div class="lightwrap" id="lightwrap"><img id="lightImg" alt=""><div class="cause" id="lightCause" hidden></div></div><figcaption id="lightCap" data-testid="light-caption"></figcaption><div class="lighttools"><button id="lightOutline" data-testid="light-outline">Hide outline (O)</button><button id="lightSave" data-testid="light-save">&#9825; Save (S)</button></div></figure></div>
 <div class="toast" id="toast"></div>
 <script type="module" src="app.js"></script>
 </body>
