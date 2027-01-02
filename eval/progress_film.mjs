@@ -17,7 +17,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, recordVideo: { dir: FILM, size: { width: 1280, height: 900 } } });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log('  pageerror', e.message));
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 180000 });
   await page.setInputFiles('[data-testid=example-input]', ref.examples.map(p => path.resolve(p)));
   await page.waitForFunction(n => window.__app.state().examples === n, ref.examples.length, { timeout: 60000 });

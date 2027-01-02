@@ -30,7 +30,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/onnxruntime|W:onnx/.test(m.text())) console.log('  console:', m.text().slice(0, 300)); });
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
   await page.evaluate(() => { window.__lastScan = null; window.__pass2 = null; });
   await page.setInputFiles('[data-testid=folder-input]', path.resolve(ref.folder));

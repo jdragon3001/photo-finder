@@ -38,7 +38,7 @@ export async function open(appJs, opts = {}) {
   page.on('response', r => { if (r.status() >= 400) say('  http', r.status(), r.url().slice(0, 160)); });
   page.on('crash', () => say('  page crashed'));
   page.on('console', m => { if (m.type() === 'error' && !/onnxruntime|W:onnx/.test(m.text())) say('  console:', m.text().slice(0, 300)); });
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await ready(page);
   return { srv, ctx, page, errors, close: async () => { await ctx.close(); srv.close(); } };
 }

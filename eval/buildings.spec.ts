@@ -23,7 +23,7 @@ test('building style finder, end to end', async () => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
 
-  await page.goto(base + '/buildings/');
+  await page.goto(base + '/buildings/app.html');
   await expect(page.getByTestId('model-status')).toHaveAttribute('data-state', 'ready', { timeout: 180000 });
   await page.screenshot({ path: `${FILM}/before.png` });
 

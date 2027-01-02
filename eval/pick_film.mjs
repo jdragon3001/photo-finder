@@ -46,7 +46,7 @@ try {
   allowDownloads(page);
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/onnxruntime|W:onnx/.test(m.text())) say('  console:', m.text().slice(0, 300)); });
-  await page.goto(`http://127.0.0.1:${srv.port}/buildings/`);
+  await page.goto(`http://127.0.0.1:${srv.port}/buildings/app.html`);
   await page.waitForFunction(() => document.getElementById('loading').dataset.state === 'ready', null, { timeout: 300000 });
   say(`graphics process memory before the example: ${gpuMB()} MB`);
   await page.setInputFiles('[data-testid=example-input]', [path.resolve(EX)]);

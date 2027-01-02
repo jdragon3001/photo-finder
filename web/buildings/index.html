@@ -2,211 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Building Style Finder · find buildings in the same style</title>
-<meta name="description" content="Give a few example photos of a building style and find other buildings in that style in a folder of photos. It all runs in your browser: your photos never leave your computer.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Building Style Finder</title>
+<meta name="description" content="Show it a few photos of a building style and it finds the closest matches in your own photo folder, building by building. Runs in your browser; nothing is uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #fafaf9; --card: #fff; --ink: #1c1917; --mute: #78716c; --line: #e7e5e4; --accent: #1c1917; --good: #15803d; --bad: #b91c1c; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0c0a09; --card: #1c1917; --ink: #fafaf9; --mute: #a8a29e; --line: #292524; --accent: #fafaf9; --good: #4ade80; --bad: #f87171; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
-  main { max-width: 1200px; margin: 0 auto; padding: 32px 32px 80px; }
-  nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  nav a { color: var(--mute); text-decoration: none; }
-  nav a:hover { color: var(--ink); }
-  h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 4px; }
-  .sub { color: var(--mute); margin: 0 0 28px; max-width: 700px; }
-  section { margin-bottom: 28px; }
-  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin: 0 0 12px; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 7px 14px; }
-  button:hover { border-color: var(--mute); }
-  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-  button:disabled { opacity: .4; cursor: default; }
-  input[type=text] { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
-  select { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
-  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .note { color: var(--mute); font-size: 13px; margin-top: 8px; }
-  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 12px; }
-  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
-  .banner { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; color: var(--mute); }
-  .refs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .ref { position: relative; width: 96px; height: 72px; }
-  .ref img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
-  .ref button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; }
-  .drop { width: 96px; height: 72px; border-radius: 8px; border: 1.5px dashed var(--line); display: grid; place-items: center; color: var(--mute); font-size: 24px; cursor: pointer; }
-  .drop:hover, .drop.over { border-color: var(--ink); color: var(--ink); }
-  .ref img.pickable { cursor: pointer; }
-  .ref .tag { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); font-size: 10px; line-height: 1.3; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-  .ref .tag.on { background: #b45309; }
-  /* Choosing the building meant in an example photo: each building SAM 3 found is outlined by its shape; tapping one uses it alone */
-  .picker { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; }
-  .pickhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .pickhead b { font-size: 15px; }
-  .pickhead button { border: none; background: none; font-size: 18px; color: var(--mute); padding: 0 6px; }
-  .picker .note { margin: 4px 0 10px; max-width: 760px; }
-  .pickwrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; border-radius: 6px; overflow: hidden; user-select: none; -webkit-user-select: none; }
-  .pickwrap img { display: block; max-width: 100%; max-height: 62vh; }
-  .pickwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
-  .pickfoot { margin-top: 12px; justify-content: space-between; }
-  .pickuse { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; flex-wrap: wrap; }
-  .pickuse img { height: 64px; border-radius: 4px; border: 1px solid var(--line); background: var(--line); }
-  .pickfoot .row { gap: 8px; }
-  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-  .count { font-weight: 600; font-size: 16px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-  .tile { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--line); cursor: zoom-in; border: 2px solid transparent; }
-  .tile.yes { border-color: var(--good); }
-  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .tile .rank { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; }
-  .tile .mark { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
-  .tile:hover .mark, .tile.yes .mark { opacity: 1; }
-  .mark button { width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 30px; }
-  .mark button.on { background: var(--good); }
-  .empty { color: var(--mute); text-align: center; padding: 60px 0; }
-  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 10; align-items: center; justify-content: center; }
-  .lightbox.open { display: flex; }
-  .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .lightwrap { position: relative; line-height: 0; }
-  .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 6px; }
-  .lightbox figcaption { color: #e7e5e4; font-size: 14px; max-width: min(640px, 92vw); text-align: center; }
-  /* What caused the match: the winning building or detail outlined, the rest of the photo dimmed (display only, no effect on ranking) */
-  .cause { position: absolute; border: 2px solid #fbbf24; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 0 0 9999px rgba(0,0,0,.28); pointer-events: none; }
-  .lightwrap .cause { border-width: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 0 9999px rgba(0,0,0,.4); }
-  .lightwrap { overflow: hidden; border-radius: 6px; }
-  .tile .why { position: absolute; right: 6px; bottom: 8px; max-width: calc(100% - 56px); font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-  .tile .pct { position: absolute; left: 6px; top: 6px; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; cursor: help; }
-  .tile .why.whole { background: rgba(0,0,0,.35); color: rgba(255,255,255,.85); }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; z-index: 20; }
-  .toast.show { opacity: 1; }
-  .scans { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 16px; }
-  .scanrow { padding: 12px 0; }
-  .scanrow + .scanrow { border-top: 1px solid var(--line); }
-  .scanhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-  .scanname { font-weight: 600; }
-  .scanname small { font-weight: 400; color: var(--mute); font-size: 13px; }
-  .scanstate { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .scanrow .bar { margin-top: 8px; }
-  .scanrow.done .bar div { background: var(--good); }
-  .scanrow.done .scanstate { color: var(--good); }
-  .scanrow.wait .scanname { color: var(--mute); }
-  .scanrow .note { margin-top: 6px; }
-  .howbtn { border: none; background: none; padding: 0; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-  .howbtn:hover { color: var(--ink); }
-  .how { max-width: 520px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.18); line-height: 1.55; }
-  .how::backdrop { background: rgba(0,0,0,.25); }
-  .how h3 { margin: 0 0 10px; font-size: 16px; }
-  .how p { margin: 0 0 10px; }
-  .how p.mute { color: var(--mute); font-size: 13px; }
-  .how button { float: right; margin: -6px -8px 0 8px; border: none; background: none; font-size: 18px; color: var(--mute); padding: 2px 8px; }
-  .consent { max-width: min(520px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 16px 48px rgba(0,0,0,.22); line-height: 1.55; }
-  .consent::backdrop { background: rgba(0,0,0,.35); }
-  .consent h3 { margin: 0 0 10px; font-size: 17px; }
-  .consent p { margin: 0 0 10px; }
-  .consent p.mute { color: var(--mute); font-size: 13px; margin: 14px 0 0; }
-  .consent .row { margin-top: 16px; gap: 10px; }
-  .banner .row { margin-top: 8px; }
-  .banner[data-state=done] { color: var(--good); }
-  footer { color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); margin-top: 72px; padding-top: 20px; }
-  footer a { color: inherit; }
-  [hidden] { display: none !important; }
+:root{--bg:#fff;--ink:#111;--mute:#5b6068;--line:#e3e5e8;--acc:#0f4d92;--soft:#eef3fa;--deep:#0b2f5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-size:15px}
+nav b{font-weight:800;font-stretch:112%;font-size:18px}
+nav div{display:flex;gap:20px;flex-wrap:wrap}
+nav a{text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding:28px 0 64px}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.03;font-weight:800;font-stretch:112%;margin:0 0 20px;letter-spacing:-.01em}
+.lead{font-size:20px;margin:0 0 28px;max-width:34em}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font-weight:700;text-decoration:none;border:2px solid var(--acc)}
+.btn.p{background:var(--acc);color:#fff}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.req{margin-top:18px;font-size:14px;color:var(--mute);max-width:34em}
+.demo{display:grid;grid-template-columns:1.2fr auto 1fr;gap:14px;align-items:center}
+.demo figure{margin:0}
+.demo .ex img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.demo figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.arrow{font-size:28px;color:var(--acc);font-weight:800}
+.res{display:grid;gap:10px}
+.res div{position:relative}
+.res img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.res span{position:absolute;left:6px;top:6px;background:var(--acc);color:#fff;font-weight:800;font-size:13px;padding:2px 8px}
+.band{background:var(--soft);padding:64px 0}
+.dark{background:var(--deep);color:#fff;padding:72px 0}
+.dark a{color:#b9d4f5}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;font-weight:800;font-stretch:110%;margin:0 0 14px;max-width:24em}
+.intro{max-width:40em;margin:0 0 36px;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.steps h3{font-size:21px;margin:0 0 8px;font-weight:800}
+.steps p{margin:0}
+.steps .pic{height:150px;margin-bottom:16px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:8px 0 48px}
+.figs b{display:block;font-size:clamp(36px,4.4vw,52px);line-height:1;font-weight:800;font-stretch:112%}
+.figs span{display:block;margin-top:10px;font-size:15px;opacity:.85}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-bottom:48px}
+.how h3{margin:0 0 6px;font-size:19px}
+.how p{margin:0;opacity:.9}
+.chart{max-width:720px}
+.chart h3{font-size:19px;margin:0 0 14px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:16px;background:#7fb2ee}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;opacity:.75;margin-top:14px;max-width:46em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.big{font-size:clamp(34px,4vw,48px);font-weight:800;font-stretch:112%;color:var(--acc);line-height:1}
+ul.plain{padding-left:20px;margin:0}
+ul.plain li{margin:0 0 10px}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+footer{padding:40px 0 60px;font-size:13px;color:var(--mute)}
+footer p{max-width:70em}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){nav div a:not(:last-child){display:none}}
+@media(max-width:520px){.bar{grid-template-columns:8.5em minmax(0,1fr) 2.6em;font-size:14px}.demo{grid-template-columns:1fr auto 1fr}}
 </style>
 </head>
 <body>
-<main>
-  <nav><a href="../">&larr; Photo Finder (faces)</a><a href="https://github.com/jdragon3001/photo-finder">Open source</a></nav>
-  <h1>Building Style Finder</h1>
-  <p class="sub">Add a few photos of a building style, from one building at several angles or from several buildings. Choose a folder and see other buildings in the same style, best first. Everything runs in this browser and nothing is uploaded.</p>
-  <div class="banner" id="loading" data-testid="model-status"><span id="loadText">Loading the style model.</span><div class="bar"><div id="loadBar"></div></div></div>
-  <div class="banner" id="finderStatus" data-testid="finder-status" hidden><span id="finderText"></span>
-    <div class="row"><button class="primary" id="finderDownload" data-testid="finder-download" hidden>Download the building finder (1.2 GB)</button></div>
-    <div class="bar" id="finderBarWrap" hidden><div id="finderBar"></div></div></div>
-  <div class="banner" id="slowNote" hidden>This browser has no GPU access for web pages, so scanning will be slower. Chrome or Edge on a desktop is fastest.</div>
+<div class="wrap">
+<nav><b>Building Style Finder</b><div><a href="#how">How it works</a><a href="#tested">How it was tested</a><a href="#limits">Limits</a><a href="app.html">Open the finder</a></div></nav>
 
-  <section id="s-examples">
-    <h2>Your example photos</h2>
-    <div class="refs" id="refs" data-testid="examples">
-      <label class="drop" id="drop" title="Add example photos">+<input type="file" id="refInput" accept="image/*" multiple hidden data-testid="example-input"></label>
-    </div>
-    <p class="note">Several angles of one building work well, or one photo each of a few buildings in the style. Marking results yes or no later sharpens the search.</p>
-    <p class="note" id="exampleNote" data-testid="example-note" hidden></p>
-    <p class="note" id="pickNote" data-testid="pick-note" hidden></p>
-    <div class="picker" id="picker" data-testid="picker" hidden>
-      <div class="pickhead"><b id="pickTitle">Which building do you mean?</b><button id="pickClose" title="Close" data-testid="pick-close">×</button></div>
-      <p class="note" id="pickText" data-testid="pick-text"></p>
-      <div class="pickwrap"><img id="pickImg" alt=""><canvas id="pickCanvas" data-testid="pick-canvas"></canvas></div>
-      <div class="row pickfoot">
-        <div class="pickuse" data-testid="pick-use"><span id="pickUseText">The search uses:</span><span id="pickUse"></span></div>
-        <div class="row"><button id="pickWhole" data-testid="pick-whole">Use the whole photo</button><button class="primary" id="pickDone" data-testid="pick-done">Done</button></div>
-      </div>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <select id="profileSelect" data-testid="profile-select"><option value="">Saved fingerprints…</option></select>
-      <button id="deleteProfile" data-testid="profile-delete" disabled>Delete</button>
-      <input type="text" id="profileName" placeholder="Name this fingerprint" data-testid="profile-name">
-      <button id="saveProfile" data-testid="profile-save" disabled>Save fingerprint</button>
-    </div>
-  </section>
-
-  <section id="s-folder">
-    <h2>The folder to search</h2>
-    <div class="row">
-      <button class="primary" id="chooseFolder" data-testid="choose-folder">Choose folder</button>
-      <input type="file" id="folderInput" webkitdirectory multiple hidden data-testid="folder-input">
-      <select id="scanSelect" data-testid="scan-select"><option value="">Scanned folders…</option></select>
-      <span class="note" id="scanInfo" data-testid="scan-info" style="margin:0"></span>
-    </div>
-    <div class="scans" id="scans" data-testid="scans" hidden>
-      <div class="scanrow" id="scan1" data-testid="scan1">
-        <div class="scanhead"><span class="scanname">Quick scan</span><span class="scanstate" id="scanNote" data-testid="scan1-state"></span></div>
-        <p class="note" style="margin:2px 0 0">Looks at each photo as a whole. You can search as soon as it finishes.</p>
-        <div class="bar"><div id="scanBar"></div></div>
-      </div>
-      <div class="scanrow wait" id="scan2" data-testid="scan2">
-        <div class="scanhead"><span class="scanname">Detailed scan</span><span class="scanstate" id="pass2Note" data-testid="pass2-note"></span></div>
-        <p class="note" style="margin:2px 0 0">Finds each building and its details, such as column tops and windows, in every photo. It runs in the background after the quick scan.</p>
-        <div class="bar"><div id="p2Bar"></div></div>
-        <p class="note" id="p2Help" data-testid="scan2-help"></p>
-        <button class="primary" id="p2Download" data-testid="scan2-download" hidden style="margin-top:8px">Download the building finder (1.2 GB)</button>
-      </div>
-      <div class="scanrow" style="padding:8px 0 10px"><button class="howbtn" popovertarget="how" data-testid="how-open">Why are there two scans?</button></div>
-    </div>
-  </section>
-
-  <section id="s-results">
-    <div class="toolbar row">
-      <span class="count" id="count" data-testid="count">No results yet</span>
-      <span class="note" id="markInfo" style="margin:0"></span>
-    </div>
-    <div class="grid" id="grid" data-testid="grid"></div>
-    <p class="empty" id="empty">Add example photos and pick a scanned folder to see matches.</p>
-    <div class="row" style="justify-content:center;margin-top:16px"><button id="more" data-testid="load-more" hidden>Load more</button></div>
-  </section>
-  <footer>The models are DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, converted to ONNX and hosted on <a href="https://huggingface.co/hubber3001/find-buildings-models" target="_blank" rel="noopener">Hugging Face</a>.</footer>
-</main>
-<div class="how" id="how" popover data-testid="how">
-  <button popovertarget="how" popovertargetaction="hide" title="Close">×</button>
-  <h3>Why there are two scans</h3>
-  <p>The <b>quick scan</b> looks at each photo as a whole. It takes about half a minute per 1,000 photos, and when it ends you can search straight away.</p>
-  <p>The <b>detailed scan</b> starts when the quick scan ends, once the building finder is in this browser. It finds every building inside each photo and compares them one at a time with your examples, so a street or skyline photo with one matching building can move up the list.</p>
-  <p>It also finds details in each photo and in your examples, such as column tops and windows. When your examples show clear column tops, or are close-ups of one detail, the results are also matched detail by detail. Other searches are ranked by whole buildings.</p>
-  <p>The detailed scan is much slower. It takes about 40 minutes per 1,000 photos on a fast computer. It also needs the building finder, a 1.2 GB download. The page asks before downloading it, and this browser keeps it, so you are asked only once. The results update as it goes, and you can search and mark photos the whole time.</p>
-  <p class="mute">Keep this tab open while it runs. If you close it, choose the same folder again later and it carries on where it stopped. Nothing leaves your computer.</p>
+<section class="hero">
+<div>
+<h1>Find buildings in the same style, in your own photos.</h1>
+<p class="lead">Show it a few photos of the buildings you're looking for. It looks at every building in every photo of a folder and puts the closest matches first. Everything runs in your browser, so your photos never leave your computer.</p>
+<div class="btns"><a class="btn p" href="app.html">Open the finder</a><a class="btn" href="#tested">See how it was tested</a></div>
+<p class="req">Free and open source. Works in Chrome or Edge on a laptop or desktop. The first visit downloads two models, 170 MB and 1.2 GB, which the browser keeps for next time.</p>
 </div>
-<dialog class="consent" id="consent" data-testid="consent">
-  <h3>Download the building finder?</h3>
-  <p>To match your examples building by building, and by details such as column tops and windows, this page uses a second model, the building finder. It finds each building and its details in every photo, which makes the results much more accurate, most of all for street photos and close-ups.</p>
-  <p>It is a 1.2 GB download from Hugging Face. It downloads once, and after that it loads from this browser in a few seconds. Your photos are never uploaded.</p>
-  <div class="row">
-    <button class="primary" id="consentYes" data-testid="consent-download">Download the building finder (1.2 GB)</button>
-    <button id="consentNo" data-testid="consent-later">Not now</button>
-  </div>
-  <p class="mute">Without it, the quick scan and search still work, and each photo is matched as a whole. You can download it later.</p>
-</dialog>
-<div class="lightbox" id="lightbox"><figure><div class="lightwrap"><img id="lightImg" alt=""><div class="cause" id="lightCause" hidden></div></div><figcaption id="lightCap" data-testid="light-caption"></figcaption></figure></div>
-<div class="toast" id="toast"></div>
-<script type="module" src="app.js"></script>
+<div class="demo" aria-label="Illustration: one example photo leads to three ranked matches">
+<figure class="ex"><img src="img/ex1.jpg" alt="A Queen Anne house used as the example photo"><figcaption>Your example</figcaption></figure>
+<div class="arrow" aria-hidden="true">&rarr;</div>
+<div class="res"><div><img src="img/m1.jpg" alt="First match, a Queen Anne house"><span>1</span></div><div><img src="img/m2.jpg" alt="Second match, a Queen Anne house"><span>2</span></div><div><img src="img/d1.jpg" alt="Third match, a Queen Anne mansion"><span>3</span></div><figcaption>Closest matches (illustration)</figcaption></div>
+</div>
+</section>
+</div>
+
+<section class="band" id="how">
+<div class="wrap">
+<h2>How it works</h2>
+<p class="intro">It doesn't read style names. It learns what your examples look like and finds buildings that look the same, the way the face finder finds a face.</p>
+<div class="steps">
+<div><div class="pic"><img src="img/s7.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div><h3>Show it what you mean</h3><p>Add a few photos: one building from several angles, or several buildings in a style. If a photo shows a whole street, tap the building you mean or draw a box around it.</p></div>
+<div><div class="pic"><svg viewBox="0 0 300 150" width="100%" height="100%" aria-label="A street with each building outlined"><rect width="300" height="150" fill="#dfe8f3"/><rect x="18" y="52" width="62" height="88" fill="#c9b8a4"/><rect x="92" y="28" width="52" height="112" fill="#b9c4cf"/><polygon points="156,70 194,40 232,70" fill="#a9876b"/><rect x="160" y="70" width="68" height="70" fill="#c7a27f"/><rect x="242" y="60" width="44" height="80" fill="#bfb6ad"/><g fill="none" stroke="#0f4d92" stroke-width="3"><rect x="14" y="48" width="70" height="96"/><rect x="88" y="24" width="60" height="120"/><rect x="154" y="36" width="80" height="108" stroke="#e4a11b"/><rect x="238" y="56" width="52" height="88"/></g></svg></div><h3>It finds every building</h3><p>A detection model outlines each building in every photo. A street of ten buildings gets ten chances to match, not one blurred average of the whole scene.</p></div>
+<div><div class="pic"><svg viewBox="0 0 300 150" width="100%" height="100%" aria-label="Fingerprints compared"><rect width="300" height="150" fill="#fff"/><g fill="#0f4d92"><rect x="22.0" y="46.2" width="6" height="11.8"/><rect x="30.2" y="52.8" width="6" height="5.2"/><rect x="38.4" y="38.2" width="6" height="19.8"/><rect x="46.6" y="50.3" width="6" height="7.7"/><rect x="54.8" y="54.7" width="6" height="3.3"/><rect x="63.0" y="37.9" width="6" height="20.1"/><rect x="71.2" y="12.1" width="6" height="45.9"/><rect x="79.4" y="18.0" width="6" height="40.0"/><rect x="87.6" y="19.7" width="6" height="38.3"/><rect x="95.8" y="46.9" width="6" height="11.1"/><rect x="104.0" y="31.2" width="6" height="26.8"/><rect x="112.2" y="44.2" width="6" height="13.8"/><rect x="120.4" y="49.4" width="6" height="8.6"/><rect x="128.6" y="52.7" width="6" height="5.3"/><rect x="136.8" y="47.3" width="6" height="10.7"/><rect x="145.0" y="11.6" width="6" height="46.4"/><rect x="153.2" y="16.6" width="6" height="41.4"/><rect x="161.4" y="17.7" width="6" height="40.3"/><rect x="169.6" y="18.0" width="6" height="40.0"/><rect x="177.8" y="48.3" width="6" height="9.7"/><rect x="186.0" y="42.5" width="6" height="15.5"/><rect x="194.2" y="26.7" width="6" height="31.3"/><rect x="202.4" y="21.4" width="6" height="36.6"/><rect x="210.6" y="15.3" width="6" height="42.7"/><rect x="218.8" y="14.0" width="6" height="44.0"/><rect x="227.0" y="53.7" width="6" height="4.3"/><rect x="235.2" y="27.7" width="6" height="30.3"/><rect x="243.4" y="24.4" width="6" height="33.6"/><rect x="251.6" y="32.7" width="6" height="25.3"/><rect x="259.8" y="49.1" width="6" height="8.9"/><rect x="268.0" y="34.3" width="6" height="23.7"/><rect x="276.2" y="53.5" width="6" height="4.5"/></g><g fill="#7fb2ee"><rect x="22.0" y="99.0" width="6" height="17.0"/><rect x="30.2" y="106.5" width="6" height="9.5"/><rect x="38.4" y="95.6" width="6" height="20.4"/><rect x="46.6" y="110.6" width="6" height="5.4"/><rect x="54.8" y="107.8" width="6" height="8.2"/><rect x="63.0" y="95.1" width="6" height="20.9"/><rect x="71.2" y="66.0" width="6" height="50.0"/><rect x="79.4" y="71.8" width="6" height="44.2"/><rect x="87.6" y="77.6" width="6" height="38.4"/><rect x="95.8" y="105.9" width="6" height="10.1"/><rect x="104.0" y="88.0" width="6" height="28.0"/><rect x="112.2" y="103.0" width="6" height="13.0"/><rect x="120.4" y="111.4" width="6" height="4.6"/><rect x="128.6" y="113.0" width="6" height="3.0"/><rect x="136.8" y="101.5" width="6" height="14.5"/><rect x="145.0" y="75.1" width="6" height="40.9"/><rect x="153.2" y="80.0" width="6" height="36.0"/><rect x="161.4" y="74.2" width="6" height="41.8"/><rect x="169.6" y="78.6" width="6" height="37.4"/><rect x="177.8" y="105.9" width="6" height="10.1"/><rect x="186.0" y="100.9" width="6" height="15.1"/><rect x="194.2" y="86.5" width="6" height="29.5"/><rect x="202.4" y="73.4" width="6" height="42.6"/><rect x="210.6" y="76.9" width="6" height="39.1"/><rect x="218.8" y="73.0" width="6" height="43.0"/><rect x="227.0" y="113.5" width="6" height="2.5"/><rect x="235.2" y="84.1" width="6" height="31.9"/><rect x="243.4" y="85.1" width="6" height="30.9"/><rect x="251.6" y="92.4" width="6" height="23.6"/><rect x="259.8" y="104.1" width="6" height="11.9"/><rect x="268.0" y="94.5" width="6" height="21.5"/><rect x="276.2" y="110.8" width="6" height="5.2"/></g><text x="150" y="142" text-anchor="middle" font-size="13" fill="#5b6068" font-family="Archivo,sans-serif">768 numbers per building, compared</text></svg></div><h3>It compares fingerprints</h3><p>Each building becomes a fingerprint of 768 numbers describing how it looks. The closest fingerprints come first, each with a percentage: how often a score that high was a real match in testing.</p></div>
+</div>
+<p class="note" style="opacity:1;color:var(--mute)">A quick first scan shows results in under a minute for 1,000 photos. The building-by-building scan then keeps refining them in the background, at about 40 minutes per 1,000 photos on our test Mac.</p>
+</div>
+</section>
+
+<section class="dark" id="tested">
+<div class="wrap">
+<h2>On 10 styles it was never tuned on, 9 in 10 of the top results were right.</h2>
+<p class="intro">There is no large expert-labelled set of building photos by style, so we built one, checked it, and kept part of it sealed until the end.</p>
+<div class="figs">
+<div><b>36,110</b><span>photos labelled by style, building by building</span></div>
+<div><b>98.7%</b><span>of style labels held up in a blind re-check of 400 photos</span></div>
+<div><b>81%</b><span>match with the official styles of the US National Register</span></div>
+<div><b>10</b><span>styles held back from all tuning and scored once at the end</span></div>
+</div>
+<div class="how">
+<div><h3>1. Collect real photos</h3><p>About 52,000 photos from Wikimedia Commons, each tied to one known building, across 29 styles plus column orders and arches.</p></div>
+<div><h3>2. Label them from the photo alone</h3><p>Two AI readers (Claude Opus) labelled each photo without seeing any file name or source style. A label stayed only when both agreed with high confidence. Anything doubtful was marked unclear and never counted as a right answer.</p></div>
+<div><h3>3. Check the labels</h3><p>Four more readers, briefed as architectural historians, re-checked 400 photos: 296 of 300 style labels held. On US buildings, the official National Register style was among the readers' top two guesses 81% of the time.</p></div>
+<div><h3>4. Search like a researcher</h3><p>Four photos of one building as examples, hidden among 3,000 others full of look-alikes. We counted how many of the top 20 were the right style, on styles kept out of all tuning, and scored each once.</p></div>
+</div>
+<div class="chart">
+<h3>Right style in the top 20, on the 10 held-back styles</h3>
+<div id="bars"></div>
+<p class="note">Distinctive styles are found reliably. Plain modern glass-and-concrete buildings are the hardest. Measured with a larger image size; the version in the finder scored the same to within a tenth of a point.</p>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="padding:72px 20px">
+<h2>Building by building makes street photos findable</h2>
+<div class="two">
+<div><p class="big">34th &rarr; 9th</p><p>A street photo with one matching building rose from 34th place to 9th once each building was matched on its own. Across 2,299 street, square and skyline photos, about a tenth more of the right photos reached the top 100.</p></div>
+<div><p class="big">55% &rarr; 67%</p><p>With one example photo of a street, choosing the right building raised the share of right results in the top 20 from 55% to 67%. That's why the finder asks which building you mean.</p></div>
+</div>
+</section>
+
+<figure class="strip" aria-label="Examples of styles in the test photos">
+<img src="img/s1.jpg" alt="Romanesque courthouse"><img src="img/s2.jpg" alt="Art Deco tower"><img src="img/s3.jpg" alt="Classical Revival courthouse"><img src="img/s4.jpg" alt="Prairie School house"><img src="img/s5.jpg" alt="Second Empire building"><img src="img/s6.jpg" alt="Gothic Revival church"><img src="img/s8.jpg" alt="Beaux-Arts courthouse"><img src="img/m2.jpg" alt="Queen Anne house">
+</figure>
+
+<section class="band" id="limits">
+<div class="wrap two">
+<div>
+<h2>Where it's weaker</h2>
+<ul class="plain">
+<li><b>Close neighbours.</b> Styles that differ in small details, like the American revival styles or Doric against Ionic columns, are often mixed up.</li>
+<li><b>Plain modern buildings.</b> Glass and concrete towers look alike to it, whatever the architect intended.</li>
+<li><b>Angle and light.</b> A building seen from very low, far away or at night is harder to match.</li>
+<li><b>The percentage is a guide.</b> With only one example photo, high numbers read too high. More examples make them more reliable.</li>
+<li><b>The labels were made by AI readers.</b> They were checked several ways, but never by a human expert.</li>
+</ul>
+</div>
+<div>
+<h2>What would help most</h2>
+<p>Try it on your own collection and tell us where it gets things wrong. An architectural historian checking a sample of the labels would make every number on this page more trustworthy.</p>
+<p><a class="btn p" href="app.html">Open the finder</a></p>
+<p class="req">Your photos are read by your browser and stay on your computer. Saved scans are kept in the browser, so a folder doesn't need scanning twice.</p>
+</div>
+</div>
+</section>
+
+<footer class="wrap">
+<p>The finder uses DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, hosted on Hugging Face. Source code on <a href="https://github.com/jdragon3001/photo-finder">GitHub</a>. Part of <a href="../">Photo Finder</a>.</p>
+<p>Photos on this page are public domain, from Wikimedia Commons: Warner House, Ogden (Ntsimp); Kneeland-Walker House and Sanford Kane House, Milwaukee (Freekee); Lucy Tarr Mansion (Nyttend); Jefferson County Courthouse, Port Townsend (Murderbike); Suburban Station, Philadelphia (Smallbones); Jasper, Indiana square (Cool10191); Sutton House, Salem Church, St Andrew Spalding and Polk County Courthouse, Nebraska (Ammodramus); Mitchell Building, Milwaukee (Freekee).</p>
+</footer>
+
+<script>
+{
+const rows=[["Japanese",1.0],["Ottoman mosque",1.0],["Persian Islamic",0.996],["Tudor timber frame",0.976],["Moorish",0.941],["Georgian",0.864],["Gothic",0.859],["Renaissance",0.838],["Art Deco",0.818],["International modern",0.565]];
+document.getElementById('bars').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><i style="width:${v*100}%"></i><em>${Math.round(v*100)}%</em></div>`).join('');
+}
+</script>
 </body>
 </html>
