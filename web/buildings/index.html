@@ -142,22 +142,12 @@ footer p{max-width:72em;margin:0 0 8px}
 <h2>How a search works</h2>
 <p class="sub">The finder doesn't use style names. It compares how buildings look, using image embeddings: the same technique the face finder uses for faces.</p>
 <div class="pipe">
-<div><div class="pic"><img src="img/ex1.jpg" alt="Example photo of a Queen Anne house"></div><h3><small>Input</small>Example photos</h3><p>One building from several angles, or several buildings in a style. In a crowded photo you can pick the building or draw a box.</p></div>
-<div><div class="pic"><img src="img/street.jpg" alt=""><svg viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="12"><rect x="80" y="330" width="172" height="440"/><rect x="250" y="270" width="140" height="524"/><rect x="902" y="176" width="226" height="650"/></g><rect x="384" y="106" width="588" height="730" fill="none" stroke="#f0a202" stroke-width="16"/></svg></div><h3><small>Detection · SAM 3</small>Find each building</h3><p>A segmentation model outlines every building in each photo, plus details such as column capitals and windows.</p></div>
-<div><div class="pic"><div class="vec" id="vec" aria-label="A grid of colored cells standing for 768 numbers"></div></div><h3><small>Embedding · DINOv2</small>Describe it as numbers</h3><p>Each building, and each whole photo, becomes a vector of 768 numbers describing how it looks. Similar-looking buildings get similar vectors.</p></div>
-<div><div class="pic"><div class="rank"><div><img src="img/m1.jpg" alt="Queen Anne house"><span>1</span></div><div><img src="img/m2.jpg" alt="Queen Anne house"><span>2</span></div><div><img src="img/d1.jpg" alt="Queen Anne mansion"><span>3</span></div></div></div><h3><small>Ranking · cosine similarity</small>Closest first</h3><p>Photos are ranked by their best-matching building, each with a percentage showing how often a score that high was a real match in testing.</p></div>
+<div><div class="pic"><img src="img/ex1.jpg" alt="Example photo of a Queen Anne house"></div><h3>Example photos</h3><p>One building from several angles, or several buildings in a style. In a crowded photo you can pick the building or draw a box.</p></div>
+<div><div class="pic"><img src="img/street.jpg" alt=""><svg viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="12"><rect x="80" y="330" width="172" height="440"/><rect x="250" y="270" width="140" height="524"/><rect x="902" y="176" width="226" height="650"/></g><rect x="384" y="106" width="588" height="730" fill="none" stroke="#f0a202" stroke-width="16"/></svg></div><h3>Detection using SAM 3</h3><p>A segmentation model outlines every building in each photo, plus details such as column capitals and windows.</p></div>
+<div><div class="pic"><div class="vec" id="vec" aria-label="A grid of colored cells standing for 768 numbers"></div></div><h3>Embedding using DINOv2</h3><p>Each building, and each whole photo, becomes a vector of 768 numbers describing how it looks. Similar-looking buildings get similar vectors.</p></div>
+<div><div class="pic"><div class="rank"><div><img src="img/m1.jpg" alt="Queen Anne house"><span>1</span></div><div><img src="img/m2.jpg" alt="Queen Anne house"><span>2</span></div><div><img src="img/d1.jpg" alt="Queen Anne mansion"><span>3</span></div></div></div><h3>Ranking by cosine similarity</h3><p>Photos are ranked by their best-matching building, each with a percentage showing how often a score that high was a real match in testing.</p></div>
 </div>
-<details>
-<summary>Technical details</summary>
-<ol>
-<li>The examples' embeddings are averaged into one reference vector.</li>
-<li>A first pass embeds every whole photo, about 35 seconds per 1,000 photos, so results appear almost at once.</li>
-<li>A second pass detects buildings with SAM 3 and embeds each one with DINOv2 (ViT-B/14, 224 pixels), about 40 minutes per 1,000 photos on our test Mac. Results update as it runs.</li>
-<li>A photo's score is the highest cosine similarity among its whole-photo embedding and its buildings' embeddings.</li>
-<li>The top 500 are re-ranked by diffusion: photos that resemble other high-scoring photos move up. When the examples are close-ups of a detail, detail matches count for more.</li>
-<li>The percentage is fitted on test searches: of photos that scored this high, the share that were really the searched style. It depends only on the photo's own score, so it stays low in a folder with no real matches.</li>
-</ol>
-</details>
+
 </div>
 </section>
 
