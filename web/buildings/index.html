@@ -84,7 +84,7 @@ footer p{max-width:72em;margin:0 0 8px}
 </head>
 <body>
 <div class="w">
-<header class="top"><b>Building Style Finder</b><nav><a href="#how">How it works</a><a href="#evaluation">Evaluation</a><a href="#results">Results</a><a href="app.html">Open the finder</a></nav></header>
+<header class="top"><b>Building Style Finder</b><nav><a href="#how">How it works</a><a href="#evaluation">Evaluation</a><a href="app.html">Open the finder</a></nav></header>
 
 <div class="hero">
 <div>
@@ -139,46 +139,6 @@ footer p{max-width:72em;margin:0 0 8px}
 </div>
 </section>
 
-<section class="band" id="results">
-<div class="w">
-<h2>Results</h2>
-<p class="sub">Precision at 20 is the share of the top 20 results that are the searched style: 0.90 means 18 of 20.</p>
-<div class="res">
-<div>
-<h3>Held-out styles</h3>
-<p class="cap">Precision at 20, four photos of one building as examples. Average 0.91.</p>
-<div id="styles"></div>
-</div>
-<div>
-<div class="pair"><h3>Matching each building separately</h3><p class="cap">Street and skyline photos of the searched style that reached the top 100</p>
-<div class="bar"><span>Whole photo</span><i class="lo" style="width:52.6%"></i><em>52.6%</em></div>
-<div class="bar"><span>Per building</span><i style="width:57.4%"></i><em>57.4%</em></div></div>
-<div class="pair"><h3>Choosing the building in the example</h3><p class="cap">Precision at 20 with one example photo of a street</p>
-<div class="bar"><span>Whole photo</span><i class="lo" style="width:55%"></i><em>0.55</em></div>
-<div class="bar"><span>Largest building</span><i class="lo" style="width:60%"></i><em>0.60</em></div>
-<div class="bar"><span>Right building</span><i style="width:67%"></i><em>0.67</em></div></div>
-<div class="pair"><h3>Choice of model</h3><p class="cap">Precision at 20 on the development styles</p>
-<div class="bar"><span>DINOv2</span><i style="width:90%"></i><em>0.90</em></div>
-<div class="bar"><span>CLIP, SigLIP 2</span><i class="lo" style="width:81%"></i><em>0.81</em></div></div>
-</div>
-</div>
-</div>
-</section>
-
-<section id="limits">
-<div class="w">
-<h2>Limitations</h2>
-<div class="lims">
-<div><h3>Close styles</h3><p>Styles that differ in small details get confused, such as the American revival styles, or Doric and Ionic columns (Doric temples: 0.22).</p></div>
-<div><h3>Plain modern buildings</h3><p>Glass and concrete buildings look alike to the model. International modern scored 0.57.</p></div>
-<div><h3>Viewpoint and light</h3><p>Very low, distant and night views match less well.</p></div>
-<div><h3>The percentage</h3><p>With one example photo it runs high: a result showing 60% was right about 4 times in 10.</p></div>
-<div><h3>No expert review yet</h3><p>The labels were made and checked by AI readers. A sample checked by an architectural historian would make these figures more reliable.</p></div>
-<div><h3>Model size</h3><p>The held-out scores were measured at 448 pixels. The finder uses 224 pixels, which averaged 0.911 against 0.912 and scans three times faster.</p></div>
-</div>
-</div>
-</section>
-
 <footer>
 <div class="w">
 <p>DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, converted to ONNX and hosted on Hugging Face. Source code and evaluation scripts on <a href="https://github.com/jdragon3001/photo-finder">GitHub</a>. Part of <a href="../">Photo Finder</a>.</p>
@@ -187,8 +147,6 @@ footer p{max-width:72em;margin:0 0 8px}
 </footer>
 <script>
 {
-const rows=[["Japanese",1.0],["Ottoman mosque",1.0],["Persian Islamic",0.996],["Tudor timber frame",0.976],["Moorish",0.941],["Georgian",0.864],["Gothic",0.859],["Renaissance",0.838],["Art Deco",0.818],["International modern",0.565]];
-document.getElementById('styles').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><i${v<0.7?' class="lo"':''} style="width:${v*100}%"></i><em>${v.toFixed(2)}</em></div>`).join('');
 let s=7,h='';const r=()=>(s=(s*9301+49297)%233280)/233280;
 for(let i=0;i<96;i++){const v=r();h+=`<i style="background:hsl(212,${50+v*25}%,${90-v*62}%)"></i>`}
 document.getElementById('vec').innerHTML=h;
