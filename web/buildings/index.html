@@ -104,6 +104,18 @@ footer{padding:36px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid
 footer p{max-width:72em;margin:0 0 8px}
 @media(max-width:900px){.ev{grid-template-columns:minmax(0,1fr)}.tflow{grid-template-columns:minmax(0,1fr)}.op{text-align:center}.hero,.res{grid-template-columns:minmax(0,1fr)}.pipe,.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.lims{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){header.top nav a:not(:last-child){display:none}.pipe,.flow,.lims{grid-template-columns:minmax(0,1fr)}.flow>div{margin-right:0}.bar{grid-template-columns:8.5em minmax(0,1fr) 2.6em;font-size:14px}section{padding:56px 0}}
+.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:14px 0 18px}
+.shape{background:#fff;padding:18px;text-align:center}
+.shape p{margin:10px 0 14px;font-size:15px}
+.bl{display:flex;justify-content:center;gap:6px}
+.bl i{width:38px;height:38px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;color:#fff}
+.b1{background:#1f5aa6}.b2{background:#c2571a}.b3{background:#2f8a57}.b4{background:#7a4aa0}
+.t20{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:220px;margin:0 auto}
+.t20 i{aspect-ratio:1;background:var(--acc)}
+.t20 i.x{background:#d5dde8}
+.sc{display:block;margin-top:10px;font-size:26px}
+.sc small{font-size:14px;font-weight:500;color:#5b6472}
+@media (max-width:760px){.shapes{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -170,14 +182,13 @@ footer p{max-width:72em;margin:0 0 8px}
 </div>
 <div class="evc test">
 <h3><span>3</span>The test</h3>
-<div class="tflow">
-<div><div class="ex4"><img src="img/ex1.jpg" alt=""><img src="img/m1.jpg" alt=""><img src="img/m2.jpg" alt=""><img src="img/d1.jpg" alt=""></div><p><strong>4 example photos</strong> of one building</p></div>
-<div class="op">+</div>
-<div><div class="pool" aria-hidden="true"></div><p><strong>3,000 photos</strong> to search, including look-alike styles</p></div>
-<div class="op">&rarr;</div>
-<div><div class="top20" id="top20" role="img" aria-label="About 18 of the top 20 results were the right style"></div><p><strong>About 18 of the top 20</strong> were the right style</p></div>
+<p>Each search used 4 example photos and looked through 3,000 photos, including look-alike styles. The example buildings were never among the 3,000, so every right answer is a different building of the same style. The examples were picked three ways:</p>
+<div class="shapes">
+<div class="shape"><div class="bl"><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i><i class="b1">1</i></div><p><strong>4 photos of one building</strong></p><div class="t20" data-n="18" role="img" aria-label="17.7 of the top 20 right"></div><b class="sc">17.7<small> of 20</small></b></div>
+<div class="shape"><div class="bl"><i class="b1">1</i><i class="b1">1</i><i class="b2">2</i><i class="b2">2</i></div><p><strong>2 photos each of 2 buildings</strong></p><div class="t20" data-n="18" role="img" aria-label="18.3 of the top 20 right"></div><b class="sc">18.3<small> of 20</small></b></div>
+<div class="shape"><div class="bl"><i class="b1">1</i><i class="b2">2</i><i class="b3">3</i><i class="b4">4</i></div><p><strong>1 photo each of 4 buildings</strong></p><div class="t20" data-n="19" role="img" aria-label="18.7 of the top 20 right"></div><b class="sc">18.7<small> of 20</small></b></div>
 </div>
-<p class="fine">Averaged over 10 styles that were held out: every setting was chosen on the other styles, and these 10 were scored once, at the end. Photos with no clear style count as wrong answers.</p>
+<p class="fine">Right answers in the top 20, averaged over 50 searches in each of 10 styles that were held out: every setting was chosen on the other styles, and these 10 were scored once, at the end. Photos with no clear style count as wrong answers.</p>
 </div>
 </div>
 </section>
@@ -190,7 +201,7 @@ footer p{max-width:72em;margin:0 0 8px}
 </footer>
 <script>
 {
-document.getElementById('top20').innerHTML=Array.from({length:20},(_,i)=>`<i${i===13||i===18?' class="x"':''}></i>`).join('');
+document.querySelectorAll('.t20').forEach(g=>{const n=+g.dataset.n;g.innerHTML=Array.from({length:20},(_,i)=>`<i${i>=n?' class="x"':''}></i>`).join('')});
 let s=7,h='';const r=()=>(s=(s*9301+49297)%233280)/233280;
 for(let i=0;i<96;i++){const v=r();h+=`<i style="background:hsl(212,${50+v*25}%,${90-v*62}%)"></i>`}
 document.getElementById('vec').innerHTML=h;
