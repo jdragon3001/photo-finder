@@ -4,152 +4,194 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<title>Building Style Finder: how it works and how it was evaluated</title>
-<meta name="description" content="A browser tool that ranks the photos in a folder by how closely their buildings resemble a few example photos. How it works and how it was evaluated.">
+<title>Building Style Finder</title>
+<meta name="description" content="Searches a photo folder for buildings that look like a few example photos, building by building. How it works and how it was evaluated.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#16181c;--mute:#5d626b;--line:#dfe2e6;--acc:#0f4d92;--soft:#f3f5f8}
+:root{--ink:#15171a;--mute:#5d636c;--line:#e1e4e8;--acc:#1f5fae;--hi:#f0a202;--soft:#f2f4f7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--acc)}
-main{max-width:860px;margin:0 auto;padding:0 20px 72px}
-.top{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-size:15px;border-bottom:1px solid var(--line)}
-.top a{text-decoration:none}
-h1{font-size:clamp(30px,4vw,38px);line-height:1.15;font-weight:800;margin:40px 0 12px}
-h2{font-size:24px;line-height:1.25;font-weight:800;margin:52px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
-h3{font-size:18px;margin:28px 0 6px}
-p{margin:0 0 14px}
-.sum{font-size:19px}
-.meta{font-size:15px;color:var(--mute)}
-.open{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;margin:8px 0 6px}
-.open:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:22px 0 0}
-figure{margin:28px 0}
-figcaption{font-size:14px;color:var(--mute);margin-top:8px}
-.demo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,2fr);gap:12px;align-items:center}
-.demo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.demo .ex img{aspect-ratio:3/4}
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.res div{position:relative}
-.res span{position:absolute;left:5px;top:5px;background:#fff;color:var(--ink);font-weight:700;font-size:12px;padding:1px 6px}
-.demo small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
-.arrow{color:var(--mute);font-size:22px}
-dl.terms{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:8px 18px;margin:14px 0}
-dl.terms dt{font-weight:700}
-dl.terms dd{margin:0}
-ol.steps{padding-left:22px;margin:10px 0}
-ol.steps li{margin:0 0 10px}
-table{border-collapse:collapse;width:100%;margin:10px 0 6px;font-size:15px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:14px;color:var(--mute);font-weight:600}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{display:inline-block;height:10px;background:var(--acc);vertical-align:middle;margin-right:8px}
-.note{font-size:14px;color:var(--mute)}
-ul{padding-left:22px}ul li{margin:0 0 8px}
-footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
-@media(max-width:600px){dl.terms{grid-template-columns:minmax(0,1fr);gap:2px}dl.terms dd{margin-bottom:10px}.demo{grid-template-columns:minmax(0,1fr)}.demo .ex{max-width:55%}.arrow{display:none}table{font-size:13.5px}th,td{padding:7px 6px}.bar{display:none}}
+.w{max-width:1180px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:15px}
+header.top b{font-weight:800;font-stretch:112%;font-size:17px}
+header.top nav{display:flex;gap:22px}
+header.top a{text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center;padding:36px 0 72px}
+h1{font-size:clamp(40px,5.4vw,64px);line-height:1;font-weight:800;font-stretch:115%;margin:0 0 22px;letter-spacing:-.015em}
+.dek{font-size:20px;line-height:1.5;margin:0 0 28px;color:#2a2e34}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;font-weight:700;text-decoration:none;border:2px solid var(--acc);color:var(--acc)}
+.btn.p{background:var(--acc);color:#fff}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.meta{margin:18px 0 0;font-size:14px;color:var(--mute)}
+.shot{margin:0}.shot .ph{position:relative}
+.shot img{width:100%;display:block}
+.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.shot figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.key{display:inline-block;width:12px;height:12px;border:2.5px solid var(--hi);vertical-align:-1px;margin:0 4px 0 0}
+.key.b{border-color:#fff;outline:1px solid #9aa3ad}
+section{padding:80px 0}
+.band{background:var(--soft)}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:800;font-stretch:110%;margin:0 0 12px}
+.sub{font-size:18px;color:#2a2e34;max-width:44em;margin:0 0 40px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+.pipe>div{position:relative}
+.pipe .pic{aspect-ratio:4/3;background:#fff;border:1px solid var(--line);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.pipe .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pipe .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pipe h3{font-size:19px;margin:16px 0 4px;font-weight:800}
+.pipe h3 small{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.pipe p{margin:0;font-size:15.5px;color:#2a2e34}
+.vec{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;width:88%}
+.vec i{display:block;aspect-ratio:1}
+.rank{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;width:100%}
+.rank div{position:relative}
+.rank img{aspect-ratio:3/4;object-fit:cover;width:100%;display:block}
+.rank span{position:absolute;left:4px;top:4px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;padding:0 5px}
+details{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;max-width:860px}
+summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:44px;display:flex;align-items:center}
+details ol{padding-left:22px}details li{margin:0 0 10px;font-size:16px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:12px}
+.flow>div{background:#fff;padding:22px 22px 24px;border-left:4px solid var(--acc);position:relative;margin-right:18px}
+.flow>div:not(:last-child)::after{content:"";position:absolute;right:-18px;top:50%;border:9px solid transparent;border-left-color:var(--acc);transform:translate(9px,-50%)}
+.flow b{display:block;font-size:clamp(30px,3.2vw,42px);line-height:1;font-weight:800;font-stretch:112%;color:var(--acc)}
+.flow h3{font-size:16px;margin:10px 0 6px}
+.flow p{margin:0;font-size:14.5px;color:#2a2e34}
+.checks{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px}
+.checks li{display:flex;gap:10px;margin:0 0 6px}
+.checks em{font-style:normal;font-weight:800;color:var(--acc);min-width:3.4em}
+.caveat{font-size:14px;color:var(--mute);max-width:60em}
+.res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}
+.res h3{font-size:19px;margin:0 0 4px;font-weight:800}
+.res .cap{font-size:14px;color:var(--mute);margin:0 0 16px}
+.bar{display:grid;grid-template-columns:10.5em minmax(0,1fr) 2.8em;gap:12px;align-items:center;font-size:15px;margin:7px 0}
+.bar i{display:block;height:18px;background:var(--acc)}
+.bar i.lo{background:#9fb9dc}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.pair{margin:0 0 26px}
+.pair .bar{grid-template-columns:8.5em minmax(0,1fr) 3.4em}
+.lims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin-top:8px}
+.lims h3{font-size:17px;margin:0 0 4px}
+.lims p{margin:0;font-size:15.5px;color:#2a2e34}
+footer{padding:36px 0 56px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer p{max-width:72em;margin:0 0 8px}
+@media(max-width:900px){.hero,.res{grid-template-columns:minmax(0,1fr)}.pipe,.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.flow>div::after{display:none}.lims{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header.top nav a:not(:last-child){display:none}.pipe,.flow,.lims{grid-template-columns:minmax(0,1fr)}.flow>div{margin-right:0}.bar{grid-template-columns:8.5em minmax(0,1fr) 2.6em;font-size:14px}section{padding:56px 0}}
 </style>
 </head>
 <body>
-<main>
-<div class="top"><a href="../">Photo Finder</a><a href="https://github.com/jdragon3001/photo-finder">Source code</a></div>
+<div class="w">
+<header class="top"><b>Building Style Finder</b><nav><a href="#how">How it works</a><a href="#evaluation">Evaluation</a><a href="#results">Results</a><a href="app.html">Open the finder</a></nav></header>
 
-<h1>Building Style Finder</h1>
-<p class="sum">A browser tool that ranks the photos in a folder by how closely their buildings resemble a few example photos. This page explains how it works and how it was evaluated.</p>
-<a class="open" href="app.html">Open the finder</a>
-<p class="meta">Runs entirely in the browser; photos are never uploaded. Needs Chrome or Edge on a laptop or desktop. The first visit downloads two models (170 MB and 1.2 GB), which the browser keeps.</p>
-<nav class="toc"><a href="#method">How it works</a><a href="#data">Data and labels</a><a href="#eval">Evaluation</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
-
-<figure>
-<div class="demo">
-<div class="ex"><img src="img/ex1.jpg" alt="A Queen Anne house used as the example photo"><small>Example photo</small></div>
-<div class="arrow" aria-hidden="true">&rarr;</div>
-<div><div class="res"><div><img src="img/m1.jpg" alt="Queen Anne house"><span>1</span></div><div><img src="img/m2.jpg" alt="Queen Anne house"><span>2</span></div><div><img src="img/d1.jpg" alt="Queen Anne mansion"><span>3</span></div></div><small>Closest photos in the folder, in rank order</small></div>
+<div class="hero">
+<div>
+<h1>Search photos by architectural style</h1>
+<p class="dek">Give it a few example photos of a building or a style. It finds every building in every photo of a folder, compares each one with your examples, and ranks the photos by how closely they match.</p>
+<div class="btns"><a class="btn p" href="app.html">Open the finder</a><a class="btn" href="#evaluation">How it was evaluated</a></div>
+<p class="meta">Runs in the browser; photos are not uploaded. Chrome or Edge on a laptop or desktop. First visit downloads two models, 170 MB and 1.2 GB.</p>
 </div>
-<figcaption>Figure 1. What a search looks like. Illustration with public-domain photos of Queen Anne houses, not a recorded result.</figcaption>
+<figure class="shot"><div class="ph">
+<img src="img/street.jpg" alt="A downtown street corner with several 19th-century commercial buildings in front of modern office towers">
+<svg viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6"><rect x="80" y="330" width="172" height="440"/><rect x="250" y="270" width="140" height="524"/><rect x="902" y="176" width="226" height="650"/><rect x="1102" y="400" width="92" height="416"/></g><rect x="384" y="106" width="588" height="730" fill="none" stroke="#f0a202" stroke-width="9"/></svg>
+</div><figcaption>White outlines: buildings found in the photo, each compared on its own. Orange: the closest match, which decides the photo's rank. Illustration.</figcaption>
 </figure>
+</div>
+</div>
 
-<h2 id="method">How it works</h2>
-<p>The finder never uses style names. It compares how buildings look, using image embeddings, the same approach the face finder uses for faces.</p>
-<dl class="terms">
-<dt>Embedding</dt><dd>A vector of 768 numbers that describes what an image looks like, produced by <a href="https://github.com/facebookresearch/dinov2">DINOv2</a> (ViT-B/14, at 224 pixels), a vision model from Meta trained without labels. Images that look alike get similar vectors.</dd>
-<dt>Cosine similarity</dt><dd>How closely two embeddings point in the same direction, from &minus;1 to 1. This is the match score.</dd>
-<dt>Building detection</dt><dd><a href="https://ai.meta.com/sam3/">SAM 3</a>, a segmentation model from Meta, is asked to find every "building" in a photo, plus details such as column capitals and windows. Each one found is cropped and gets its own embedding.</dd>
-</dl>
-<h3>A search, step by step</h3>
-<ol class="steps">
-<li><b>Examples.</b> The user adds a few photos: one building from several angles, or several buildings in a style. In a photo with several buildings, the user can pick one or draw a box. The examples' embeddings are averaged into one reference embedding.</li>
-<li><b>First pass.</b> Every photo in the folder gets one whole-photo embedding. This takes about 35 seconds per 1,000 photos, so results appear almost at once.</li>
-<li><b>Second pass.</b> SAM 3 finds the buildings and details in each photo, and each gets its own embedding. This runs in the background at about 40 minutes per 1,000 photos on our test Mac, and the results update as it goes.</li>
-<li><b>Scoring.</b> A photo's score is the best cosine similarity among its whole-photo embedding and its buildings' embeddings. A street with ten buildings therefore has ten chances to match, not one averaged view of the whole scene.</li>
-<li><b>Re-ranking.</b> Among the top 500, photos that closely resemble other high-scoring photos move up (diffusion re-ranking). When the examples are close-ups of a detail, detail matches count for more.</li>
-<li><b>Percentage.</b> Each result shows a percentage: of the test photos that scored this high, the share that were really the searched style. It depends only on the photo's own score, not on the rest of the folder, so it stays low when a folder has no real matches.</li>
+<section class="band" id="how">
+<div class="w">
+<h2>How a search works</h2>
+<p class="sub">The finder doesn't use style names. It compares how buildings look, using image embeddings: the same technique the face finder uses for faces.</p>
+<div class="pipe">
+<div><div class="pic"><img src="img/ex1.jpg" alt="Example photo of a Queen Anne house"></div><h3><small>Input</small>Example photos</h3><p>One building from several angles, or several buildings in a style. In a crowded photo you can pick the building or draw a box.</p></div>
+<div><div class="pic"><img src="img/street.jpg" alt=""><svg viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="12"><rect x="80" y="330" width="172" height="440"/><rect x="250" y="270" width="140" height="524"/><rect x="902" y="176" width="226" height="650"/></g><rect x="384" y="106" width="588" height="730" fill="none" stroke="#f0a202" stroke-width="16"/></svg></div><h3><small>Detection · SAM 3</small>Find each building</h3><p>A segmentation model outlines every building in each photo, plus details such as column capitals and windows.</p></div>
+<div><div class="pic"><div class="vec" id="vec" aria-label="A grid of colored cells standing for 768 numbers"></div></div><h3><small>Embedding · DINOv2</small>Describe it as numbers</h3><p>Each building, and each whole photo, becomes a vector of 768 numbers describing how it looks. Similar-looking buildings get similar vectors.</p></div>
+<div><div class="pic"><div class="rank"><div><img src="img/m1.jpg" alt="Queen Anne house"><span>1</span></div><div><img src="img/m2.jpg" alt="Queen Anne house"><span>2</span></div><div><img src="img/d1.jpg" alt="Queen Anne mansion"><span>3</span></div></div></div><h3><small>Ranking · cosine similarity</small>Closest first</h3><p>Photos are ranked by their best-matching building, each with a percentage showing how often a score that high was a real match in testing.</p></div>
+</div>
+<details>
+<summary>Technical details</summary>
+<ol>
+<li>The examples' embeddings are averaged into one reference vector.</li>
+<li>A first pass embeds every whole photo, about 35 seconds per 1,000 photos, so results appear almost at once.</li>
+<li>A second pass detects buildings with SAM 3 and embeds each one with DINOv2 (ViT-B/14, 224 pixels), about 40 minutes per 1,000 photos on our test Mac. Results update as it runs.</li>
+<li>A photo's score is the highest cosine similarity among its whole-photo embedding and its buildings' embeddings.</li>
+<li>The top 500 are re-ranked by diffusion: photos that resemble other high-scoring photos move up. When the examples are close-ups of a detail, detail matches count for more.</li>
+<li>The percentage is fitted on test searches: of photos that scored this high, the share that were really the searched style. It depends only on the photo's own score, so it stays low in a folder with no real matches.</li>
 </ol>
+</details>
+</div>
+</section>
 
-<h2 id="data">Data and labels</h2>
-<p>There is no large, expert-labelled collection of building photos by style, so we built one for testing.</p>
-<ul>
-<li><b>Photos.</b> About 52,000 photos from Wikimedia Commons, each filed under one known building. Wikidata's "architectural style" field was used only to find candidate buildings for 29 styles, plus ancient column orders and Roman arches. It never decided a label.</li>
-<li><b>Labels.</b> Two Claude Opus readers labelled each photo from the image alone, without seeing a file name or the source's style. A style label was kept only when both agreed with high confidence, or when a third reader settled it. Photos with no clear style (ruins, distant views, interiors, several styles in one frame) were labelled unclear, other, interior or not a building, and count as wrong answers in every test. 9,565 photos without a confident agreed label were left out.</li>
-<li><b>Street and skyline set.</b> 2,299 Commons photos of streets, squares and skylines, for testing building-by-building matching.</li>
-</ul>
-<h3>How the labels were checked</h3>
-<table>
-<thead><tr><th>Check</th><th>Result</th></tr></thead>
-<tbody>
-<tr><td>Four more Opus readers, briefed as architectural historians, re-labelled 400 unseen photos blind</td><td>296 of 300 style labels confirmed (98.7%)</td></tr>
-<tr><td>US National Register of Historic Places: official styles assigned by the National Park Service; 40 photos for each of 21 styles, guessed blind</td><td>Official style among the readers' top two guesses 81% of the time, from 9% for Register "Gothic" to 100% for Bungalow/Craftsman</td></tr>
-<tr><td>Comparison with Wikidata's style for the same building</td><td>Where a style label was given, it matched 88% of the time. Most differences are overlaps, such as a Stalinist building labelled by its columned portico.</td></tr>
-</tbody>
-</table>
-<p class="note">All readers were Claude models, so an error they share would not show in the first check. The Register comparison is the main check against labels made by people.</p>
+<section id="evaluation">
+<div class="w">
+<h2>How it was evaluated</h2>
+<p class="sub">There is no large expert-labelled set of building photos by style, so we built one, checked it against official records, and kept some styles out of all tuning until the final test.</p>
+<div class="flow">
+<div><b>52,000</b><h3>Photos collected</h3><p>From Wikimedia Commons, each filed under one known building, across 29 styles plus column orders and Roman arches.</p></div>
+<div><b>36,110</b><h3>Photos labelled</h3><p>Two Claude Opus readers labelled each photo from the image alone. A style was kept only when both agreed with high confidence.</p></div>
+<div><b>3</b><h3>Checks on the labels</h3><ul class="checks"><li><em>98.7%</em>confirmed in a blind re-check of 400 photos</li><li><em>81%</em>agree with official US National Register styles</li><li><em>88%</em>agree with Wikidata's style</li></ul></div>
+<div><b>10</b><h3>Styles held out</h3><p>Every setting was chosen on the other styles. These 10 were scored once, at the end, with 4 example photos among 3,000 others.</p></div>
+</div>
+<p class="caveat">Photos with no clear style, such as ruins, distant views and interiors, count as wrong answers in every test. The readers and the blind re-check were all Claude models; the National Register comparison is the check against labels made by people.</p>
+</div>
+</section>
 
-<h2 id="eval">Evaluation</h2>
-<ul>
-<li><b>Held-out styles.</b> The styles were split in two. Every setting (model, image size, re-ranking, detection thresholds) was chosen on the first group only. The 10 styles of the second group were scored once, at the end.</li>
-<li><b>Search setup.</b> Four photos of one building as the examples, hidden among a pool of 3,000 photos that includes look-alike styles.</li>
-<li><b>Measure.</b> Precision at 20: the share of the top 20 results that are the searched style. 0.90 means 18 of 20.</li>
-<li><b>Model choice.</b> DINOv2 was compared with CLIP, SigLIP 2 and DINOv3 on the same tests. DINOv2 scored highest: about 0.90, against about 0.81 for CLIP and SigLIP 2.</li>
-</ul>
+<section class="band" id="results">
+<div class="w">
+<h2>Results</h2>
+<p class="sub">Precision at 20 is the share of the top 20 results that are the searched style: 0.90 means 18 of 20.</p>
+<div class="res">
+<div>
+<h3>Held-out styles</h3>
+<p class="cap">Precision at 20, four photos of one building as examples. Average 0.91.</p>
+<div id="styles"></div>
+</div>
+<div>
+<div class="pair"><h3>Matching each building separately</h3><p class="cap">Street and skyline photos of the searched style that reached the top 100</p>
+<div class="bar"><span>Whole photo</span><i class="lo" style="width:52.6%"></i><em>52.6%</em></div>
+<div class="bar"><span>Per building</span><i style="width:57.4%"></i><em>57.4%</em></div></div>
+<div class="pair"><h3>Choosing the building in the example</h3><p class="cap">Precision at 20 with one example photo of a street</p>
+<div class="bar"><span>Whole photo</span><i class="lo" style="width:55%"></i><em>0.55</em></div>
+<div class="bar"><span>Largest building</span><i class="lo" style="width:60%"></i><em>0.60</em></div>
+<div class="bar"><span>Right building</span><i style="width:67%"></i><em>0.67</em></div></div>
+<div class="pair"><h3>Choice of model</h3><p class="cap">Precision at 20 on the development styles</p>
+<div class="bar"><span>DINOv2</span><i style="width:90%"></i><em>0.90</em></div>
+<div class="bar"><span>CLIP, SigLIP 2</span><i class="lo" style="width:81%"></i><em>0.81</em></div></div>
+</div>
+</div>
+</div>
+</section>
 
-<h2 id="results">Results</h2>
-<h3>Held-out styles: share of the top 20 that were the right style</h3>
-<table id="styles"><thead><tr><th>Style</th><th class="n">Precision at 20</th></tr></thead><tbody></tbody></table>
-<p class="note">Average 0.91. Measured at 448 pixels; the 224-pixel model used in the finder averaged 0.911 against 0.912, and scans three times faster.</p>
-
-<h3>Matching each building separately</h3>
-<table>
-<thead><tr><th>Test</th><th class="n">Whole photo only</th><th class="n">Per building</th></tr></thead>
-<tbody>
-<tr><td>Street and skyline photos of the searched style found in the top 100 (held-out part, scored once)</td><td class="n">52.6%</td><td class="n">57.4%</td></tr>
-<tr><td>Street and skyline photos of the searched style in the top 20, per search</td><td class="n">2.90</td><td class="n">3.27</td></tr>
-<tr><td>Searches for single buildings, precision at 20 (development styles)</td><td class="n">0.909</td><td class="n">0.906</td></tr>
-<tr><td>One street photo with a single matching building, in the browser</td><td class="n">34th</td><td class="n">9th</td></tr>
-</tbody>
-</table>
-<h3>Choosing the building in the example photo</h3>
-<p>With one example photo of a street, precision at 20 was 0.55 when the whole photo was used, 0.60 when the largest building was chosen automatically, and 0.67 when the right building was chosen. This is why the finder asks which building you mean.</p>
-
-<h2 id="limits">Limitations</h2>
-<ul>
-<li><b>Close styles.</b> Styles separated by small details are often confused: the American revival styles of the National Register, and Doric against Ionic columns (precision at 20 for Doric temples: 0.22).</li>
-<li><b>Plain modern buildings.</b> International modern scored 0.57; plain glass and concrete buildings look alike to the model.</li>
-<li><b>Viewpoint and light.</b> Very low, distant or night views match less well.</li>
-<li><b>The percentage.</b> With a single example photo it runs high: a result showing 60% was the right style about 4 times in 10.</li>
-<li><b>No expert review yet.</b> The labels were made and checked by AI readers, with the National Register as the outside reference. A review of a sample by an architectural historian would make every figure here more reliable.</li>
-</ul>
+<section id="limits">
+<div class="w">
+<h2>Limitations</h2>
+<div class="lims">
+<div><h3>Close styles</h3><p>Styles that differ in small details get confused, such as the American revival styles, or Doric and Ionic columns (Doric temples: 0.22).</p></div>
+<div><h3>Plain modern buildings</h3><p>Glass and concrete buildings look alike to the model. International modern scored 0.57.</p></div>
+<div><h3>Viewpoint and light</h3><p>Very low, distant and night views match less well.</p></div>
+<div><h3>The percentage</h3><p>With one example photo it runs high: a result showing 60% was right about 4 times in 10.</p></div>
+<div><h3>No expert review yet</h3><p>The labels were made and checked by AI readers. A sample checked by an architectural historian would make these figures more reliable.</p></div>
+<div><h3>Model size</h3><p>The held-out scores were measured at 448 pixels. The finder uses 224 pixels, which averaged 0.911 against 0.912 and scans three times faster.</p></div>
+</div>
+</div>
+</section>
 
 <footer>
-<p>DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, converted to ONNX and hosted on Hugging Face. Source code and evaluation scripts on <a href="https://github.com/jdragon3001/photo-finder">GitHub</a>.</p>
-<p>Photos in Figure 1 are public domain, from Wikimedia Commons: Warner House, Ogden, Utah (Ntsimp); Kneeland-Walker House and Sanford Kane House, Milwaukee (Freekee); Lucy Tarr Mansion (Nyttend).</p>
+<div class="w">
+<p>DINOv2 (Apache-2.0) and SAM 3 (SAM License) from Meta, converted to ONNX and hosted on Hugging Face. Source code and evaluation scripts on <a href="https://github.com/jdragon3001/photo-finder">GitHub</a>. Part of <a href="../">Photo Finder</a>.</p>
+<p>Photos are public domain, from Wikimedia Commons: Main and Third Street Cluster (Nyttend); Warner House, Ogden, Utah (Ntsimp); Kneeland-Walker House and Sanford Kane House, Milwaukee (Freekee); Lucy Tarr Mansion (Nyttend).</p>
+</div>
 </footer>
-</main>
 <script>
 {
 const rows=[["Japanese",1.0],["Ottoman mosque",1.0],["Persian Islamic",0.996],["Tudor timber frame",0.976],["Moorish",0.941],["Georgian",0.864],["Gothic",0.859],["Renaissance",0.838],["Art Deco",0.818],["International modern",0.565]];
-document.querySelector('#styles tbody').innerHTML=rows.map(([n,v])=>`<tr><td>${n}</td><td class="n"><span class="bar" style="width:${Math.round(v*120)}px"></span>${v.toFixed(2)}</td></tr>`).join('');
+document.getElementById('styles').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><i${v<0.7?' class="lo"':''} style="width:${v*100}%"></i><em>${v.toFixed(2)}</em></div>`).join('');
+let s=7,h='';const r=()=>(s=(s*9301+49297)%233280)/233280;
+for(let i=0;i<96;i++){const v=r();h+=`<i style="background:hsl(212,${50+v*25}%,${90-v*62}%)"></i>`}
+document.getElementById('vec').innerHTML=h;
 }
 </script>
 </body>
